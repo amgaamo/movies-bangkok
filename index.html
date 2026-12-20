@@ -22,9 +22,10 @@ button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 
 header{padding-top:calc(18px + env(safe-area-inset-top))}
-.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.top{display:flex;align-items:baseline;gap:18px}
+.top a{padding-block:4px;color:#6f80b3;font-size:30px;line-height:1.2;font-weight:700;text-decoration:none}
 h1{margin:0;font-size:30px;line-height:1.2;font-weight:700}
-#now{color:var(--soft);font-size:15px;flex:none}
+#now{margin-left:auto;color:var(--soft);font-size:15px;flex:none}
 #q{display:block;width:100%;height:46px;margin-top:12px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
 #q::placeholder{color:var(--soft)}
 
@@ -96,7 +97,7 @@ nav button[aria-pressed=true] .cut{stroke:#101d40}
 </head>
 <body>
 <header class="wrap">
-<div class="top"><h1>หนังเข้าโรง</h1><span id="now"></span></div>
+<div class="top"><h1>หนัง</h1><a href="series.html">ซีรีส์</a><span id="now"></span></div>
 <input id="q" type="search" placeholder="ค้นชื่อหนัง" aria-label="ค้นชื่อหนัง ไทยหรืออังกฤษ">
 </header>
 <div id="cin" role="group" aria-label="เลือกโรง"><div class="wrap"></div></div>
