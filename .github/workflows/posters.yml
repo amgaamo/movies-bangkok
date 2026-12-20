@@ -1,0 +1,37 @@
+name: Find posters
+on:
+  push:
+    branches: [main]
+    paths: [films.json, posters.mjs, .github/workflows/posters.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: posters
+jobs:
+  posters:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Look up posters on TMDB
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: node posters.mjs
+      - name: Check the list
+        run: node check.mjs
+      - name: Save and rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet -- films.json; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add posters from TMDB" -- films.json
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # a push made with this token does not rebuild Pages by itself
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
