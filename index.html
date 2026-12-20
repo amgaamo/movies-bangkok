@@ -57,7 +57,7 @@ li span{display:block;color:var(--soft)}
 footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--soft);font-size:14px}
 </style>
 <main class="wrap"><p id="sum" aria-live="polite"></p><div id="grid"></div></main>
-<footer><div class="wrap">ข้อมูลจากเว็บของแต่ละโรง ตรวจเมื่อ 20 ธ.ค. 2026 รอบฉายเปลี่ยนได้ กดชื่อโรงใต้หนังเพื่อเช็กรอบและซื้อตั๋วที่เว็บโรงก่อนไป</div></footer>
+<footer><div class="wrap"><span id="src"></span>ข้อมูลจากเว็บของแต่ละโรง อัปเดตทุกวันจันทร์ รอบฉายเปลี่ยนได้ กดชื่อโรงใต้หนังเพื่อเช็กรอบและซื้อตั๋วที่เว็บโรงก่อนไป</div></footer>
 <style>
 dialog{width:min(460px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--box);color:var(--ink);padding:20px 16px 24px}
 @media(min-width:600px){dialog{margin:auto;border-radius:18px;padding:24px}}
@@ -83,104 +83,30 @@ dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4
 </dialog>
 <script>
 {
-const CDN='https://cdn.majorcineplex.com/uploads/movie/', MJ='https://www.majorcineplex.com/movie/', HS='https://www.housesamyan.com/site/Movie/detail/', DC='https://docclubandfriends.com/';
+const DC='https://docclubandfriends.com/';
 const CIN={major:['Major','Major Cineplex'],house:['House','House Samyan'],doc:['Doc Club','Doc Club & Friends']};
-// t title, th Thai title, p Major poster id or full image address, m [day, page], h [day, page id], d [[days], page, minutes]
-const F=[
-{t:'Avengers: Doomsday',th:'อเวนเจอร์ส ดูมส์เดย์',p:4502,m:['2026-12-17','avengers-doomsday'],h:['2026-12-17',1781]},
-{t:'Dune: Part Three',th:'ดูน ภาคสาม',p:4811,m:['2026-12-17','dune-part-3'],h:['2026-12-16',1685]},
-{t:'Exchange',th:'เรียน แลก ผี',p:4717,m:['2026-12-03','rean-lag-phee']},
-{t:'ประเสริฐ',p:5120,m:['2026-11-26','prasert']},
-{t:'Deathbound',th:'ผ่าจ้าน',p:5107,m:['2026-11-26','pha-chan']},
-{t:'Inherit',th:'คุณยายวรนาฏ',p:5131,m:['2026-11-19','inherit']},
-{t:'Jumanji: Open World',th:'เกมดูดโลก ผจญภัยหลุดโลก',p:4587,m:['2026-12-24','jumanji-3']},
-{t:'King',th:'คิง',p:5390,m:['2026-12-24','king']},
-{t:'Hershey',th:'ผู้ชายหัวใจช็อกโกแลต',p:5367,m:['2026-12-24','hershey']},
-{t:"L'Arc~en~Ciel 35th L'Anniversary Tour Live Viewing",p:5372,m:['2026-12-27','larcenciel-35th-lanniversary-tour-live-viewing']},
-{t:'BTS World Tour Arirang in Jakarta Live Viewing',p:5347,m:['2026-12-29','bts-world-tour-arirang-in-jakarta-live-viewing']},
-{t:'The Angry Birds Movie 3',th:'แอ็งกรี เบิร์ดส เดอะ มูวี่ 3',p:5019,m:['2026-12-31','the-angry-birds-movie-3']},
-{t:'Dawn of Soengsang',th:'สมิงที่เสิงสาง',p:5164,m:['2026-12-31','dawn-of-soengsang']},
-{t:'The Debut',th:'เปิดซิง ให้โลกจำ',p:5318,m:['2026-12-31','the-debut'],h:['2026-12-31',1808]},
-{t:'Coward',th:'สมรภูมิขลาดรัก',p:5335,m:['2026-12-31','coward'],h:['2026-12-31',1809]},
-{t:'Pendulum',th:'กล่อมผี',p:5189,m:['2027-01-07','pendulum']},
-{t:'Spider-Man: Brand New Day',th:'สไปเดอร์-แมน แบรนด์ นิว เดย์',p:5373,m:['2027-01-07','spider-man-brand-new-brand-new-day']},
-{t:'Keroro: Revived and the Earth Faces Immediate Destruction',th:'เคโรโระ เดอะมูฟวี่ คืนชีพวิกฤตการณ์โลกแตก',p:5397,m:['2027-01-07','keroro-revived-and-the-earth-faces-immediate-destruction']},
-{t:'ยายสปีด สองทุ่ม สิบห้า',p:4803,m:['2027-01-14','yai-speed']},
-{t:'Wild Horse Nine',th:'ไวลด์ ฮอร์ส ไนน์',p:5180,m:['2027-01-14','wild-horse-nine']},
-{t:'The Beekeeper 2',th:'นรกเรียกพ่อ 2',p:5190,m:['2027-01-14','the-beekeeper-2']},
-{t:'Artificial',th:'เจาะรหัสลับ คนประดิษฐ์โลก',p:5320,m:['2027-01-14','artificial'],h:['2027-01-14',1814]},
-{t:'Children of Blood and Bone',th:'ทายาทแห่งโลหิตและแก่นกระดูก',p:5226,m:['2027-01-21','children-of-blood-and-bone']},
-{t:'Cursed Meme',th:'มีมส่งตาย',m:['2027-01-21','cursed-meme']},
-{t:'Wildwood',m:['2027-01-21','wildwood']},
-{t:'I Want Your Sex',m:['2027-01-21','i-want-your-sex']},
-{t:'Werwulf',th:'เวร์วูล์ฟ',p:5196,m:['2027-01-28','werwulf']},
-{t:'All of a Sudden',th:'ตราบที่ชีวิตยังผลิบาน',p:5384,m:['2027-01-28','all-of-a-sudden']},
-{t:'You, Like a Star',h:['2026-12-02',1805]},
-{t:'You Can See Everything',p:5362,h:['2026-12-03',1803]},
-{t:'Fjord',th:'รักกันดีที่ฟยอร์ด',p:5326,h:['2026-12-10',1806]},
-{t:'Hamnet',p:'https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261210163503_F5287A58-675A-41D8-AB5F-FC8A6E898F52.png',h:['2026-12-24',1588]},
-{t:'Eyes Wide Shut',h:['2026-12-24',1812]},
-{t:'Marty Supreme',h:['2026-12-24',1612]},
-{t:'The Drama',h:['2026-12-24',1625]},
-{t:'The Holdovers',h:['2026-12-25',1109]},
-{t:'The Black Ball',h:['2026-12-25',1785]},
-{t:'Sentimental Value',h:['2026-12-26',1589]},
-{t:'Terrifier 3',h:['2026-12-26',1238]},
-{t:'Backrooms',h:['2026-12-27',1638]},
-{t:'Obsession',h:['2026-12-27',1655]},
-{t:'The Odyssey',h:['2026-12-27',1662]},
-{t:'All About My Mother',h:['2026-12-30',1815]},
-{t:'First Cuts Are the Deepest',h:['2026-12-10',1811],d:[['12-20','12-21','12-23'],'first-cuts-are-the-deepest',106]},
-{t:'All the Lovers in the Night',h:['2026-12-03',1801],d:[['12-21'],'all-the-lovers-in-the-night',139]},
-{t:'Club Kid',h:['2026-11-26',1783],d:[['12-21'],'club-kid',126]},
-{t:'Young Plato',d:[['12-20'],'young-plato',102]},
-{t:'Dead Poets Society',d:[['12-20','01-01','01-05'],'dead-poets-society',128]},
-{t:"Soundtrack to a Coup d'Etat",d:[['12-20'],'soundtrack-to-a-coup-detat',150]},
-{t:'Filipiñana',d:[['12-21','12-23'],'filipinana',100]},
-{t:'Happyend',d:[['12-22'],'happyend',113]},
-{t:'2001: A Space Odyssey',d:[['12-22'],'2001-a-space-odyssey',149]},
-{t:'Santa Sangre',d:[['12-22','12-28'],'santa-sangre',123]},
-{t:"From the East (D'Est)",d:[['12-23'],'from-the-east-dest',115]},
-{t:'Tony Takitani',d:[['12-23','01-05'],'tony-takitani',75]},
-{t:"It's a Wonderful Life",d:[['12-24','12-25','12-27'],'its-a-wonderful-life',131]},
-{t:'Merry Christmas, Mr. Lawrence',d:[['12-25','12-27'],'merry-christmas-mr-lawrence',123],so:['12-27']},
-{t:'The Discreet Charm of the Bourgeoisie',d:[['12-26'],'',102],so:['12-26']},
-{t:'The Phantom of Liberty',d:[['12-26'],'',104],so:['12-26']},
-{t:'That Obscure Object of Desire',d:[['12-26'],'',104],so:['12-26']},
-{t:'I Was Born This Way',d:[['12-29'],'i-was-born-this-way',100]},
-{t:'Sirat',d:[['01-01'],'sirat',115]},
-{t:'Happiness',d:[['01-01','01-05'],'happiness',140]},
-{t:'Woman Is the Future of Man',d:[['01-02'],'woman-is-the-future-of-man',88]},
-{t:'La Chimera',d:[['01-02','01-04'],'la-chimera',131]},
-{t:'Moving',d:[['01-02','01-04'],'moving',124]},
-{t:'The Friends',d:[['01-02','01-04'],'the-friends',113]},
-{t:'Aftersun',d:[['01-03'],'aftersun',102]},
-{t:'If....',d:[['01-03','01-06'],'if',112]},
-{t:'Blow-Up',d:[['01-03','01-06'],'blow-up',111]},
-{t:'Celine and Julie Go Boating',d:[['01-03'],'celine-and-julie-go-boating',193],so:['01-03']},
-{t:'Do the Right Thing',d:[['01-04'],'do-the-right-thing',120]},
-{t:'Magnolia',d:[['01-05'],'magnolia',188]},
-{t:'Wheel of Fortune and Fantasy',d:[['01-06'],'wheel-of-fortune-and-fantasy',121]},
-{t:'Drive My Car',d:[['01-06'],'drive-my-car',179]}
-];
+// The films come from films.json, which a weekly task rewrites. See README.md for its form.
+let F=[],ALL=[];
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const full=s=>s.length>5?s:(s<'06'?'2027-':'2026-')+s, WD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'], MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const WD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'], MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const say=s=>{const[y,m,d]=s.split('-').map(Number);return WD[new Date(y,m-1,d).getDay()]+' '+d+' '+MO[m-1]};
 const today=iso(new Date());
 const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}}, keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const link0=u=>/^https:\/\//.test(u||'')?u:'';
 // one shape for all: at = [{c, days, run (shows from that day on), url}]
-for(const f of F){
- f.so=(f.so||[]).map(full);f.at=[];
- if(f.m)f.at.push({c:'major',days:[f.m[0]],run:1,url:MJ+f.m[1]});
- if(f.h)f.at.push({c:'house',days:[f.h[0]],run:1,url:HS+f.h[1]});
- if(f.d){const days=f.d[0].map(full).filter(x=>x>=today);if(days.length)f.at.push({c:'doc',days,url:DC+(f.d[1]?'films/'+f.d[1]:'events/luis-bunuel-day')});f.min=f.d[2]}
- f.img=typeof f.p==='string'?f.p:f.p?CDN+f.p+'/thumb_'+f.p+'.jpg':'';
- if(!f.img&&f.d&&f.d[1]){f.img=DC+'api/og/film/'+f.d[1];f.card=1}
+function shape(f){
+ f.so=f.doc?.full||[];f.at=[];
+ if(f.major)f.at.push({c:'major',days:[f.major.day],run:1,url:link0(f.major.url)});
+ if(f.house)f.at.push({c:'house',days:[f.house.day],run:1,url:link0(f.house.url)});
+ if(f.doc){const days=f.doc.days.filter(x=>x>=today);if(days.length)f.at.push({c:'doc',days,url:link0(f.doc.url)})}
+ f.img=link0(f.img);
+ const slug=/\/films\/([a-z0-9-]+)$/.exec(f.doc?.url||'');
+ if(!f.img&&slug){f.img=DC+'api/og/film/'+slug[1];f.card=1}
 }
-const ALL=F.filter(f=>f.at.length);
+const month=n=>{const x=new Date();return iso(new Date(x.getFullYear(),x.getMonth()+n,1)).slice(0,7)},inMonth=n=>a=>a.days.some(d=>d.startsWith(month(n))&&d>today);
 const isOn=(a)=>a.run?a.days[0]<=today:a.days.includes(today);
-const WHEN={all:['ทั้งหมด',()=>true],on:['ฉายอยู่',isOn],dec:['ธ.ค.',a=>a.days.some(d=>d.startsWith('2026-12')&&d>today)],jan:['ม.ค.',a=>a.days.some(d=>d.startsWith('2027-01')&&d>today)],want:['อยากดู',(a,f)=>mine[f.t]==='want'],seen:['ดูแล้ว',(a,f)=>mine[f.t]==='seen']};
+const WHEN={all:['ทั้งหมด',()=>true],on:['ฉายอยู่',isOn],m0:[MO[+month(0).slice(5)-1],inMonth(0)],m1:[MO[+month(1).slice(5)-1],inMonth(1)],want:['อยากดู',(a,f)=>mine[f.t]==='want'],seen:['ดูแล้ว',(a,f)=>mine[f.t]==='seen']};
 let mine=load('films-mine',{}),ui={c:'all',w:'all',...load('films-ui',{})};
 if(!WHEN[ui.w])ui.w='all';if(ui.c!=='all'&&!CIN[ui.c])ui.c='all';
 const PAL=[['#e8452c','#fff7ee'],['#f2b631','#2a1500'],['#1f5f8b','#f3faff'],['#f3d9c4','#4a1020'],['#0f6d63','#f1fffb'],['#8d2f6b','#fff1fa']];
@@ -240,7 +166,12 @@ document.addEventListener('click',e=>{
 $('q').addEventListener('input',draw);$('dc').addEventListener('change',cinema);
 for(const i of['dd','dm','dl'])$(i).addEventListener('input',link);
 $('close').onclick=()=>$('dlg').close();$('save').addEventListener('click',()=>setTimeout(()=>$('dlg').close(),300));
-draw();
+const CHECK={major:'Major',house:'House',doc:'Doc Club'};
+fetch('films.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
+ F=j.films;F.forEach(shape);ALL=F.filter(f=>f.at.length);
+ $('src').textContent='ตรวจข้อมูลล่าสุด '+Object.entries(CHECK).map(([k,v])=>v+' '+say(j.checked[k])).join(', ')+' · ';
+ draw();
+}).catch(()=>{$('grid').innerHTML='<p class="none">โหลดรายชื่อหนังไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง</p>'});
 }
 </script>
 </body>
