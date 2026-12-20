@@ -5,6 +5,7 @@ https://amgaamo.github.io/movies-bangkok/
 - `index.html` หน้าเว็บ
 - `films.json` รายชื่อหนัง อัปเดตทุกวันจันทร์
 - `posters.mjs` หาโปสเตอร์ที่ขาดจาก TMDB รันเองบน GitHub Actions ทุกครั้งที่ `films.json` เปลี่ยน ใช้ secret `TMDB_KEY`
+- `info.mjs` เขียน `info.json` (เรื่องย่อ ผู้กำกับ ผลงานเด่นจาก TMDB และรางวัลจาก Wikidata) รันต่อจาก `posters.mjs` อ่านซ้ำทุก 3 สัปดาห์
 - `check.mjs` ตรวจ `films.json` ก่อน commit (`node check.mjs`)
 
 ## films.json
