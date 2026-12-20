@@ -37,17 +37,20 @@ async function find(f){
  if(fresh.length)return sure(fresh);
  return sure(same.filter(c=>c.votes>=200)); // an older, well-known film that is shown again
 }
+// best known: a high rating counts, and more so the more people gave it
+const score=m=>(m.vote_count*m.vote_average+500*6)/(m.vote_count+500);
+const FORM=2; // raise it to have every film read again
 async function read(id){
  const d=await api('movie/'+id,{language:'th-TH',append_to_response:'credits,videos,external_ids',include_video_language:'en,th,null'});
  const e=await api('movie/'+id,{language:'en-US'});
- const o={id,at:today,title:e.title,year:year(e.release_date),min:e.runtime||0,genres:(d.genres||[]).map(g=>g.name).slice(0,3)};
+ const o={id,v:FORM,at:today,title:e.title,year:year(e.release_date),min:e.runtime||0,genres:(d.genres||[]).map(g=>g.name).slice(0,3)};
  if(d.overview){o.story=d.overview}else if(e.overview){o.story=e.overview;o.en=1}
  const v=(d.videos?.results||[]).filter(v=>v.site==='YouTube'&&v.type==='Trailer'&&/^[\w-]{6,20}$/.test(v.key));
  const t=v.find(x=>x.official)||v[0];if(t)o.yt=t.key;
  o.by=[];
  for(const p of (d.credits?.crew||[]).filter(c=>c.job==='Director').slice(0,2)){
   const c=await api(`person/${p.id}/movie_credits`,{language:'en-US'}),seen=new Set([id]);
-  const films=(c.crew||[]).filter(m=>m.job==='Director'&&m.release_date&&m.release_date<=today&&m.vote_count>=10&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>b.vote_count-a.vote_count).slice(0,5);
+  const films=(c.crew||[]).filter(m=>m.job==='Director'&&m.release_date&&m.release_date<=today&&m.vote_count>=10&&!seen.has(m.id)&&seen.add(m.id)).sort((a,b)=>score(b)-score(a)).filter((m,i,l)=>l.findIndex(x=>x.title===m.title)===i).slice(0,5);
   const name=(await api('person/'+p.id,{language:'en-US'})).name||p.name;
   o.by.push({name,films:films.map(m=>[m.title,year(m.release_date)])});
  }
@@ -79,7 +82,7 @@ let old={};try{old=JSON.parse(fs.readFileSync('info.json','utf8'))}catch{}
 const out={},miss=[];
 for(const f of films){
  const o=old[f.t];
- if(o&&now-Date.parse(o.at)<21*DAY){out[f.t]=o;continue}
+ if(o?.v===FORM&&now-Date.parse(o.at)<21*DAY){out[f.t]=o;continue}
  try{
   const m=await find(f);if(!m){miss.push(f.t);if(o)out[f.t]=o;continue}
   const r=out[f.t]=await read(m.id);if(o?.won)r.won=o.won;
