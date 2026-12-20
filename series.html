@@ -207,6 +207,7 @@ const VIEW={
   const l=ids().sort((a,b)=>(mine.shows[b].last||mine.shows[b].add)-(mine.shows[a].last||mine.shows[a].add));
   return`<div class="nums"><div><b>${l.length}</b>Series</div><div><b>${n}</b>Episodes</div><div><b>${time}</b>Watch time</div></div>`
   +(l.length?`<h2>Following</h2><div class="grid">${l.map(id=>{const m=mine.shows[id],c=count(id);return`<div class="card"><button data-show="${id}">${pic(m.name,m.img)}<div class="bar"><i style="width:${c?.out?Math.round(c.seen/c.out*100):0}%"></i></div><h3>${esc(m.name)}</h3><span class="dim">${c?c.seen+' of '+c.out:''}</span></button></div>`}).join('')}</div>`:'')
+  +`<h2>Home Screen widget</h2><p class="dim">Send your list to the Series Next Up widget. Send it again after you tick episodes or follow a new series.</p><div class="keep"><button class="btn main" id="send">Send to widget</button><button class="btn" id="copy">Copy list</button></div>`
   +`<h2>Backup</h2><p class="dim">Your list is lost if you clear Chrome data or change phones. Save a backup file to bring it back.</p><div class="keep"><button class="btn main" id="out">Save backup</button><button class="btn" id="in">Import file</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
  }
 };
@@ -262,6 +263,24 @@ function tick(id,ep){
  if($('dlg').open&&skipped.length)toast(`${code(e)} watched`,`Earlier ones too (${skipped.length})`,()=>mark(id,skipped,true));
  else toast(`${on?'Watched':'Unmarked'} ${m.name} ${code(e)}`,'Undo',back);
 }
+// THE WIDGET. One line of text for the Home Screen widget "Series Next Up": TV1, then for each show its id in base 36 and the season and number of the next episode to watch.
+// It takes 500 characters: first the shows with something to watch, then those with a date, then the rest. Shows that ended and are all watched stay out.
+function code1(){
+ const l=ids().map(id=>{const c=copy(id),m=mine.shows[id];if(!c?.eps.length)return null;
+  let i=-1;c.eps.forEach((e,k)=>{if(m.seen[e[0]])i=k});
+  const e=c.eps.slice(i+1).find(x=>!m.seen[x[0]]),last=c.eps[c.eps.length-1],to=e?[e[1],e[2]]:[last[1],last[2]+1];
+  if(!e&&c.status==='Ended')return null;
+  return{w:(+id).toString(36)+'.'+to.join('.'),r:next(id)?0:c.eps.some(x=>!aired(x))?1:2,t:m.last||m.add}}).filter(Boolean).sort((a,b)=>a.r-b.r||b.t-a.t);
+ let s='TV1',n=0;for(const x of l){if(n>=60||s.length+1+x.w.length>495)break;s+=' '+x.w;n++}
+ return{s,n,left:l.length-n};
+}
+async function toWidget(){
+ const{s,n,left}=code1();if(!n)return toast(ids().length?'Episodes are still loading. Try again in a moment':'Follow a series first');
+ const more=left?` (${left} did not fit)`:'';
+ if(navigator.share)try{await navigator.share({text:s});return toast(n+' series sent'+more)}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(s);toast('Copied '+n+' series'+more+'. Tap + on the widget and paste')}catch{toast('Could not copy the list')}
+}
+async function copyList(){const{s,n}=code1();if(!n)return toast('Follow a series first');try{await navigator.clipboard.writeText(s);toast('Copied. Tap + on the widget and paste')}catch{toast('Could not copy the list')}}
 function out(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(mine)],{type:'application/json'}));a.download='series-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
@@ -315,6 +334,8 @@ document.addEventListener('click',e=>{
  else if(s.drop){const id=s.drop,m=mine.shows[id];info[id]={name:m.name,img:m.img};delete mine.shows[id];save();$('dlg').close();draw();toast('Unfollowed '+m.name,'Undo',()=>{mine.shows[id]=m;save();draw()})}
  else if(b.id==='undo'){const f=undo;$('toast').hidePopover();f?.()}
  else if(b.id==='x')$('dlg').close();
+ else if(b.id==='send')toWidget();
+ else if(b.id==='copy')copyList();
  else if(b.id==='out')out();
  else if(b.id==='in')$('file').click();
 });
@@ -322,6 +343,9 @@ document.addEventListener('change',e=>{if(e.target.id==='file'&&e.target.files[0
 $('q').addEventListener('input',search);
 $('now').textContent=say(today());
 draw();refresh();
+// a link from the widget opens one show: series.html#show-44933
+function fromLink(){const id=/^#show-(\d{1,9})$/.exec(location.hash)?.[1];if(!id)return;history.replaceState(null,'',location.pathname);if(mine.shows[id])openShow(+id)}
+fromLink();addEventListener('hashchange',fromLink);
 // the app can stay open for days: a new day draws the list again
 let day=today();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&day!==today()){day=today();fresh=null;$('now').textContent=say(day);draw();refresh()}});
 }
