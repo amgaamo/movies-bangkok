@@ -32,7 +32,7 @@ for(const f of j.films){
  ok.sort((a,b)=>a.s-b.s);
  const b=ok[0];
  if(!b){left.push(f.t);continue}
- f.img='https://image.tmdb.org/t/p/w500'+b.r.poster_path;found++;
+ f.img='https://image.tmdb.org/t/p/w500'+b.r.poster_path;found++;if(!f.year&&b.y)f.year=b.y;
  console.log(`${f.t} (${f.year||'?'}, ${f.min||'?'} min) -> ${b.d.title} (${b.y}, ${b.d.runtime} min) tmdb/${b.r.id}`);
 }
 if(found){

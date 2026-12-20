@@ -2,170 +2,150 @@
 <html lang="th">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1430">
 <title>หนังเข้าโรง 3 โรง</title>
-<meta name="claude:search" content="Movie listings web app for three Bangkok cinemas: Major Cineplex, House Samyan and Doc Club &amp; Friends. A wall of film posters on a dark red ground, filtered by cinema, month and search. Each film can be added to Google Calendar with a day, time and cinema, or marked to watch or watched.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chonburi&display=swap">
+<meta name="description" content="หนังที่ฉายอยู่และกำลังจะเข้าที่ Major Cineplex, House Samyan และ Doc Club & Friends">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#1a070c;--band:#5c0a1a;--box:#2c1017;--line:#57303a;--ink:#fbf0e4;--soft:#d3b8b4;--hot:#ffd447;--on:#2a1500}
+:root{color-scheme:dark;--bg:#0a1430;--box:#152348;--line:#2a3b6b;--ink:#f1f5ff;--soft:#aebbdf;--heart:#ff6f7d}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai",sans-serif;overflow-x:clip}
-button,input,select{font:inherit;color:inherit}
-button,a{-webkit-tap-highlight-color:transparent}
-:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
-.wrap{max-width:1240px;margin:auto;padding-inline:16px}
 [hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+html{background:var(--bg);scroll-padding-top:72px}
+body{margin:0;padding-bottom:calc(84px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
+
+header{padding-top:calc(18px + env(safe-area-inset-top))}
+.top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:30px;line-height:1.2;font-weight:700}
+#now{color:var(--soft);font-size:15px;flex:none}
+#q{display:block;width:100%;height:46px;margin-top:12px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
+#q::placeholder{color:var(--soft)}
+
+/* the cinemas stay in reach while the posters scroll */
+#cin{position:sticky;top:0;z-index:3;background:var(--bg);padding-block:12px}
+#cin .wrap{display:grid;grid-template-columns:repeat(4,auto);gap:6px}
+#cin button{height:44px;padding:0 4px;border:0;border-radius:12px;background:var(--box);color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap;cursor:pointer}
+#cin button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+
+#grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 10px}
+@media(min-width:620px){#grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:28px 16px}}
+h2{grid-column:1/-1;margin:10px 0 -6px;font-size:19px;font-weight:700}
+h2:first-child{margin-top:0}
+h2 small{font-size:15px;font-weight:400;color:var(--soft);margin-left:6px}
+article{position:relative}
+.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--box);color:var(--ink);text-decoration:none}
+.poster b{padding:10px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster:active{opacity:.75}
+.heart{position:absolute;top:0;right:0;width:46px;height:46px;border:0;background:none;padding:6px;display:grid;place-items:center;cursor:pointer}
+.heart svg{width:32px;height:32px;padding:7px;border-radius:50%;background:#0a1430c9;fill:none;stroke:#fff;stroke-width:2;overflow:visible}
+.heart[aria-pressed=true] svg{fill:var(--heart);stroke:var(--heart)}
+h3{margin:8px 0 2px;font-size:15px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.at{display:block;padding:4px 0;font-size:13px;line-height:1.35;color:var(--soft);text-decoration:none}
+.at span{display:block;color:var(--ink);font-weight:600}
+.none{grid-column:1/-1;padding:56px 16px;text-align:center;color:var(--soft)}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.6}
+footer a{color:inherit}
+
+/* the 3 views sit at the bottom, under the thumb */
+nav{position:fixed;inset:auto 0 0;z-index:4;background:#101d40;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{height:64px;border:0;background:none;color:var(--soft);font-size:14px;display:grid;justify-items:center;align-content:center;gap:3px;cursor:pointer}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed=true]{color:#fff;font-weight:700}
+nav button[aria-pressed=true] svg{fill:currentColor;stroke:currentColor}
+nav button[aria-pressed=true] .cut{stroke:#101d40}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<style>
-header{background:var(--band);padding-block:22px 16px}
-h1{font:400 clamp(32px,7vw,48px)/1.15 Chonburi,Anuphan,serif;margin:0 0 14px}
-#q{width:100%;min-height:46px;padding:0 14px;border:1px solid #a8505f;border-radius:10px;background:#3d0611;font-size:16px}
-#q::placeholder{color:var(--soft)}
-.row{display:flex;gap:8px;overflow-x:auto;padding-block:12px 2px;scrollbar-width:none}
-.row button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #a8505f;background:none;cursor:pointer}
-.row button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
-</style>
-<header><div class="wrap">
-<h1>หนังเข้าโรง</h1>
-<input id="q" type="search" placeholder="ค้นชื่อหนัง ไทยหรืออังกฤษ" aria-label="ค้นชื่อหนัง">
-<div class="row" id="cin" role="group" aria-label="เลือกโรง"></div>
-<div class="row" id="when" role="group" aria-label="เลือกช่วงเวลา"></div>
-</div></header>
-<style>
-main{padding-block:16px 40px}
-#sum{margin:0 0 12px;color:var(--soft)}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:24px 14px}
-article{display:flex;flex-direction:column}
-.poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--c);color:var(--k);display:flex;align-items:flex-end}
-.poster b{padding:12px;font:400 20px/1.25 Chonburi,Anuphan,serif;overflow-wrap:anywhere}
-.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tag{position:absolute;top:8px;left:8px;z-index:1;background:var(--hot);color:var(--on);font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px}
-h2{font-size:16px;line-height:1.3;font-weight:600;margin:10px 0 0}
-.th{font-size:14px;color:var(--soft);line-height:1.35}
-ul{list-style:none;margin:8px 0 10px;padding:0;font-size:14px;line-height:1.35}
-li a{display:block;padding:5px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
-li span{display:block;color:var(--soft)}
-.act{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
-.act button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--box);font-size:14px;cursor:pointer;padding:0 4px}
-.act .add{grid-column:1/-1;background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
-.act button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
-.none{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--soft)}
-footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--soft);font-size:14px}
-</style>
-<main class="wrap"><p id="sum" aria-live="polite"></p><div id="grid"></div></main>
-<footer><div class="wrap"><span id="src"></span>ข้อมูลจากเว็บของแต่ละโรง อัปเดตทุกวันจันทร์ รอบฉายเปลี่ยนได้ กดชื่อโรงใต้หนังเพื่อเช็กรอบและซื้อตั๋วที่เว็บโรงก่อนไป<br>โปสเตอร์บางเรื่องมาจาก <a href="https://www.themoviedb.org/" target="_blank" rel="noopener" style="color:inherit">TMDB</a> This product uses the TMDB API but is not endorsed or certified by TMDB.</div></footer>
-<style>
-dialog{width:min(460px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--box);color:var(--ink);padding:20px 16px 24px}
-@media(min-width:600px){dialog{margin:auto;border-radius:18px;padding:24px}}
-dialog::backdrop{background:#000a}
-dialog h2{font:400 24px/1.25 Chonburi,Anuphan,serif;margin:0 0 12px}
-dialog label{display:block;font-size:14px;color:var(--soft);margin-top:12px}
-dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#days{flex-wrap:wrap;padding:10px 0 0}
-#note{font-size:14px;color:var(--soft);margin:12px 0}
-.go{display:grid;grid-template-columns:1fr 2fr;gap:8px}
-.go>*{min-height:48px;border-radius:10px;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line);background:none;cursor:pointer}
-#save{background:var(--hot);color:var(--on);border-color:var(--hot);font-weight:700}
-</style>
-<dialog id="dlg" aria-labelledby="dt">
-<h2 id="dt"></h2>
-<label for="dc">โรง</label><select id="dc"></select>
-<div class="row" id="days" role="group" aria-label="วันฉาย"></div>
-<label for="dl">สาขา / สถานที่</label><input id="dl">
-<div class="two"><div><label for="dd">วันที่</label><input id="dd" type="date"></div><div><label for="dm">เวลา</label><input id="dm" type="time"></div></div>
-<p id="note"></p>
-<div class="go"><button id="close" type="button">ยกเลิก</button><a id="save" target="_blank" rel="noopener">เปิด Google Calendar</a></div>
-</dialog>
+<header class="wrap">
+<div class="top"><h1>หนังเข้าโรง</h1><span id="now"></span></div>
+<input id="q" type="search" placeholder="ค้นชื่อหนัง" aria-label="ค้นชื่อหนัง ไทยหรืออังกฤษ">
+</header>
+<div id="cin" role="group" aria-label="เลือกโรง"><div class="wrap"></div></div>
+<main class="wrap"><div id="grid"></div>
+<footer>แตะโปสเตอร์เพื่อเพิ่มลง Google Calendar แตะชื่อโรงเพื่อดูรอบและซื้อตั๋ว<br><span id="src"></span>อัปเดตทุกวันจันทร์<br>โปสเตอร์บางเรื่องมาจาก <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
+</main>
+<nav aria-label="มุมมอง"><div>
+<button data-w="on"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path class="cut" d="M10.5 9.5v5l4-2.5z"/></svg>ฉายอยู่</button>
+<button data-w="soon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5V6M16 2.5V6"/><path class="cut" d="M7 11h10"/></svg>เร็วๆ นี้</button>
+<button data-w="want"><svg viewBox="0 0 24 24"><path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z"/></svg>อยากดู</button>
+</div></nav>
 <script>
 {
 const CIN={major:['Major','Major Cineplex'],house:['House','House Samyan'],doc:['Doc Club','Doc Club & Friends']};
 // The films come from films.json, which a weekly task rewrites. See README.md for its form.
-let F=[],ALL=[];
+let F=[];
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const WD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'], MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const say=s=>{const[y,m,d]=s.split('-').map(Number);return WD[new Date(y,m-1,d).getDay()]+' '+d+' '+MO[m-1]};
-const today=iso(new Date());
-const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}}, keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const link0=u=>/^https:\/\//.test(u||'')?u:'';
-// one shape for all: at = [{c, days, run (shows from that day on), url}]
+const toDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const short=s=>{const d=toDate(s);return d.getDate()+'\u00a0'+MO[d.getMonth()]}, long=s=>WD[toDate(s).getDay()]+' '+short(s);
+const plus=(s,n)=>{const d=toDate(s);d.setDate(d.getDate()+n);return iso(d)};
+const today=iso(new Date()), https=u=>/^https:\/\//.test(u||'')?u:'';
+// the hearts: {title: 'want'}. An older version also kept 'seen' here: it stays stored, and is not shown
+let mine={};try{mine=JSON.parse(localStorage.getItem('films-mine'))||{}}catch{}
+const keep=()=>{try{localStorage.setItem('films-mine',JSON.stringify(mine))}catch{}};
+let ui={c:'all',w:'on'};
+
+// one shape for all cinemas: at = [{c, days, run (shows from that day on), url}]
 function shape(f){
- f.so=f.doc?.full||[];f.at=[];
- if(f.major)f.at.push({c:'major',days:[f.major.day],run:1,url:link0(f.major.url)});
- if(f.house)f.at.push({c:'house',days:[f.house.day],run:1,url:link0(f.house.url)});
- if(f.doc){const days=f.doc.days.filter(x=>x>=today);if(days.length)f.at.push({c:'doc',days,url:link0(f.doc.url)})}
- f.img=link0(f.img);
+ f.full=f.doc?.full||[];f.at=[];f.img=https(f.img);
+ for(const c of['major','house'])if(f[c])f.at.push({c,days:[f[c].day],run:1,url:https(f[c].url)});
+ const days=(f.doc?.days||[]).filter(d=>d>=today);
+ if(days.length)f.at.push({c:'doc',days,url:https(f.doc.url)});
+ // how new the film is: the day it opened, or for a single screening of an older film the year it was made
+ const open=f.at.filter(a=>a.run).map(a=>a.days[0]).sort()[0];
+ f.fresh=open||(f.year?f.year+'-00':'0');
 }
-const month=n=>{const x=new Date();return iso(new Date(x.getFullYear(),x.getMonth()+n,1)).slice(0,7)},inMonth=n=>a=>a.days.some(d=>d.startsWith(month(n))&&d>today);
-const isOn=(a)=>a.run?a.days[0]<=today:a.days.includes(today);
-const WHEN={all:['ทั้งหมด',()=>true],on:['ฉายอยู่',isOn],m0:[MO[+month(0).slice(5)-1],inMonth(0)],m1:[MO[+month(1).slice(5)-1],inMonth(1)],want:['อยากดู',(a,f)=>mine[f.t]==='want'],seen:['ดูแล้ว',(a,f)=>mine[f.t]==='seen']};
-let mine=load('films-mine',{}),ui={c:'all',w:'all',...load('films-ui',{})};
-if(!WHEN[ui.w])ui.w='all';if(ui.c!=='all'&&!CIN[ui.c])ui.c='all';
-const PAL=[['#e8452c','#fff7ee'],['#f2b631','#2a1500'],['#1f5f8b','#f3faff'],['#f3d9c4','#4a1020'],['#0f6d63','#f1fffb'],['#8d2f6b','#fff1fa']];
-const hits=(f,c,w)=>f.at.some(a=>(c==='all'||a.c===c)&&WHEN[w][1](a,f));
-const first=(f,c)=>Math.min(...f.at.filter(a=>c==='all'||a.c===c).flatMap(a=>a.days).map(d=>+d.replace(/-/g,'')));
-const line=(a,f)=>a.run?(a.days[0]<=today?'ฉายอยู่ ตั้งแต่ '+say(a.days[0]):(a.c==='house'?'ฉาย ':'เข้าฉาย ')+say(a.days[0])):a.days.map(d=>say(d)+(f.so.includes(d)?' (เต็ม)':'')).join(', ');
+const isOn=a=>a.run?a.days[0]<=today:a.days.includes(today);
+const next=a=>a.days.filter(d=>d>today)[0];
+const inCin=(f,c=ui.c)=>f.at.filter(a=>c==='all'||a.c===c);
+const VIEW={on:f=>inCin(f).some(isOn),soon:f=>inCin(f).some(next),want:f=>mine[f.t]==='want'&&inCin(f).length>0};
+const when=(a,f)=>a.run?(a.days[0]<=today?'ตั้งแต่ ':'')+short(a.days[0]):a.days.map(d=>(d===today?'วันนี้':short(d))+(f.full.includes(d)?' (เต็ม)':'')).join(', ');
+
+// Google Calendar opens with the title and a day. The person fills in time and place there
+function calendar(f){
+ const a=inCin(f).map(a=>a.run?[a.days[0]<today?today:a.days[0]]:a.days.filter(d=>!f.full.includes(d)).concat(a.days)).map(d=>ui.w==='soon'?d.find(x=>x>today)||d[0]:d[0]).sort();
+ const day=ui.w==='soon'?a.find(d=>d>today)||a[0]:a[0], n=s=>s.replace(/-/g,'');
+ return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'ดูหนัง: '+f.t,dates:n(day)+'/'+n(plus(day,1))});
+}
 function card(f){
- const i=F.indexOf(f),[c,k]=PAL[(f.t.length+f.t.charCodeAt(0))%PAL.length],s=mine[f.t];
- return `<article><div class="poster" style="--c:${c};--k:${k}">${f.at.some(isOn)?'<span class="tag">ฉายอยู่</span>':''}<b aria-hidden="true">${esc(f.t)}</b>${f.img?`<img src="${esc(f.img)}" alt="โปสเตอร์ ${esc(f.t)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div>
-<h2>${esc(f.t)}</h2>${f.th?`<div class="th">${esc(f.th)}</div>`:''}
-<ul>${f.at.map(a=>`<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(CIN[a.c][1])}<span>${line(a,f)}</span></a></li>`).join('')}</ul>
-<div class="act"><button class="add" data-add="${i}">เพิ่มลงปฏิทิน</button><button data-mark="want" data-i="${i}" aria-pressed="${s==='want'}">อยากดู</button><button data-mark="seen" data-i="${i}" aria-pressed="${s==='seen'}">ดูแล้ว</button></div></article>`}
+ const on=mine[f.t]==='want';
+ return `<article><a class="poster" href="${esc(calendar(f))}" target="_blank" rel="noopener" aria-label="เพิ่ม ${esc(f.t)} ลง Google Calendar"><b aria-hidden="true">${esc(f.t)}</b>${f.img?`<img src="${esc(f.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</a>
+<button class="heart" data-h="${F.indexOf(f)}" aria-pressed="${on}" aria-label="อยากดู ${esc(f.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z"/></svg></button>
+<h3>${esc(f.t)}</h3>${inCin(f).map(a=>`<a class="at" href="${esc(a.url)}" target="_blank" rel="noopener"><span>${esc(CIN[a.c][0])}</span>${when(a,f)}</a>`).join('')}</article>`}
 function draw(){
- const q=$('q').value.trim().toLowerCase(),ok=f=>!q||(f.t+' '+(f.th||'')).toLowerCase().includes(q);
- $('cin').innerHTML=[['all',['ทุกโรง']],...Object.entries(CIN)].map(([k,v])=>`<button data-c="${k}" aria-pressed="${ui.c===k}">${esc(v[0])} ${ALL.filter(f=>hits(f,k,ui.w)).length}</button>`).join('');
- $('when').innerHTML=Object.entries(WHEN).map(([k,v])=>`<button data-w="${k}" aria-pressed="${ui.w===k}">${v[0]}</button>`).join('');
- const list=ALL.filter(f=>hits(f,ui.c,ui.w)&&ok(f)).sort((a,b)=>b.at.some(isOn)-a.at.some(isOn)||(first(a,ui.c)-first(b,ui.c))*(a.at.some(isOn)?-1:1));
- $('sum').textContent=list.length+' เรื่อง'+(ui.c==='all'?'':' ที่ '+CIN[ui.c][1]);
- $('grid').innerHTML=list.map(card).join('')||'<p class="none">ไม่มีหนังตรงกับที่เลือก ลองเปลี่ยนโรงหรือช่วงเวลา</p>';
- keep('films-ui',ui);
+ const q=$('q').value.trim().toLowerCase();
+ $('cin').firstElementChild.innerHTML=[['all',['ทุกโรง']],...Object.entries(CIN)].map(([k,v])=>`<button data-c="${k}" aria-pressed="${ui.c===k}">${esc(v[0])}</button>`).join('');
+ for(const b of document.querySelectorAll('nav button'))b.setAttribute('aria-pressed',!q&&b.dataset.w===ui.w);
+ // a search looks through every film, in whatever view the person is
+ let list=F.filter(q?f=>inCin(f).length&&(f.t+' '+(f.th||'')).toLowerCase().includes(q):VIEW[ui.w]),html='';
+ const newest=(a,b)=>b.fresh<a.fresh?-1:b.fresh>a.fresh?1:a.t.localeCompare(b.t);
+ if(!q&&ui.w==='soon'){
+  const days={};for(const f of list){const d=inCin(f).map(next).filter(Boolean).sort()[0];(days[d]??=[]).push(f)}
+  html=Object.keys(days).sort().map(d=>`<h2>${d===plus(today,1)?'พรุ่งนี้ ':''}${long(d)}</h2>`+days[d].sort(newest).map(card).join('')).join('');
+ }else if(list.length)html=`<h2>${q?'ผลการค้นหา':ui.w==='on'?'ฉายอยู่วันนี้':'อยากดู'}<small>${list.length} เรื่อง</small></h2>`+list.sort(newest).map(card).join('');
+ $('grid').innerHTML=html||`<p class="none">${q?'ไม่เจอหนังชื่อนี้':ui.w==='want'?'ยังไม่มีเรื่องที่อยากดู<br>แตะหัวใจที่มุมโปสเตอร์เพื่อเก็บไว้ที่นี่':'โรงนี้ยังไม่มีหนังในช่วงนี้ ลองเลือกโรงอื่น'}</p>`;
 }
-// a poster that cannot load gives way to the title on its colour
+// a poster that cannot load gives way to the title
 $('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
-let cur;
-const at=()=>cur.at.find(a=>a.c===$('dc').value);
-function link(){
- const day=$('dd').value,tm=$('dm').value,a=$('save');
- if(!day||!tm){a.removeAttribute('href');a.style.opacity=.5;return}
- const[y,m,d]=day.split('-').map(Number),[h,n]=tm.split(':').map(Number),len=cur.min||120;
- const f=x=>iso(x).replace(/-/g,'')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
- a.style.opacity=1;
- a.href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'ดูหนัง: '+cur.t,dates:f(new Date(y,m-1,d,h,n))+'/'+f(new Date(y,m-1,d,h,n+len)),ctz:'Asia/Bangkok',location:$('dl').value,details:at().url});
- for(const b of $('days').children)b.setAttribute('aria-pressed',b.dataset.d===day);
-}
-function cinema(){
- const a=at(),next=a.days.filter(d=>d>=today&&!cur.so.includes(d));
- $('days').innerHTML=a.run?'':a.days.map(d=>`<button type="button" data-d="${d}">${say(d)}${cur.so.includes(d)?' (เต็ม)':''}</button>`).join('');
- $('days').hidden=!!a.run;
- $('dd').value=next[0]||(a.run?today:a.days[0]);$('dl').value=CIN[a.c][1];link();
-}
-function open(f){
- cur=f;$('dt').textContent=f.t;
- $('dc').innerHTML=f.at.map(a=>`<option value="${a.c}">${esc(CIN[a.c][1])}</option>`).join('');
- if(ui.c!=='all'&&f.at.some(a=>a.c===ui.c))$('dc').value=ui.c;
- $('dm').value='19:00';
- $('note').textContent='เวลา 19:00 เป็นค่าตั้งต้น ไม่ใช่รอบจริง เช็กรอบที่เว็บโรงแล้วแก้ก่อน'+(f.min?' ความยาวหนัง '+f.min+' นาที':' ลงไว้ 2 ชั่วโมง เพราะไม่มีข้อมูลความยาวหนัง');
- cinema();$('dlg').showModal();
-}
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
- if(s.c){ui.c=s.c;draw()}else if(s.w){ui.w=s.w;draw()}
- else if(s.add)open(F[s.add]);
- else if(s.d){$('dd').value=s.d;link()}
- else if(s.mark){const t=F[s.i].t;if(mine[t]===s.mark)delete mine[t];else mine[t]=s.mark;keep('films-mine',mine);
-  if(ui.w==='want'||ui.w==='seen')draw();else for(const x of b.parentNode.querySelectorAll('[data-mark]'))x.setAttribute('aria-pressed',mine[t]===x.dataset.mark)}
+ if(s.c){ui.c=s.c;draw();$('cin').querySelector('[aria-pressed=true]').focus({preventScroll:true})}
+ else if(s.w){ui.w=s.w;$('q').value='';draw();scrollTo(0,0)}
+ else if(s.h){const t=F[s.h].t,on=mine[t]!=='want';if(on)mine[t]='want';else delete mine[t];keep();b.setAttribute('aria-pressed',on)}
 });
-$('q').addEventListener('input',draw);$('dc').addEventListener('change',cinema);
-for(const i of['dd','dm','dl'])$(i).addEventListener('input',link);
-$('close').onclick=()=>$('dlg').close();$('save').addEventListener('click',()=>setTimeout(()=>$('dlg').close(),300));
-const CHECK={major:'Major',house:'House',doc:'Doc Club'};
+$('q').addEventListener('input',draw);
+$('now').textContent=long(today);
 fetch('films.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
- F=j.films;F.forEach(shape);ALL=F.filter(f=>f.at.length);
- $('src').textContent='ตรวจข้อมูลล่าสุด '+Object.entries(CHECK).map(([k,v])=>v+' '+say(j.checked[k])).join(', ')+' · ';
+ F=j.films;F.forEach(shape);
+ $('src').textContent='ตรวจข้อมูลล่าสุด '+Object.keys(CIN).map(k=>CIN[k][0]+' '+short(j.checked[k])).join(', ')+' · ';
  draw();
 }).catch(()=>{$('grid').innerHTML='<p class="none">โหลดรายชื่อหนังไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง</p>'});
 }
