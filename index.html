@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>หนังเข้าโรง 3 โรง</title>
+<meta name="claude:search" content="Movie listings web app for three Bangkok cinemas: Major Cineplex, House Samyan and Doc Club &amp; Friends. A wall of film posters on a dark red ground, filtered by cinema, month and search. Each film can be added to Google Calendar with a day, time and cinema, or marked to watch or watched.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Chonburi&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#1a070c;--band:#5c0a1a;--box:#2c1017;--line:#57303a;--ink:#fbf0e4;--soft:#d3b8b4;--hot:#ffd447;--on:#2a1500}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Anuphan,"Noto Sans Thai",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+button,a{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1240px;margin:auto;padding-inline:16px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--band);padding-block:22px 16px}
+h1{font:400 clamp(32px,7vw,48px)/1.15 Chonburi,Anuphan,serif;margin:0 0 14px}
+#q{width:100%;min-height:46px;padding:0 14px;border:1px solid #a8505f;border-radius:10px;background:#3d0611;font-size:16px}
+#q::placeholder{color:var(--soft)}
+.row{display:flex;gap:8px;overflow-x:auto;padding-block:12px 2px;scrollbar-width:none}
+.row button{flex:none;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid #a8505f;background:none;cursor:pointer}
+.row button[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
+</style>
+<header><div class="wrap">
+<h1>หนังเข้าโรง</h1>
+<input id="q" type="search" placeholder="ค้นชื่อหนัง ไทยหรืออังกฤษ" aria-label="ค้นชื่อหนัง">
+<div class="row" id="cin" role="group" aria-label="เลือกโรง"></div>
+<div class="row" id="when" role="group" aria-label="เลือกช่วงเวลา"></div>
+</div></header>
+<style>
+main{padding-block:16px 40px}
+#sum{margin:0 0 12px;color:var(--soft)}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(156px,1fr));gap:24px 14px}
+article{display:flex;flex-direction:column}
+.poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--c);color:var(--k);display:flex;align-items:flex-end}
+.poster b{padding:12px;font:400 20px/1.25 Chonburi,Anuphan,serif;overflow-wrap:anywhere}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.poster img.card{height:auto;bottom:auto}
+.tag{position:absolute;top:8px;left:8px;z-index:1;background:var(--hot);color:var(--on);font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px}
+h2{font-size:16px;line-height:1.3;font-weight:600;margin:10px 0 0}
+.th{font-size:14px;color:var(--soft);line-height:1.35}
+ul{list-style:none;margin:8px 0 10px;padding:0;font-size:14px;line-height:1.35}
+li a{display:block;padding:5px 0;color:var(--ink);text-decoration:none;border-top:1px solid var(--line)}
+li span{display:block;color:var(--soft)}
+.act{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.act button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--box);font-size:14px;cursor:pointer;padding:0 4px}
+.act .add{grid-column:1/-1;background:var(--hot);border-color:var(--hot);color:var(--on);font-weight:600}
+.act button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}
+.none{grid-column:1/-1;padding:40px 0;text-align:center;color:var(--soft)}
+footer{border-top:1px solid var(--line);padding-block:18px 40px;color:var(--soft);font-size:14px}
+</style>
+<main class="wrap"><p id="sum" aria-live="polite"></p><div id="grid"></div></main>
+<footer><div class="wrap">ข้อมูลจากเว็บของแต่ละโรง ตรวจเมื่อ 20 ธ.ค. 2026 รอบฉายเปลี่ยนได้ กดชื่อโรงใต้หนังเพื่อเช็กรอบและซื้อตั๋วที่เว็บโรงก่อนไป</div></footer>
+<style>
+dialog{width:min(460px,100%);max-width:100%;margin:auto auto 0;border:0;border-radius:18px 18px 0 0;background:var(--box);color:var(--ink);padding:20px 16px 24px}
+@media(min-width:600px){dialog{margin:auto;border-radius:18px;padding:24px}}
+dialog::backdrop{background:#000a}
+dialog h2{font:400 24px/1.25 Chonburi,Anuphan,serif;margin:0 0 12px}
+dialog label{display:block;font-size:14px;color:var(--soft);margin-top:12px}
+dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#days{flex-wrap:wrap;padding:10px 0 0}
+#note{font-size:14px;color:var(--soft);margin:12px 0}
+.go{display:grid;grid-template-columns:1fr 2fr;gap:8px}
+.go>*{min-height:48px;border-radius:10px;display:grid;place-items:center;text-decoration:none;border:1px solid var(--line);background:none;cursor:pointer}
+#save{background:var(--hot);color:var(--on);border-color:var(--hot);font-weight:700}
+</style>
+<dialog id="dlg" aria-labelledby="dt">
+<h2 id="dt"></h2>
+<label for="dc">โรง</label><select id="dc"></select>
+<div class="row" id="days" role="group" aria-label="วันฉาย"></div>
+<label for="dl">สาขา / สถานที่</label><input id="dl">
+<div class="two"><div><label for="dd">วันที่</label><input id="dd" type="date"></div><div><label for="dm">เวลา</label><input id="dm" type="time"></div></div>
+<p id="note"></p>
+<div class="go"><button id="close" type="button">ยกเลิก</button><a id="save" target="_blank" rel="noopener">เปิด Google Calendar</a></div>
+</dialog>
+<script>
+{
+const CDN='https://cdn.majorcineplex.com/uploads/movie/', MJ='https://www.majorcineplex.com/movie/', HS='https://www.housesamyan.com/site/Movie/detail/', DC='https://docclubandfriends.com/';
+const CIN={major:['Major','Major Cineplex'],house:['House','House Samyan'],doc:['Doc Club','Doc Club & Friends']};
+// t title, th Thai title, p Major poster id or full image address, m [day, page], h [day, page id], d [[days], page, minutes]
+const F=[
+{t:'Avengers: Doomsday',th:'อเวนเจอร์ส ดูมส์เดย์',p:4502,m:['2026-12-17','avengers-doomsday'],h:['2026-12-17',1781]},
+{t:'Dune: Part Three',th:'ดูน ภาคสาม',p:4811,m:['2026-12-17','dune-part-3'],h:['2026-12-16',1685]},
+{t:'Exchange',th:'เรียน แลก ผี',p:4717,m:['2026-12-03','rean-lag-phee']},
+{t:'ประเสริฐ',p:5120,m:['2026-11-26','prasert']},
+{t:'Deathbound',th:'ผ่าจ้าน',p:5107,m:['2026-11-26','pha-chan']},
+{t:'Inherit',th:'คุณยายวรนาฏ',p:5131,m:['2026-11-19','inherit']},
+{t:'Jumanji: Open World',th:'เกมดูดโลก ผจญภัยหลุดโลก',p:4587,m:['2026-12-24','jumanji-3']},
+{t:'King',th:'คิง',p:5390,m:['2026-12-24','king']},
+{t:'Hershey',th:'ผู้ชายหัวใจช็อกโกแลต',p:5367,m:['2026-12-24','hershey']},
+{t:"L'Arc~en~Ciel 35th L'Anniversary Tour Live Viewing",p:5372,m:['2026-12-27','larcenciel-35th-lanniversary-tour-live-viewing']},
+{t:'BTS World Tour Arirang in Jakarta Live Viewing',p:5347,m:['2026-12-29','bts-world-tour-arirang-in-jakarta-live-viewing']},
+{t:'The Angry Birds Movie 3',th:'แอ็งกรี เบิร์ดส เดอะ มูวี่ 3',p:5019,m:['2026-12-31','the-angry-birds-movie-3']},
+{t:'Dawn of Soengsang',th:'สมิงที่เสิงสาง',p:5164,m:['2026-12-31','dawn-of-soengsang']},
+{t:'The Debut',th:'เปิดซิง ให้โลกจำ',p:5318,m:['2026-12-31','the-debut'],h:['2026-12-31',1808]},
+{t:'Coward',th:'สมรภูมิขลาดรัก',p:5335,m:['2026-12-31','coward'],h:['2026-12-31',1809]},
+{t:'Pendulum',th:'กล่อมผี',p:5189,m:['2027-01-07','pendulum']},
+{t:'Spider-Man: Brand New Day',th:'สไปเดอร์-แมน แบรนด์ นิว เดย์',p:5373,m:['2027-01-07','spider-man-brand-new-brand-new-day']},
+{t:'Keroro: Revived and the Earth Faces Immediate Destruction',th:'เคโรโระ เดอะมูฟวี่ คืนชีพวิกฤตการณ์โลกแตก',p:5397,m:['2027-01-07','keroro-revived-and-the-earth-faces-immediate-destruction']},
+{t:'ยายสปีด สองทุ่ม สิบห้า',p:4803,m:['2027-01-14','yai-speed']},
+{t:'Wild Horse Nine',th:'ไวลด์ ฮอร์ส ไนน์',p:5180,m:['2027-01-14','wild-horse-nine']},
+{t:'The Beekeeper 2',th:'นรกเรียกพ่อ 2',p:5190,m:['2027-01-14','the-beekeeper-2']},
+{t:'Artificial',th:'เจาะรหัสลับ คนประดิษฐ์โลก',p:5320,m:['2027-01-14','artificial'],h:['2027-01-14',1814]},
+{t:'Children of Blood and Bone',th:'ทายาทแห่งโลหิตและแก่นกระดูก',p:5226,m:['2027-01-21','children-of-blood-and-bone']},
+{t:'Cursed Meme',th:'มีมส่งตาย',m:['2027-01-21','cursed-meme']},
+{t:'Wildwood',m:['2027-01-21','wildwood']},
+{t:'I Want Your Sex',m:['2027-01-21','i-want-your-sex']},
+{t:'Werwulf',th:'เวร์วูล์ฟ',p:5196,m:['2027-01-28','werwulf']},
+{t:'All of a Sudden',th:'ตราบที่ชีวิตยังผลิบาน',p:5384,m:['2027-01-28','all-of-a-sudden']},
+{t:'You, Like a Star',h:['2026-12-02',1805]},
+{t:'You Can See Everything',p:5362,h:['2026-12-03',1803]},
+{t:'Fjord',th:'รักกันดีที่ฟยอร์ด',p:5326,h:['2026-12-10',1806]},
+{t:'Hamnet',p:'https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261210163503_F5287A58-675A-41D8-AB5F-FC8A6E898F52.png',h:['2026-12-24',1588]},
+{t:'Eyes Wide Shut',h:['2026-12-24',1812]},
+{t:'Marty Supreme',h:['2026-12-24',1612]},
+{t:'The Drama',h:['2026-12-24',1625]},
+{t:'The Holdovers',h:['2026-12-25',1109]},
+{t:'The Black Ball',h:['2026-12-25',1785]},
+{t:'Sentimental Value',h:['2026-12-26',1589]},
+{t:'Terrifier 3',h:['2026-12-26',1238]},
+{t:'Backrooms',h:['2026-12-27',1638]},
+{t:'Obsession',h:['2026-12-27',1655]},
+{t:'The Odyssey',h:['2026-12-27',1662]},
+{t:'All About My Mother',h:['2026-12-30',1815]},
+{t:'First Cuts Are the Deepest',h:['2026-12-10',1811],d:[['12-20','12-21','12-23'],'first-cuts-are-the-deepest',106]},
+{t:'All the Lovers in the Night',h:['2026-12-03',1801],d:[['12-21'],'all-the-lovers-in-the-night',139]},
+{t:'Club Kid',h:['2026-11-26',1783],d:[['12-21'],'club-kid',126]},
+{t:'Young Plato',d:[['12-20'],'young-plato',102]},
+{t:'Dead Poets Society',d:[['12-20','01-01','01-05'],'dead-poets-society',128]},
+{t:"Soundtrack to a Coup d'Etat",d:[['12-20'],'soundtrack-to-a-coup-detat',150]},
+{t:'Filipiñana',d:[['12-21','12-23'],'filipinana',100]},
+{t:'Happyend',d:[['12-22'],'happyend',113]},
+{t:'2001: A Space Odyssey',d:[['12-22'],'2001-a-space-odyssey',149]},
+{t:'Santa Sangre',d:[['12-22','12-28'],'santa-sangre',123]},
+{t:"From the East (D'Est)",d:[['12-23'],'from-the-east-dest',115]},
+{t:'Tony Takitani',d:[['12-23','01-05'],'tony-takitani',75]},
+{t:"It's a Wonderful Life",d:[['12-24','12-25','12-27'],'its-a-wonderful-life',131]},
+{t:'Merry Christmas, Mr. Lawrence',d:[['12-25','12-27'],'merry-christmas-mr-lawrence',123],so:['12-27']},
+{t:'The Discreet Charm of the Bourgeoisie',d:[['12-26'],'',102],so:['12-26']},
+{t:'The Phantom of Liberty',d:[['12-26'],'',104],so:['12-26']},
+{t:'That Obscure Object of Desire',d:[['12-26'],'',104],so:['12-26']},
+{t:'I Was Born This Way',d:[['12-29'],'i-was-born-this-way',100]},
+{t:'Sirat',d:[['01-01'],'sirat',115]},
+{t:'Happiness',d:[['01-01','01-05'],'happiness',140]},
+{t:'Woman Is the Future of Man',d:[['01-02'],'woman-is-the-future-of-man',88]},
+{t:'La Chimera',d:[['01-02','01-04'],'la-chimera',131]},
+{t:'Moving',d:[['01-02','01-04'],'moving',124]},
+{t:'The Friends',d:[['01-02','01-04'],'the-friends',113]},
+{t:'Aftersun',d:[['01-03'],'aftersun',102]},
+{t:'If....',d:[['01-03','01-06'],'if',112]},
+{t:'Blow-Up',d:[['01-03','01-06'],'blow-up',111]},
+{t:'Celine and Julie Go Boating',d:[['01-03'],'celine-and-julie-go-boating',193],so:['01-03']},
+{t:'Do the Right Thing',d:[['01-04'],'do-the-right-thing',120]},
+{t:'Magnolia',d:[['01-05'],'magnolia',188]},
+{t:'Wheel of Fortune and Fantasy',d:[['01-06'],'wheel-of-fortune-and-fantasy',121]},
+{t:'Drive My Car',d:[['01-06'],'drive-my-car',179]}
+];
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const full=s=>s.length>5?s:(s<'06'?'2027-':'2026-')+s, WD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'], MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const say=s=>{const[y,m,d]=s.split('-').map(Number);return WD[new Date(y,m-1,d).getDay()]+' '+d+' '+MO[m-1]};
+const today=iso(new Date());
+const load=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}}, keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// one shape for all: at = [{c, days, run (shows from that day on), url}]
+for(const f of F){
+ f.so=(f.so||[]).map(full);f.at=[];
+ if(f.m)f.at.push({c:'major',days:[f.m[0]],run:1,url:MJ+f.m[1]});
+ if(f.h)f.at.push({c:'house',days:[f.h[0]],run:1,url:HS+f.h[1]});
+ if(f.d){const days=f.d[0].map(full).filter(x=>x>=today);if(days.length)f.at.push({c:'doc',days,url:DC+(f.d[1]?'films/'+f.d[1]:'events/luis-bunuel-day')});f.min=f.d[2]}
+ f.img=typeof f.p==='string'?f.p:f.p?CDN+f.p+'/thumb_'+f.p+'.jpg':'';
+ if(!f.img&&f.d&&f.d[1]){f.img=DC+'api/og/film/'+f.d[1];f.card=1}
+}
+const ALL=F.filter(f=>f.at.length);
+const isOn=(a)=>a.run?a.days[0]<=today:a.days.includes(today);
+const WHEN={all:['ทั้งหมด',()=>true],on:['ฉายอยู่',isOn],dec:['ธ.ค.',a=>a.days.some(d=>d.startsWith('2026-12')&&d>today)],jan:['ม.ค.',a=>a.days.some(d=>d.startsWith('2027-01')&&d>today)],want:['อยากดู',(a,f)=>mine[f.t]==='want'],seen:['ดูแล้ว',(a,f)=>mine[f.t]==='seen']};
+let mine=load('films-mine',{}),ui={c:'all',w:'all',...load('films-ui',{})};
+if(!WHEN[ui.w])ui.w='all';if(ui.c!=='all'&&!CIN[ui.c])ui.c='all';
+const PAL=[['#e8452c','#fff7ee'],['#f2b631','#2a1500'],['#1f5f8b','#f3faff'],['#f3d9c4','#4a1020'],['#0f6d63','#f1fffb'],['#8d2f6b','#fff1fa']];
+const hits=(f,c,w)=>f.at.some(a=>(c==='all'||a.c===c)&&WHEN[w][1](a,f));
+const first=(f,c)=>Math.min(...f.at.filter(a=>c==='all'||a.c===c).flatMap(a=>a.days).map(d=>+d.replace(/-/g,'')));
+const line=(a,f)=>a.run?(a.days[0]<=today?'ฉายอยู่ ตั้งแต่ '+say(a.days[0]):(a.c==='house'?'ฉาย ':'เข้าฉาย ')+say(a.days[0])):a.days.map(d=>say(d)+(f.so.includes(d)?' (เต็ม)':'')).join(', ');
+function card(f){
+ const i=F.indexOf(f),[c,k]=PAL[(f.t.length+f.t.charCodeAt(0))%PAL.length],s=mine[f.t];
+ return `<article><div class="poster" style="--c:${c};--k:${k}">${f.at.some(isOn)?'<span class="tag">ฉายอยู่</span>':''}<b aria-hidden="true">${esc(f.t)}</b>${f.img?`<img ${f.card?'class="card"':''} src="${esc(f.img)}" alt="โปสเตอร์ ${esc(f.t)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div>
+<h2>${esc(f.t)}</h2>${f.th?`<div class="th">${esc(f.th)}</div>`:''}
+<ul>${f.at.map(a=>`<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(CIN[a.c][1])}<span>${line(a,f)}</span></a></li>`).join('')}</ul>
+<div class="act"><button class="add" data-add="${i}">เพิ่มลงปฏิทิน</button><button data-mark="want" data-i="${i}" aria-pressed="${s==='want'}">อยากดู</button><button data-mark="seen" data-i="${i}" aria-pressed="${s==='seen'}">ดูแล้ว</button></div></article>`}
+function draw(){
+ const q=$('q').value.trim().toLowerCase(),ok=f=>!q||(f.t+' '+(f.th||'')).toLowerCase().includes(q);
+ $('cin').innerHTML=[['all',['ทุกโรง']],...Object.entries(CIN)].map(([k,v])=>`<button data-c="${k}" aria-pressed="${ui.c===k}">${esc(v[0])} ${ALL.filter(f=>hits(f,k,ui.w)).length}</button>`).join('');
+ $('when').innerHTML=Object.entries(WHEN).map(([k,v])=>`<button data-w="${k}" aria-pressed="${ui.w===k}">${v[0]}</button>`).join('');
+ const list=ALL.filter(f=>hits(f,ui.c,ui.w)&&ok(f)).sort((a,b)=>b.at.some(isOn)-a.at.some(isOn)||(first(a,ui.c)-first(b,ui.c))*(a.at.some(isOn)?-1:1));
+ $('sum').textContent=list.length+' เรื่อง'+(ui.c==='all'?'':' ที่ '+CIN[ui.c][1]);
+ $('grid').innerHTML=list.map(card).join('')||'<p class="none">ไม่มีหนังตรงกับที่เลือก ลองเปลี่ยนโรงหรือช่วงเวลา</p>';
+ keep('films-ui',ui);
+}
+// a poster that cannot load gives way to the title on its colour
+$('grid').addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+let cur;
+const at=()=>cur.at.find(a=>a.c===$('dc').value);
+function link(){
+ const day=$('dd').value,tm=$('dm').value,a=$('save');
+ if(!day||!tm){a.removeAttribute('href');a.style.opacity=.5;return}
+ const[y,m,d]=day.split('-').map(Number),[h,n]=tm.split(':').map(Number),len=cur.min||120;
+ const f=x=>iso(x).replace(/-/g,'')+'T'+String(x.getHours()).padStart(2,'0')+String(x.getMinutes()).padStart(2,'0')+'00';
+ a.style.opacity=1;
+ a.href='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'ดูหนัง: '+cur.t,dates:f(new Date(y,m-1,d,h,n))+'/'+f(new Date(y,m-1,d,h,n+len)),ctz:'Asia/Bangkok',location:$('dl').value,details:at().url});
+ for(const b of $('days').children)b.setAttribute('aria-pressed',b.dataset.d===day);
+}
+function cinema(){
+ const a=at(),next=a.days.filter(d=>d>=today&&!cur.so.includes(d));
+ $('days').innerHTML=a.run?'':a.days.map(d=>`<button type="button" data-d="${d}">${say(d)}${cur.so.includes(d)?' (เต็ม)':''}</button>`).join('');
+ $('days').hidden=!!a.run;
+ $('dd').value=next[0]||(a.run?today:a.days[0]);$('dl').value=CIN[a.c][1];link();
+}
+function open(f){
+ cur=f;$('dt').textContent=f.t;
+ $('dc').innerHTML=f.at.map(a=>`<option value="${a.c}">${esc(CIN[a.c][1])}</option>`).join('');
+ if(ui.c!=='all'&&f.at.some(a=>a.c===ui.c))$('dc').value=ui.c;
+ $('dm').value='19:00';
+ $('note').textContent='เวลา 19:00 เป็นค่าตั้งต้น ไม่ใช่รอบจริง เช็กรอบที่เว็บโรงแล้วแก้ก่อน'+(f.min?' ความยาวหนัง '+f.min+' นาที':' ลงไว้ 2 ชั่วโมง เพราะไม่มีข้อมูลความยาวหนัง');
+ cinema();$('dlg').showModal();
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.c){ui.c=s.c;draw()}else if(s.w){ui.w=s.w;draw()}
+ else if(s.add)open(F[s.add]);
+ else if(s.d){$('dd').value=s.d;link()}
+ else if(s.mark){const t=F[s.i].t;if(mine[t]===s.mark)delete mine[t];else mine[t]=s.mark;keep('films-mine',mine);
+  if(ui.w==='want'||ui.w==='seen')draw();else for(const x of b.parentNode.querySelectorAll('[data-mark]'))x.setAttribute('aria-pressed',mine[t]===x.dataset.mark)}
+});
+$('q').addEventListener('input',draw);$('dc').addEventListener('change',cinema);
+for(const i of['dd','dm','dl'])$(i).addEventListener('input',link);
+$('close').onclick=()=>$('dlg').close();$('save').addEventListener('click',()=>setTimeout(()=>$('dlg').close(),300));
+draw();
+}
+</script>
+</body>
+</html>
