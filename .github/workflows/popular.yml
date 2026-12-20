@@ -1,0 +1,37 @@
+name: Popular series
+on:
+  push:
+    branches: [main]
+    paths: [popular.mjs, .github/workflows/popular.yml]
+  schedule:
+    - cron: "23 1 * * 4" # Thursday 08:23 in Bangkok
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: popular
+jobs:
+  popular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Find well-known series that have not ended
+        env:
+          TMDB_KEY: ${{ secrets.TMDB_KEY }}
+        run: node popular.mjs
+      - name: Save and rebuild the site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add popular.json
+          if git diff --cached --quiet; then echo "Nothing new"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update popular series"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"

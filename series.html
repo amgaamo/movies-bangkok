@@ -164,7 +164,7 @@ function next(id){
 
 const pic=(name,img)=>`<span class="pic"><b aria-hidden="true">${esc(name)}</b>${img?`<img src="${esc(img)}" alt="" loading="lazy">`:''}</span>`;
 const TICK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 12.500 5 5L20 6.500"/></svg>',PLUS='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>';
-let v='next',found=null,fresh=null,busy='';
+let v='next',found=null,fresh=null,busy='',known=null; // known: popular.json, which GitHub writes each week (popular.mjs)
 const ids=()=>Object.keys(mine.shows);
 const VIEW={
  next(){
@@ -194,7 +194,9 @@ const VIEW={
   const card=s=>`<div class="card"><button data-show="${s.id}">${pic(s.name,s.img)}<h3>${esc(s.name)}</h3><span class="dim">${esc([s.year,s.net].filter(Boolean).join(' · '))}</span></button><button class="plus" data-add="${s.id}" aria-pressed="${!!mine.shows[s.id]}" aria-label="Follow ${esc(s.name)}">${mine.shows[s.id]?TICK:PLUS}</button></div>`;
   if(busy)return`<div class="none">${busy}</div>`;
   if(found)return found.length?`<h2>Results<small>${found.length}</small></h2><div class="grid">${found.map(card).join('')}</div>`:'<div class="none">Nothing found. Try the English title</div>';
-  return fresh?.length?`<h2>New on streaming today</h2><div class="grid">${fresh.map(card).join('')}</div>`:`<div class="none">${fresh?'Type a title to search':'Loading'}</div>`;
+  const part=(t,l)=>l?.length?`<h2>${esc(t)}<small>${l.length}</small></h2><div class="grid">${l.map(card).join('')}</div>`:'';
+  return(known?.length?'<p class="dim" style="margin:14px 0 0">Well-known series that have not ended. Tap + on the ones you have watched.</p>':'')+(known||[]).map((g,i)=>part(i?g.name:'Popular and still running',g.shows)+(i?'':part('New on streaming today',fresh))).join('')
+   ||part('New on streaming today',fresh)||`<div class="none">${fresh&&known?'Type a title to search':'Loading'}</div>`;
  },
  mine(){
   let n=0,min=0;
@@ -284,6 +286,8 @@ function search(){
  },450);
 }
 async function discover(){
+ if(!known)fetch('popular.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{groups:[]}).catch(()=>({groups:[]})).then(j=>{
+  known=j.groups.map(g=>({name:g.name,shows:g.shows.map(x=>{const b={...x,img:https(x.img)};info[x.id]??=b;return b})}));if(v==='find')draw()});
  if(fresh)return;
  try{
   const r=await get('schedule/web?date='+today()),S=new Map();
