@@ -40,13 +40,13 @@ h2{grid-column:1/-1;margin:10px 0 -6px;font-size:19px;font-weight:700}
 h2:first-child{margin-top:0}
 h2 small{font-size:15px;font-weight:400;color:var(--soft);margin-left:6px}
 article{position:relative}
-.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--box);color:var(--ink);text-decoration:none}
+.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:10px;overflow:hidden;width:100%;padding:0;border:0;background:var(--box);color:var(--ink);text-align:left}
+button.poster{cursor:pointer}
 .poster b{padding:10px;font-size:15px;line-height:1.25;overflow-wrap:anywhere}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .poster:active{opacity:.75}
 .heart{position:absolute;top:0;right:0;width:46px;height:46px;border:0;background:none;padding:6px;display:grid;place-items:center;cursor:pointer}
 .heart svg{width:32px;height:32px;padding:7px;border-radius:50%;background:#0a1430c9;fill:none;stroke:#fff;stroke-width:2;overflow:visible}
-.info{right:auto;left:0}
 .badge{position:absolute;left:6px;bottom:6px;z-index:1;max-width:calc(100% - 12px);padding:2px 8px;border-radius:7px;background:#f1f5ff;color:#0a1430;font-size:13px;line-height:1.45;font-weight:700}
 .badge.last{background:var(--heart);color:#2b0409}
 .badge.full{background:#39466f;color:#f1f5ff}
@@ -101,7 +101,7 @@ nav button[aria-pressed=true] .cut{stroke:#101d40}
 </header>
 <div id="cin" role="group" aria-label="เลือกโรง"><div class="wrap"></div></div>
 <main class="wrap"><div id="grid"></div>
-<footer>แตะโปสเตอร์เพื่อเพิ่มลง Google Calendar แตะ i เพื่อดูข้อมูลหนัง แตะชื่อโรงเพื่อดูรอบและซื้อตั๋ว<br><span id="src"></span>อัปเดตทุกวันจันทร์<br>ข้อมูลหนังและโปสเตอร์บางเรื่องมาจาก <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> This product uses the TMDB API but is not endorsed or certified by TMDB. รางวัลมาจาก Wikidata</footer>
+<footer>แตะโปสเตอร์เพื่อดูข้อมูลหนังและเพิ่มลง Google Calendar แตะชื่อโรงเพื่อดูรอบและซื้อตั๋ว<br><span id="src"></span>อัปเดตทุกวันจันทร์<br>ข้อมูลหนังและโปสเตอร์บางเรื่องมาจาก <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> This product uses the TMDB API but is not endorsed or certified by TMDB. รางวัลมาจาก Wikidata</footer>
 </main>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <nav aria-label="มุมมอง"><div>
@@ -170,8 +170,7 @@ function about(f){
 function card(f){
  const bd=badge(f);
  const on=mine[f.t]==='want';
- return `<article><a class="poster" href="${esc(calendar(f))}" target="_blank" rel="noopener" aria-label="เพิ่ม ${esc(f.t)} ลง Google Calendar">${picture(f)}${bd?`<span class="badge ${bd[0]}">${bd[1]}</span>`:''}</a>
-<button class="heart info" data-i="${F.indexOf(f)}" aria-label="ข้อมูลเพิ่มเติมของ ${esc(f.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10.500V20M12 4.500v.1" stroke-width="3" stroke-linecap="round"/></svg></button>
+ return `<article><button class="poster" data-i="${F.indexOf(f)}" aria-haspopup="dialog" aria-label="${esc(f.t)} ดูข้อมูลและเพิ่มลงปฏิทิน">${picture(f)}${bd?`<span class="badge ${bd[0]}">${bd[1]}</span>`:''}</button>
 <button class="heart" data-h="${F.indexOf(f)}" aria-pressed="${on}" aria-label="อยากดู ${esc(f.t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.7a5 5 0 0 1 7.1-7.1l.7.7.7-.7a5 5 0 0 1 7.1 7.1z"/></svg></button>
 <h3>${esc(f.t)}</h3>${inCin(f).map(a=>`<a class="at" href="${esc(a.url)}" target="_blank" rel="noopener"><span>${esc(CIN[a.c][0])}</span>${when(a,f)}</a>`).join('')}</article>`}
 function draw(){
