@@ -42,7 +42,6 @@ article{display:flex;flex-direction:column}
 .poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--c);color:var(--k);display:flex;align-items:flex-end}
 .poster b{padding:12px;font:400 20px/1.25 Chonburi,Anuphan,serif;overflow-wrap:anywhere}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.poster img.card{height:auto;bottom:auto}
 .tag{position:absolute;top:8px;left:8px;z-index:1;background:var(--hot);color:var(--on);font-size:13px;font-weight:600;padding:2px 9px;border-radius:12px}
 h2{font-size:16px;line-height:1.3;font-weight:600;margin:10px 0 0}
 .th{font-size:14px;color:var(--soft);line-height:1.35}
@@ -83,7 +82,6 @@ dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4
 </dialog>
 <script>
 {
-const DC='https://docclubandfriends.com/';
 const CIN={major:['Major','Major Cineplex'],house:['House','House Samyan'],doc:['Doc Club','Doc Club & Friends']};
 // The films come from films.json, which a weekly task rewrites. See README.md for its form.
 let F=[],ALL=[];
@@ -101,8 +99,6 @@ function shape(f){
  if(f.house)f.at.push({c:'house',days:[f.house.day],run:1,url:link0(f.house.url)});
  if(f.doc){const days=f.doc.days.filter(x=>x>=today);if(days.length)f.at.push({c:'doc',days,url:link0(f.doc.url)})}
  f.img=link0(f.img);
- const slug=/\/films\/([a-z0-9-]+)$/.exec(f.doc?.url||'');
- if(!f.img&&slug){f.img=DC+'api/og/film/'+slug[1];f.card=1}
 }
 const month=n=>{const x=new Date();return iso(new Date(x.getFullYear(),x.getMonth()+n,1)).slice(0,7)},inMonth=n=>a=>a.days.some(d=>d.startsWith(month(n))&&d>today);
 const isOn=(a)=>a.run?a.days[0]<=today:a.days.includes(today);
@@ -115,7 +111,7 @@ const first=(f,c)=>Math.min(...f.at.filter(a=>c==='all'||a.c===c).flatMap(a=>a.d
 const line=(a,f)=>a.run?(a.days[0]<=today?'ฉายอยู่ ตั้งแต่ '+say(a.days[0]):(a.c==='house'?'ฉาย ':'เข้าฉาย ')+say(a.days[0])):a.days.map(d=>say(d)+(f.so.includes(d)?' (เต็ม)':'')).join(', ');
 function card(f){
  const i=F.indexOf(f),[c,k]=PAL[(f.t.length+f.t.charCodeAt(0))%PAL.length],s=mine[f.t];
- return `<article><div class="poster" style="--c:${c};--k:${k}">${f.at.some(isOn)?'<span class="tag">ฉายอยู่</span>':''}<b aria-hidden="true">${esc(f.t)}</b>${f.img?`<img ${f.card?'class="card"':''} src="${esc(f.img)}" alt="โปสเตอร์ ${esc(f.t)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div>
+ return `<article><div class="poster" style="--c:${c};--k:${k}">${f.at.some(isOn)?'<span class="tag">ฉายอยู่</span>':''}<b aria-hidden="true">${esc(f.t)}</b>${f.img?`<img src="${esc(f.img)}" alt="โปสเตอร์ ${esc(f.t)}" loading="lazy" referrerpolicy="no-referrer">`:''}</div>
 <h2>${esc(f.t)}</h2>${f.th?`<div class="th">${esc(f.th)}</div>`:''}
 <ul>${f.at.map(a=>`<li><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(CIN[a.c][1])}<span>${line(a,f)}</span></a></li>`).join('')}</ul>
 <div class="act"><button class="add" data-add="${i}">เพิ่มลงปฏิทิน</button><button data-mark="want" data-i="${i}" aria-pressed="${s==='want'}">อยากดู</button><button data-mark="seen" data-i="${i}" aria-pressed="${s==='seen'}">ดูแล้ว</button></div></article>`}
