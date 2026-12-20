@@ -66,6 +66,11 @@ h2 small{margin-left:6px;font-size:13px;font-weight:400;color:var(--soft)}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
 .nums div{padding:8px;border-radius:10px;background:var(--box);text-align:center;color:var(--soft);font-size:12px}
 .nums b{display:block;color:var(--ink);font-size:20px;line-height:1.2}
+.days{color:#a9c6ff;font-weight:700}
+.next{display:block;margin-top:2px;color:var(--soft);font-size:12px;line-height:1.35}
+.next .days{display:block}
+.air{display:flex;align-items:center;gap:14px;margin-bottom:12px;padding:10px 14px;border-radius:12px;background:#1c2d5f;color:var(--soft);font-size:13px}
+.air b{color:#fff;font-size:20px;flex:none}
 .keep{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
 dialog{width:min(620px,100%);max-width:100%;max-height:calc(100dvh - 84px - env(safe-area-inset-top));margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
@@ -156,6 +161,13 @@ async function fill(id){
 const aired=e=>e[5]?e[5]<=Date.now():!!e[4]&&e[4]<=today();
 const code=e=>'S'+e[1]+' E'+e[2];
 const count=id=>{const m=mine.shows[id],c=copy(id);if(!c)return null;const out=c.eps.filter(aired);return{out:out.length,seen:out.filter(e=>m?.seen[e[0]]).length}};
+// the next episode to air that has a date, with the days left
+function coming(id){
+ const c=copy(id),e=c?.eps.filter(e=>!aired(e)&&e[4]).sort((a,b)=>a[4]<b[4]?-1:a[4]>b[4]?1:a[5]-b[5])[0];
+ return e?{e,n:Math.round((toDate(e[4])-toDate(today()))/DAY)}:null;
+}
+const inDays=n=>n<=0?'Today':n===1?'Tomorrow':'In '+n+' days';
+const hour=e=>e[5]?new Date(e[5]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
 // the next to watch is the first one out after the furthest one watched
 function next(id){
  const m=mine.shows[id],c=copy(id);if(!c)return null;
@@ -187,9 +199,8 @@ const VIEW={
    if(!l.length&&c.status!=='Ended')no.push(id);
   }
   const row=(id,a,b)=>`<div class="ep two"><button class="open" data-show="${id}" style="border:0;background:none;padding:0" aria-label="Open ${esc(mine.shows[id].name)}">${pic(mine.shows[id].name,mine.shows[id].img)}<span class="txt"><strong>${esc(mine.shows[id].name)}</strong><span class="code">${a}</span><span>${b}</span></span></button></div>`;
-  const hour=e=>e[5]?new Date(e[5]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
   const t=today(),near=d=>d===t?'Today, ':d===iso(new Date(Date.now()+DAY))?'Tomorrow, ':'';
-  const html=Object.keys(days).sort().slice(0,60).map(d=>{const n=Math.round((toDate(d)-toDate(t))/DAY);return`<h2>${near(d)}${say(d)}${n>1?`<small>in ${n} days</small>`:''}</h2>`+days[d].map(({id,e})=>row(id,code(e)+(e[2]===1?' Season premiere':''),[hour(e),esc(copy(id).net),esc(e[3])].filter(Boolean).join(' · '))).join('')}).join('');
+  const html=Object.keys(days).sort().slice(0,60).map(d=>{const n=Math.round((toDate(d)-toDate(t))/DAY);return`<h2>${near(d)}${say(d)}</h2>`+days[d].map(({id,e})=>row(id,`<b class="days">${inDays(n)}</b> ${code(e)}${e[2]===1?' Season premiere':''}`,[say(d),hour(e),esc(copy(id).net),esc(e[3])].filter(Boolean).join(' · '))).join('')}).join('');
   return(html+(no.length?`<h2>No date yet<small>${no.length}</small></h2>`+no.map(id=>row(id,STATUS[copy(id).status]||'',esc(copy(id).net))).join(''):''))||'<div class="none">No upcoming episodes for the series you follow</div>';
  },
  find(){
@@ -205,8 +216,9 @@ const VIEW={
   for(const id of ids()){const c=copy(id),s=mine.shows[id].seen;n+=Object.keys(s).length;for(const e of c?.eps||[])if(s[e[0]])min+=e[6]||c.rt||0}
   const h=Math.round(min/60),time=h>=72?Math.round(h/24)+'<span style="font-size:13px"> days</span>':h+'<span style="font-size:13px"> h</span>';
   const l=ids().sort((a,b)=>(mine.shows[b].last||mine.shows[b].add)-(mine.shows[a].last||mine.shows[a].add));
+  const air=id=>{const x=coming(id),c=copy(id);return x?`<span class="next"><b class="days">${inDays(x.n)}</b>${say(x.e[4])}</span>`:c?`<span class="next">${c.status==='Ended'?'Ended':'No date yet'}</span>`:''};
   return`<div class="nums"><div><b>${l.length}</b>Series</div><div><b>${n}</b>Episodes</div><div><b>${time}</b>Watch time</div></div>`
-  +(l.length?`<h2>Following</h2><div class="grid">${l.map(id=>{const m=mine.shows[id],c=count(id);return`<div class="card"><button data-show="${id}">${pic(m.name,m.img)}<div class="bar"><i style="width:${c?.out?Math.round(c.seen/c.out*100):0}%"></i></div><h3>${esc(m.name)}</h3><span class="dim">${c?c.seen+' of '+c.out:''}</span></button></div>`}).join('')}</div>`:'')
+  +(l.length?`<h2>Following</h2><div class="grid">${l.map(id=>{const m=mine.shows[id],c=count(id);return`<div class="card"><button data-show="${id}">${pic(m.name,m.img)}<div class="bar"><i style="width:${c?.out?Math.round(c.seen/c.out*100):0}%"></i></div><h3>${esc(m.name)}</h3><span class="dim">${c?c.seen+' of '+c.out:''}</span>${air(id)}</button></div>`}).join('')}</div>`:'')
   +`<h2>Home Screen widget</h2><p class="dim">Send your list to the Series Next Up widget. Send it again after you tick episodes or follow a new series.</p><div class="keep"><button class="btn main" id="send">Send to widget</button><button class="btn" id="copy">Copy list</button></div>`
   +`<h2>Backup</h2><p class="dim">Your list is lost if you clear Chrome data or change phones. Save a backup file to bring it back.</p><div class="keep"><button class="btn main" id="out">Save backup</button><button class="btn" id="in">Import file</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
  }
@@ -234,7 +246,7 @@ function sheet(){
  $('dlg').dataset.id=id;
  $('sh').innerHTML=`<button id="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
 <div class="head">${pic(s.name,s.img)}<div><h2 id="dt">${esc(s.name)}</h2><p>${esc([c?.year,c?.net,STATUS[c?.status]].filter(Boolean).join(' · '))}</p>${c?.genres?.length?`<p>${esc(c.genres.slice(0,3).join(', '))}</p>`:''}${n?`<div class="bar"><i style="width:${n.out?Math.round(n.seen/n.out*100):0}%"></i></div><p>${n.seen} of ${n.out} episodes watched</p>`:''}</div></div>
-<div class="body">${m?'':`<button class="btn main all" data-add="${id}">Follow this series</button>`}${c?.about?`<p class="about" lang="en">${esc(c.about)}</p>`:''}
+<div class="body">${c?(x=>x?`<div class="air"><b>${inDays(x.n)}</b><span>${code(x.e)}${x.e[2]===1?' Season premiere':''}<br>${[say(x.e[4]),hour(x.e)].filter(Boolean).join(' · ')}</span></div>`:c.status==='Ended'?'':'<div class="air"><span>No date yet for the next episode</span></div>')(coming(id)):''}${m?'':`<button class="btn main all" data-add="${id}">Follow this series</button>`}${c?.about?`<p class="about" lang="en">${esc(c.about)}</p>`:''}
 ${c?[...S].map(([k,l])=>{const out=l.filter(aired),done=m&&out.length&&out.every(e=>m.seen[e[0]]);return`<details data-s="${k}" ${show.includes(k)?'open':''}><summary>Season ${k}<span class="dim">${m?out.filter(e=>m.seen[e[0]]).length+' of '+out.length:l.length+' episodes'}</span></summary>${m&&out.length?`<button class="btn all" data-season="${k}">${done?'Unmark whole season':'Mark whole season watched'}</button>`:''}${l.map(e=>`<div class="line"><p>${e[2]}. ${esc(e[3]||'Untitled')}<span>${e[4]?say(e[4]):'No date yet'}</span></p>${m?`<button class="tick" data-ep="${e[0]}" data-of="${id}" aria-pressed="${!!m.seen[e[0]]}" ${aired(e)||m.seen[e[0]]?'':'disabled'} aria-label="Mark ${code(e)} watched">${TICK}</button>`:''}</div>`).join('')}</details>`}).join('')||'<p class="dim">No episodes listed yet</p>':`<p class="dim" id="wait">Loading episodes</p>`}
 ${m?`<div class="keep" style="border-top:1px solid var(--line);padding-top:16px;margin:0">${c?.url?`<a class="btn" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="${esc(c.url)}" target="_blank" rel="noopener">Open on TVmaze</a>`:''}<button class="btn" data-drop="${id}" style="background:none;color:var(--heart)">Unfollow</button></div>`:''}</div>`;
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=top;
