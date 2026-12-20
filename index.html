@@ -109,12 +109,8 @@ const inCin=(f,c=ui.c)=>f.at.filter(a=>c==='all'||a.c===c);
 const VIEW={on:f=>inCin(f).some(isOn),soon:f=>inCin(f).some(next),want:f=>mine[f.t]==='want'&&inCin(f).length>0};
 const when=(a,f)=>a.run?(a.days[0]<=today?'ตั้งแต่ ':'')+short(a.days[0]):a.days.map(d=>(d===today?'วันนี้':short(d))+(f.full.includes(d)?' (เต็ม)':'')).join(', ');
 
-// Google Calendar opens with the title and a day. The person fills in time and place there
-function calendar(f){
- const a=inCin(f).map(a=>a.run?[a.days[0]<today?today:a.days[0]]:a.days.filter(d=>!f.full.includes(d)).concat(a.days)).map(d=>ui.w==='soon'?d.find(x=>x>today)||d[0]:d[0]).sort();
- const day=ui.w==='soon'?a.find(d=>d>today)||a[0]:a[0], n=s=>s.replace(/-/g,'');
- return 'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:'ดูหนัง: '+f.t,dates:n(day)+'/'+n(plus(day,1))});
-}
+// Google Calendar opens with the title alone. The person fills in day, time and place there
+const calendar=f=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:f.t});
 function card(f){
  const on=mine[f.t]==='want';
  return `<article><a class="poster" href="${esc(calendar(f))}" target="_blank" rel="noopener" aria-label="เพิ่ม ${esc(f.t)} ลง Google Calendar"><b aria-hidden="true">${esc(f.t)}</b>${f.img?`<img src="${esc(f.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</a>
