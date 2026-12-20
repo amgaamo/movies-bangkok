@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;padding-bottom:calc(90px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;padding-bottom:calc(140px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{cursor:pointer}
@@ -68,7 +68,7 @@ h2 small{margin-left:6px;font-size:13px;font-weight:400;color:var(--soft)}
 .nums b{display:block;color:var(--ink);font-size:20px;line-height:1.2}
 .keep{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
-dialog{width:min(620px,100%);max-width:100%;max-height:90dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+dialog{width:min(620px,100%);max-width:100%;max-height:calc(100dvh - 84px - env(safe-area-inset-top));margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
 dialog::backdrop{background:#030817cc}
 @media(min-width:660px){dialog{margin:auto;border-radius:20px}}
 #x{position:sticky;top:0;float:right;z-index:2;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
@@ -92,7 +92,9 @@ summary .dim{margin-left:auto;font-weight:400}
 
 #toast:popover-open{display:flex}
 #toast{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;margin:0;border:0;inset-inline-end:auto;top:auto}
-#toast span{flex:1;padding-block:8px}
+/* with a show open, the message stands in the gap above the sheet, so it covers no season or episode */
+#dlg #toast{top:calc(10px + env(safe-area-inset-top));bottom:auto}
+#toast span{flex:1;padding-block:8px;cursor:pointer}
 #toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4deff;color:var(--bg);font-weight:700}
 footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;line-height:1.6}
 footer a{color:inherit}
@@ -218,7 +220,7 @@ function toast(text,label,run){
  try{t.hidePopover()}catch{}
  // an open sheet blocks taps on all that stands outside it, so the message moves into it
  const home=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==home)home.append(t);
- t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?7000:4000);
+ t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?5000:3000);
 }
 
 // THE SHOW
@@ -302,6 +304,7 @@ async function refresh(){
 }
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
 document.addEventListener('click',e=>{
+ if(e.target.closest('#toast span'))return $('toast').hidePopover(); // a tap on the words puts the message away
  if(e.target===$('dlg'))return $('dlg').close();
  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
  if(s.v){v=s.v;draw();scrollTo(0,0);if(v==='find'){discover();if(!ids().length)$('q').focus()}}
