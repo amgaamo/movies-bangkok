@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1430">
-<title>ซีรีส์ที่ดูอยู่</title>
-<meta name="description" content="จดว่าดูซีรีส์ถึงตอนไหน ตอนใหม่มาวันไหน">
+<title>Series tracker</title>
+<meta name="description" content="Keep track of the episodes you have watched and when the next ones air">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -15,7 +15,7 @@
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{background:var(--bg)}
-body{margin:0;padding-bottom:calc(90px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;padding-bottom:calc(90px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:14px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
 button,input{font:inherit;color:inherit}
 button,a,summary{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button{cursor:pointer}
@@ -23,49 +23,49 @@ button{cursor:pointer}
 .wrap{max-width:760px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 .mode{display:flex;align-items:baseline;gap:18px}
-.mode h1,.mode a{margin:0;font-size:30px;line-height:1.2;font-weight:700}
+.mode h1,.mode a{margin:0;font-size:23px;line-height:1.2;font-weight:700}
 .mode a{color:#6f80b3;text-decoration:none;padding-block:4px}
-#now{margin-left:auto;color:var(--soft);font-size:15px}
-h2{margin:24px 0 10px;font-size:19px;font-weight:700}
-h2 small{margin-left:6px;font-size:15px;font-weight:400;color:var(--soft)}
-.dim{color:var(--soft);font-size:14px}
+#now{margin-left:auto;color:var(--soft);font-size:13px}
+h2{margin:18px 0 8px;font-size:15px;font-weight:700}
+h2 small{margin-left:6px;font-size:13px;font-weight:400;color:var(--soft)}
+.dim{color:var(--soft);font-size:12px}
 .none{padding:48px 12px;text-align:center;color:var(--soft)}
-.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#23356b;font-weight:600}
+.btn{min-height:44px;padding:0 16px;border:0;border-radius:12px;background:#23356b;font-weight:600}
 .btn.main{background:var(--ink);color:var(--bg)}
 
 /* an episode to watch: the picture opens the show, the ring marks it watched */
-.ep{display:grid;grid-template-columns:62px 1fr 56px;align-items:center;gap:12px;margin-bottom:10px;border-radius:14px;background:var(--box);overflow:hidden}
-.ep.two{grid-template-columns:62px 1fr;padding-right:12px}
+.ep{display:grid;grid-template-columns:44px 1fr 48px;align-items:center;gap:10px;margin-bottom:7px;border-radius:10px;background:var(--box);overflow:hidden}
+.ep.two{grid-template-columns:44px 1fr;padding-right:12px}
 .open{display:contents;text-align:left}
 .open>*{cursor:pointer}
 .pic{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;background:#22336a;overflow:hidden;color:var(--ink)}
-.pic b{padding:6px;font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.pic b{padding:4px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.txt{padding-block:8px}
+.txt{padding-block:4px;line-height:1.32}
 .txt strong{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
-.txt span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:14px}
+.txt span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:12.500px}
 .txt .code{color:var(--ink);font-weight:600}
-.tick{width:56px;height:64px;border:0;background:none;display:grid;place-items:center;padding:0}
-.tick svg{width:34px;height:34px;padding:7px;border:2px solid #6f80b3;border-radius:50%;fill:none;stroke:transparent;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}
+.tick{width:48px;height:52px;border:0;background:none;display:grid;place-items:center;padding:0}
+.tick svg{width:27px;height:27px;padding:5px;border:2px solid #6f80b3;border-radius:50%;fill:none;stroke:transparent;stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}
 .tick[aria-pressed=true] svg{background:var(--done);border-color:var(--done);stroke:#06281b}
 .tick:disabled{opacity:.35}
 
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
-@media(min-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}}
 .card{position:relative}
 .card>button:first-child{display:block;width:100%;padding:0;border:0;background:none;text-align:left}
-.card .pic{border-radius:10px}
-.card h3{margin:8px 0 0;font-size:15px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.bar{height:5px;margin-top:8px;border-radius:3px;background:#2a3b6b;overflow:hidden}
+.card .pic{border-radius:8px}
+.card h3{margin:6px 0 0;font-size:12.500px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bar{height:4px;margin-top:6px;border-radius:3px;background:#2a3b6b;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--done)}
-.plus{position:absolute;top:0;right:0;width:48px;height:48px;border:0;background:none;display:grid;place-items:center;padding:0}
-.plus svg{width:34px;height:34px;padding:8px;border-radius:50%;background:var(--ink);fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.plus{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;display:grid;place-items:start end;padding:5px}
+.plus svg{width:26px;height:26px;padding:6px;border-radius:50%;background:var(--ink);fill:none;stroke:var(--bg);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
 .plus[aria-pressed=true] svg{background:var(--done)}
-#q{display:block;width:100%;height:48px;margin-top:14px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
+#q{display:block;width:100%;height:44px;margin-top:10px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
 #q::placeholder{color:var(--soft)}
-.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:18px 0}
-.nums div{padding:12px 8px;border-radius:14px;background:var(--box);text-align:center;color:var(--soft);font-size:14px}
-.nums b{display:block;color:var(--ink);font-size:26px;line-height:1.2}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.nums div{padding:8px;border-radius:10px;background:var(--box);text-align:center;color:var(--soft);font-size:12px}
+.nums b{display:block;color:var(--ink);font-size:20px;line-height:1.2}
 .keep{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 
 dialog{width:min(620px,100%);max-width:100%;max-height:90dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
@@ -73,49 +73,49 @@ dialog::backdrop{background:#030817cc}
 @media(min-width:660px){dialog{margin:auto;border-radius:20px}}
 #x{position:sticky;top:0;float:right;z-index:2;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
 #x svg{width:34px;height:34px;padding:9px;border-radius:50%;background:#23356b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
-.head{display:grid;grid-template-columns:104px 1fr;gap:14px;padding:20px 52px 0 18px}
+.head{display:grid;grid-template-columns:78px 1fr;gap:14px;padding:20px 52px 0 18px}
 .head .pic{border-radius:10px}
-.head h2{margin:0;font-size:22px;line-height:1.25}
-.head p{margin:6px 0 0;color:var(--soft);font-size:15px}
+.head h2{margin:0;font-size:18px;line-height:1.25}
+.head p{margin:4px 0 0;color:var(--soft);font-size:13px}
 .body{padding:14px 18px calc(24px + env(safe-area-inset-bottom))}
 .body .about{margin:14px 0;line-height:1.6}
 details{border-top:1px solid var(--line)}
-summary{display:flex;align-items:center;gap:10px;min-height:56px;list-style:none;cursor:pointer;font-weight:700}
+summary{display:flex;align-items:center;gap:10px;min-height:46px;list-style:none;cursor:pointer;font-weight:700}
 summary::-webkit-details-marker{display:none}
 summary::before{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2px 2px 0;transform:rotate(-45deg);flex:none}
 details[open]>summary::before{transform:rotate(45deg)}
 summary .dim{margin-left:auto;font-weight:400}
-.line{display:grid;grid-template-columns:1fr 56px;align-items:center;border-top:1px solid #1d2c59}
-.line p{margin:0;padding-block:8px}
-.line p span{display:block;color:var(--soft);font-size:14px}
+.line{display:grid;grid-template-columns:1fr 48px;align-items:center;border-top:1px solid #1d2c59}
+.line p{margin:0;padding-block:5px}
+.line p span{display:block;color:var(--soft);font-size:12px}
 .all{width:100%;margin-bottom:10px}
 
 #toast:popover-open{display:flex}
-#toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;margin:0;border:0;inset-inline-end:auto;top:auto}
+#toast{position:fixed;left:50%;bottom:calc(68px + env(safe-area-inset-bottom));z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:14px;margin:0;border:0;inset-inline-end:auto;top:auto}
 #toast span{flex:1;padding-block:8px}
 #toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4deff;color:var(--bg);font-weight:700}
-footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.6}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:12px;line-height:1.6}
 footer a{color:inherit}
 nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{height:64px;border:0;background:none;color:var(--soft);font-size:14px;display:grid;justify-items:center;align-content:center;gap:3px}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button{height:56px;border:0;background:none;color:var(--soft);font-size:12px;display:grid;justify-items:center;align-content:center;gap:3px}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-pressed=true]{color:#fff;font-weight:700}
 nav button[aria-pressed=true] svg{stroke-width:3}
 </style>
 </head>
 <body>
-<header class="wrap"><div class="mode"><a href="./">หนัง</a><h1>ซีรีส์</h1><span id="now"></span></div></header>
+<header class="wrap"><div class="mode"><a href="./">Movies</a><h1>Series</h1><span id="now"></span></div></header>
 <main class="wrap">
-<input id="q" type="search" placeholder="ค้นชื่อซีรีส์ (อังกฤษเจอง่ายสุด)" aria-label="ค้นชื่อซีรีส์" autocomplete="off" hidden>
+<input id="q" type="search" placeholder="Search series" aria-label="Search series" autocomplete="off" hidden>
 <div id="view"></div>
-<footer>ข้อมูลซีรีส์จาก <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA) รายการที่ติดตามเก็บอยู่ในเครื่องนี้เท่านั้น</footer>
+<footer>Series data from <a href="https://www.tvmaze.com/" target="_blank" rel="noopener">TVmaze</a> (CC BY-SA). Your list is kept on this device only.</footer>
 </main>
-<nav aria-label="เมนูซีรีส์"><div>
-<button data-v="next"><svg viewBox="0 0 24 24"><path d="M6 4.500v15l12-7.500z"/></svg>ดูต่อ</button>
-<button data-v="soon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.500"/><path d="M8 2.500V6M16 2.500V6M7 11h10"/></svg>กำลังมา</button>
-<button data-v="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4.500 4.500"/></svg>ค้นหา</button>
-<button data-v="mine"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>ของฉัน</button>
+<nav aria-label="Series menu"><div>
+<button data-v="next"><svg viewBox="0 0 24 24"><path d="M6 4.500v15l12-7.500z"/></svg>Watch next</button>
+<button data-v="soon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.500"/><path d="M8 2.500V6M16 2.500V6M7 11h10"/></svg>Upcoming</button>
+<button data-v="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m16.500 16.500 4.500 4.500"/></svg>Search</button>
+<button data-v="mine"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>My shows</button>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"><div id="sh"></div></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -124,17 +124,17 @@ nav button[aria-pressed=true] svg{stroke-width:3}
 const API='https://api.tvmaze.com/',$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const https=u=>/^https:\/\//.test(u||'')?u:'',DAY=864e5;
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const WD=['อา.','จ.','อ.','พ.','พฤ.','ศ.','ส.'],MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const toDate=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const say=s=>{const d=toDate(s),y=d.getFullYear();return WD[d.getDay()]+' '+d.getDate()+' '+MO[d.getMonth()]+(y!==new Date().getFullYear()?' '+y:'')};
 const today=()=>iso(new Date());
-const STATUS={Running:'ยังมีต่อ',Ended:'จบแล้ว','To Be Determined':'ยังไม่รู้ว่ามีต่อไหม','In Development':'กำลังสร้าง'};
+const STATUS={Running:'Ongoing',Ended:'Ended','To Be Determined':'Renewal unknown','In Development':'In development'};
 
 // WHAT IS SAVED. tv-mine is the person's own list: {v:1, shows:{id:{name,img,add,last,seen:{episode id: when}}}}. Keep its form: it cannot be fetched again.
 // tv-c-<id> is a copy of TVmaze's data for a show, and can be lost: {at,status,net,about,url,rt,eps:[[id,season,number,name,day,time,minutes]]}
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 let mine=read('tv-mine',null);if(!mine?.shows)mine={v:1,shows:{}};
-function save(){try{localStorage.setItem('tv-mine',JSON.stringify(mine));return true}catch{toast('บันทึกไม่ได้ พื้นที่ในเครื่องเต็มหรือถูกปิดไว้');return false}}
+function save(){try{localStorage.setItem('tv-mine',JSON.stringify(mine));return true}catch{toast('Could not save. Storage is full or blocked');return false}}
 const C={};const copy=id=>C[id]??=read('tv-c-'+id,null);
 function put(id,c){C[id]=c;try{localStorage.setItem('tv-c-'+id,JSON.stringify(c))}catch{}}
 
@@ -168,13 +168,13 @@ let v='next',found=null,fresh=null,busy='';
 const ids=()=>Object.keys(mine.shows);
 const VIEW={
  next(){
-  if(!ids().length)return`<div class="none">ยังไม่ได้ติดตามซีรีส์เรื่องไหน<br><br><button class="btn main" data-v="find">ค้นหาซีรีส์</button></div>`;
+  if(!ids().length)return`<div class="none">You are not following any series yet<br><br><button class="btn main" data-v="find">Find a series</button></div>`;
   const rows=ids().map(id=>({id,m:mine.shows[id],n:next(id)})).filter(r=>r.n).sort((a,b)=>(b.m.last||b.m.add)-(a.m.last||a.m.add));
-  const row=r=>`<div class="ep"><button class="open" data-show="${r.id}" style="border:0;background:none;padding:0" aria-label="เปิด ${esc(r.m.name)}">${pic(r.m.name,r.m.img)}<span class="txt"><strong>${esc(r.m.name)}</strong><span class="code">${code(r.n.e)}${r.n.left>1?` <span style="display:inline;font-weight:400">เหลืออีก ${r.n.left-1} ตอน</span>`:''}</span><span>${esc(r.n.e[3])}</span></span></button><button class="tick" data-ep="${r.n.e[0]}" data-of="${r.id}" aria-label="ดู ${esc(r.m.name)} ${code(r.n.e)} แล้ว">${TICK}</button></div>`;
-  const old=r=>Date.now()-(r.m.last||0)>30*DAY,part=(t,l)=>l.length?`<h2>${t}<small>${l.length} เรื่อง</small></h2>`+l.map(row).join(''):'';
+  const row=r=>`<div class="ep"><button class="open" data-show="${r.id}" style="border:0;background:none;padding:0" aria-label="Open ${esc(r.m.name)}">${pic(r.m.name,r.m.img)}<span class="txt"><strong>${esc(r.m.name)}</strong><span class="code">${code(r.n.e)}${r.n.left>1?` <span style="display:inline;font-weight:400">+${r.n.left-1} more</span>`:''}</span><span>${esc(r.n.e[3])}</span></span></button><button class="tick" data-ep="${r.n.e[0]}" data-of="${r.id}" aria-label="Mark ${esc(r.m.name)} ${code(r.n.e)} watched">${TICK}</button></div>`;
+  const old=r=>Date.now()-(r.m.last||0)>30*DAY,part=(t,l)=>l.length?`<h2>${t}<small>${l.length}</small></h2>`+l.map(row).join(''):'';
   const wait=ids().filter(id=>!copy(id)).length;
-  return part('ดูต่อ',rows.filter(r=>r.n.started&&!old(r)))+part('ยังไม่ได้เริ่ม',rows.filter(r=>!r.n.started))+part('ค้างไว้นานแล้ว',rows.filter(r=>r.n.started&&old(r)))
-   ||`<div class="none">${wait?'กำลังโหลดรายชื่อตอน':'ดูทันทุกเรื่องแล้ว<br>ตอนใหม่จะขึ้นที่นี่เมื่อออกอากาศ'}</div>`;
+  return part('Watch next',rows.filter(r=>r.n.started&&!old(r)))+part('Not started',rows.filter(r=>!r.n.started))+part('Not watched for a while',rows.filter(r=>r.n.started&&old(r)))
+   ||`<div class="none">${wait?'Loading episodes':'You are all caught up<br>New episodes show up here once they air'}</div>`;
  },
  soon(){
   const days={},no=[];
@@ -184,26 +184,26 @@ const VIEW={
    for(const e of l)(days[e[4]]??=[]).push({id,e});
    if(!l.length&&c.status!=='Ended')no.push(id);
   }
-  const row=(id,a,b)=>`<div class="ep two"><button class="open" data-show="${id}" style="border:0;background:none;padding:0" aria-label="เปิด ${esc(mine.shows[id].name)}">${pic(mine.shows[id].name,mine.shows[id].img)}<span class="txt"><strong>${esc(mine.shows[id].name)}</strong><span class="code">${a}</span><span>${b}</span></span></button></div>`;
-  const hour=e=>e[5]?new Date(e[5]).toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})+' น.':'';
-  const t=today(),near=d=>d===t?'วันนี้ ':d===iso(new Date(Date.now()+DAY))?'พรุ่งนี้ ':'';
-  const html=Object.keys(days).sort().slice(0,60).map(d=>{const n=Math.round((toDate(d)-toDate(t))/DAY);return`<h2>${near(d)}${say(d)}${n>1?`<small>อีก ${n} วัน</small>`:''}</h2>`+days[d].map(({id,e})=>row(id,code(e)+(e[2]===1?' เปิดซีซัน':''),[hour(e),esc(copy(id).net),esc(e[3])].filter(Boolean).join(' · '))).join('')}).join('');
-  return(html+(no.length?`<h2>ยังไม่มีวันฉาย<small>${no.length} เรื่อง</small></h2>`+no.map(id=>row(id,STATUS[copy(id).status]||'',esc(copy(id).net))).join(''):''))||'<div class="none">ยังไม่มีตอนใหม่ของเรื่องที่ติดตาม</div>';
+  const row=(id,a,b)=>`<div class="ep two"><button class="open" data-show="${id}" style="border:0;background:none;padding:0" aria-label="Open ${esc(mine.shows[id].name)}">${pic(mine.shows[id].name,mine.shows[id].img)}<span class="txt"><strong>${esc(mine.shows[id].name)}</strong><span class="code">${a}</span><span>${b}</span></span></button></div>`;
+  const hour=e=>e[5]?new Date(e[5]).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'}):'';
+  const t=today(),near=d=>d===t?'Today, ':d===iso(new Date(Date.now()+DAY))?'Tomorrow, ':'';
+  const html=Object.keys(days).sort().slice(0,60).map(d=>{const n=Math.round((toDate(d)-toDate(t))/DAY);return`<h2>${near(d)}${say(d)}${n>1?`<small>in ${n} days</small>`:''}</h2>`+days[d].map(({id,e})=>row(id,code(e)+(e[2]===1?' Season premiere':''),[hour(e),esc(copy(id).net),esc(e[3])].filter(Boolean).join(' · '))).join('')}).join('');
+  return(html+(no.length?`<h2>No date yet<small>${no.length}</small></h2>`+no.map(id=>row(id,STATUS[copy(id).status]||'',esc(copy(id).net))).join(''):''))||'<div class="none">No upcoming episodes for the series you follow</div>';
  },
  find(){
-  const card=s=>`<div class="card"><button data-show="${s.id}">${pic(s.name,s.img)}<h3>${esc(s.name)}</h3><span class="dim">${esc([s.year,s.net].filter(Boolean).join(' · '))}</span></button><button class="plus" data-add="${s.id}" aria-pressed="${!!mine.shows[s.id]}" aria-label="ติดตาม ${esc(s.name)}">${mine.shows[s.id]?TICK:PLUS}</button></div>`;
+  const card=s=>`<div class="card"><button data-show="${s.id}">${pic(s.name,s.img)}<h3>${esc(s.name)}</h3><span class="dim">${esc([s.year,s.net].filter(Boolean).join(' · '))}</span></button><button class="plus" data-add="${s.id}" aria-pressed="${!!mine.shows[s.id]}" aria-label="Follow ${esc(s.name)}">${mine.shows[s.id]?TICK:PLUS}</button></div>`;
   if(busy)return`<div class="none">${busy}</div>`;
-  if(found)return found.length?`<h2>ผลการค้นหา<small>${found.length} เรื่อง</small></h2><div class="grid">${found.map(card).join('')}</div>`:'<div class="none">ไม่เจอเรื่องนี้ ลองพิมพ์ชื่อภาษาอังกฤษ</div>';
-  return fresh?.length?`<h2>มีตอนใหม่วันนี้บนสตรีมมิง</h2><div class="grid">${fresh.map(card).join('')}</div>`:`<div class="none">${fresh?'พิมพ์ชื่อซีรีส์เพื่อค้นหา':'กำลังโหลด'}</div>`;
+  if(found)return found.length?`<h2>Results<small>${found.length}</small></h2><div class="grid">${found.map(card).join('')}</div>`:'<div class="none">Nothing found. Try the English title</div>';
+  return fresh?.length?`<h2>New on streaming today</h2><div class="grid">${fresh.map(card).join('')}</div>`:`<div class="none">${fresh?'Type a title to search':'Loading'}</div>`;
  },
  mine(){
   let n=0,min=0;
   for(const id of ids()){const c=copy(id),s=mine.shows[id].seen;n+=Object.keys(s).length;for(const e of c?.eps||[])if(s[e[0]])min+=e[6]||c.rt||0}
-  const h=Math.round(min/60),time=h>=72?Math.round(h/24)+'<span style="font-size:16px"> วัน</span>':h+'<span style="font-size:16px"> ชม.</span>';
+  const h=Math.round(min/60),time=h>=72?Math.round(h/24)+'<span style="font-size:13px"> days</span>':h+'<span style="font-size:13px"> h</span>';
   const l=ids().sort((a,b)=>(mine.shows[b].last||mine.shows[b].add)-(mine.shows[a].last||mine.shows[a].add));
-  return`<div class="nums"><div><b>${l.length}</b>เรื่อง</div><div><b>${n}</b>ตอนที่ดู</div><div><b>${time}</b>เวลาที่ดู</div></div>`
-  +(l.length?`<h2>ติดตามอยู่</h2><div class="grid">${l.map(id=>{const m=mine.shows[id],c=count(id);return`<div class="card"><button data-show="${id}">${pic(m.name,m.img)}<div class="bar"><i style="width:${c?.out?Math.round(c.seen/c.out*100):0}%"></i></div><h3>${esc(m.name)}</h3><span class="dim">${c?c.seen+' จาก '+c.out+' ตอน':''}</span></button></div>`}).join('')}</div>`:'')
-  +`<h2>สำรองข้อมูล</h2><p class="dim">ถ้าล้างข้อมูล Chrome หรือเปลี่ยนเครื่อง รายการจะหาย เก็บไฟล์สำรองไว้แล้วนำเข้ากลับได้</p><div class="keep"><button class="btn main" id="out">บันทึกไฟล์สำรอง</button><button class="btn" id="in">นำเข้าไฟล์</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
+  return`<div class="nums"><div><b>${l.length}</b>Series</div><div><b>${n}</b>Episodes</div><div><b>${time}</b>Watch time</div></div>`
+  +(l.length?`<h2>Following</h2><div class="grid">${l.map(id=>{const m=mine.shows[id],c=count(id);return`<div class="card"><button data-show="${id}">${pic(m.name,m.img)}<div class="bar"><i style="width:${c?.out?Math.round(c.seen/c.out*100):0}%"></i></div><h3>${esc(m.name)}</h3><span class="dim">${c?c.seen+' of '+c.out:''}</span></button></div>`}).join('')}</div>`:'')
+  +`<h2>Backup</h2><p class="dim">Your list is lost if you clear Chrome data or change phones. Save a backup file to bring it back.</p><div class="keep"><button class="btn main" id="out">Save backup</button><button class="btn" id="in">Import file</button><input type="file" id="file" accept=".json,application/json" hidden></div>`;
  }
 };
 function draw(){
@@ -227,22 +227,22 @@ function sheet(){
  const S=new Map();for(const e of c?.eps||[])S.set(e[1],[...(S.get(e[1])||[]),e]);
  const nx=m&&c?next(id):null,show=opened.length||$('dlg').dataset.id==id?opened:[nx?nx.e[1]:m?0:[...S.keys()][0]];
  $('dlg').dataset.id=id;
- $('sh').innerHTML=`<button id="x" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
-<div class="head">${pic(s.name,s.img)}<div><h2 id="dt">${esc(s.name)}</h2><p>${esc([c?.year,c?.net,STATUS[c?.status]].filter(Boolean).join(' · '))}</p>${c?.genres?.length?`<p>${esc(c.genres.slice(0,3).join(', '))}</p>`:''}${n?`<div class="bar"><i style="width:${n.out?Math.round(n.seen/n.out*100):0}%"></i></div><p>ดูแล้ว ${n.seen} จาก ${n.out} ตอน</p>`:''}</div></div>
-<div class="body">${m?'':`<button class="btn main all" data-add="${id}">ติดตามเรื่องนี้</button>`}${c?.about?`<p class="about" lang="en">${esc(c.about)}</p>`:''}
-${c?[...S].map(([k,l])=>{const out=l.filter(aired),done=m&&out.length&&out.every(e=>m.seen[e[0]]);return`<details data-s="${k}" ${show.includes(k)?'open':''}><summary>ซีซัน ${k}<span class="dim">${m?out.filter(e=>m.seen[e[0]]).length+' จาก '+out.length:l.length} ตอน</span></summary>${m&&out.length?`<button class="btn all" data-season="${k}">${done?'ยกเลิกทั้งซีซัน':'ดูครบทั้งซีซันแล้ว'}</button>`:''}${l.map(e=>`<div class="line"><p>${e[2]}. ${esc(e[3]||'ยังไม่มีชื่อตอน')}<span>${e[4]?say(e[4]):'ยังไม่มีวันฉาย'}</span></p>${m?`<button class="tick" data-ep="${e[0]}" data-of="${id}" aria-pressed="${!!m.seen[e[0]]}" ${aired(e)||m.seen[e[0]]?'':'disabled'} aria-label="ดู ${code(e)} แล้ว">${TICK}</button>`:''}</div>`).join('')}</details>`}).join('')||'<p class="dim">ยังไม่มีรายชื่อตอน</p>':`<p class="dim" id="wait">กำลังโหลดรายชื่อตอน</p>`}
-${m?`<div class="keep" style="border-top:1px solid var(--line);padding-top:16px;margin:0">${c?.url?`<a class="btn" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="${esc(c.url)}" target="_blank" rel="noopener">เปิดใน TVmaze</a>`:''}<button class="btn" data-drop="${id}" style="background:none;color:var(--heart)">เลิกติดตาม</button></div>`:''}</div>`;
+ $('sh').innerHTML=`<button id="x" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+<div class="head">${pic(s.name,s.img)}<div><h2 id="dt">${esc(s.name)}</h2><p>${esc([c?.year,c?.net,STATUS[c?.status]].filter(Boolean).join(' · '))}</p>${c?.genres?.length?`<p>${esc(c.genres.slice(0,3).join(', '))}</p>`:''}${n?`<div class="bar"><i style="width:${n.out?Math.round(n.seen/n.out*100):0}%"></i></div><p>${n.seen} of ${n.out} episodes watched</p>`:''}</div></div>
+<div class="body">${m?'':`<button class="btn main all" data-add="${id}">Follow this series</button>`}${c?.about?`<p class="about" lang="en">${esc(c.about)}</p>`:''}
+${c?[...S].map(([k,l])=>{const out=l.filter(aired),done=m&&out.length&&out.every(e=>m.seen[e[0]]);return`<details data-s="${k}" ${show.includes(k)?'open':''}><summary>Season ${k}<span class="dim">${m?out.filter(e=>m.seen[e[0]]).length+' of '+out.length:l.length+' episodes'}</span></summary>${m&&out.length?`<button class="btn all" data-season="${k}">${done?'Unmark whole season':'Mark whole season watched'}</button>`:''}${l.map(e=>`<div class="line"><p>${e[2]}. ${esc(e[3]||'Untitled')}<span>${e[4]?say(e[4]):'No date yet'}</span></p>${m?`<button class="tick" data-ep="${e[0]}" data-of="${id}" aria-pressed="${!!m.seen[e[0]]}" ${aired(e)||m.seen[e[0]]?'':'disabled'} aria-label="Mark ${code(e)} watched">${TICK}</button>`:''}</div>`).join('')}</details>`}).join('')||'<p class="dim">No episodes listed yet</p>':`<p class="dim" id="wait">Loading episodes</p>`}
+${m?`<div class="keep" style="border-top:1px solid var(--line);padding-top:16px;margin:0">${c?.url?`<a class="btn" style="display:grid;place-items:center;text-decoration:none;color:inherit" href="${esc(c.url)}" target="_blank" rel="noopener">Open on TVmaze</a>`:''}<button class="btn" data-drop="${id}" style="background:none;color:var(--heart)">Unfollow</button></div>`:''}</div>`;
  if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=top;
 }
 async function openShow(id){
  openId=id;sheet();
- if(!copy(id)||Date.now()-copy(id).at>DAY/2)try{const s=await fill(id);info[id]={name:s.name,img:https(s.image?.medium)};if($('dlg').open&&openId===id)sheet();draw()}catch{const w=$('wait');if(w)w.textContent='โหลดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'}
+ if(!copy(id)||Date.now()-copy(id).at>DAY/2)try{const s=await fill(id);info[id]={name:s.name,img:https(s.image?.medium)};if($('dlg').open&&openId===id)sheet();draw()}catch{const w=$('wait');if(w)w.textContent='Could not load. Check your connection and try again'}
 }
 async function follow(id){
  const s=info[id]||{name:''};mine.shows[id]={name:s.name,img:s.img,add:Date.now(),seen:{}};if(!save())return;
  navigator.storage?.persist?.().catch(()=>{});
- again();toast('ติดตาม '+s.name+' แล้ว');
- if(!copy(id))try{await fill(id)}catch{toast('โหลดรายชื่อตอนไม่ได้ จะลองใหม่ครั้งหน้า')}
+ again();toast('Following '+s.name);
+ if(!copy(id))try{await fill(id)}catch{toast('Could not load episodes. Will try again next time')}
  again();
 }
 const again=()=>{draw();if($('dlg').open)sheet()};
@@ -255,8 +255,8 @@ function mark(id,list,on){
 function tick(id,ep){
  const m=mine.shows[id],eps=copy(id).eps,i=eps.findIndex(e=>e[0]===ep),e=eps[i],on=!m.seen[ep],back=mark(id,[e],on);
  const skipped=on?eps.slice(0,i).filter(x=>!m.seen[x[0]]&&aired(x)):[];
- if($('dlg').open&&skipped.length)toast(`ดู ${code(e)} แล้ว`,`ตอนก่อนหน้าด้วย (${skipped.length})`,()=>mark(id,skipped,true));
- else toast(`${on?'ดูแล้ว':'ยังไม่ได้ดู'} ${m.name} ${code(e)}`,'เลิกทำ',back);
+ if($('dlg').open&&skipped.length)toast(`${code(e)} watched`,`Earlier ones too (${skipped.length})`,()=>mark(id,skipped,true));
+ else toast(`${on?'Watched':'Unmarked'} ${m.name} ${code(e)}`,'Undo',back);
 }
 function out(){
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(mine)],{type:'application/json'}));a.download='series-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
@@ -270,17 +270,17 @@ async function load(file){
    const seen={};for(const e in s.seen||{})if(/^\d+$/.test(e))seen[e]=+s.seen[e]||Date.now();
    const m=mine.shows[id];mine.shows[id]={name:s.name.slice(0,200),img:https(s.img),add:+s.add||Date.now(),last:Math.max(+s.last||0,m?.last||0),seen:{...seen,...m?.seen}};n++;
   }
-  if(!n)throw 0;save();draw();toast('นำเข้า '+n+' เรื่องแล้ว');refresh();
- }catch{toast('ไฟล์นี้ใช้ไม่ได้ ต้องเป็นไฟล์สำรองจากเว็บนี้')}
+  if(!n)throw 0;save();draw();toast('Imported '+n+' series');refresh();
+ }catch{toast('This file cannot be used. Pick a backup saved from this site')}
 }
 const brief=s=>{const b={id:s.id,name:s.name,img:https(s.image?.medium),year:(s.premiered||'').slice(0,4),net:(s.network||s.webChannel)?.name||''};info[s.id]??=b;return b};
 let typing,turn=0;
 function search(){
  clearTimeout(typing);const q=$('q').value.trim(),me=++turn;if(!q){found=null;busy='';return draw()}
  typing=setTimeout(async()=>{
-  busy=found?'':'กำลังค้นหา';if(busy)draw();
+  busy=found?'':'Searching';if(busy)draw();
   try{const r=await get('search/shows?q='+encodeURIComponent(q));if(me===turn){found=r.map(x=>brief(x.show));busy='';draw()}}
-  catch{if(me===turn){found=null;busy='ค้นหาไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่';draw()}}
+  catch{if(me===turn){found=null;busy='Search failed. Check your connection and try again';draw()}}
  },450);
 }
 async function discover(){
@@ -304,8 +304,8 @@ document.addEventListener('click',e=>{
  else if(s.show){$('dlg').dataset.id='';openShow(+s.show)}
  else if(s.ep)tick(+s.of,+s.ep);
  else if(s.add){if(mine.shows[s.add])openShow(+s.add);else follow(+s.add)}
- else if(s.season){const l=copy(openId).eps.filter(x=>x[1]==s.season&&aired(x)),on=!l.every(x=>mine.shows[openId].seen[x[0]]);toast((on?'ดูครบซีซัน ':'ยกเลิกซีซัน ')+s.season+' แล้ว','เลิกทำ',mark(openId,l,on))}
- else if(s.drop){const id=s.drop,m=mine.shows[id];info[id]={name:m.name,img:m.img};delete mine.shows[id];save();$('dlg').close();draw();toast('เลิกติดตาม '+m.name+' แล้ว','เลิกทำ',()=>{mine.shows[id]=m;save();draw()})}
+ else if(s.season){const l=copy(openId).eps.filter(x=>x[1]==s.season&&aired(x)),on=!l.every(x=>mine.shows[openId].seen[x[0]]);toast('Season '+s.season+(on?' watched':' unmarked'),'Undo',mark(openId,l,on))}
+ else if(s.drop){const id=s.drop,m=mine.shows[id];info[id]={name:m.name,img:m.img};delete mine.shows[id];save();$('dlg').close();draw();toast('Unfollowed '+m.name,'Undo',()=>{mine.shows[id]=m;save();draw()})}
  else if(b.id==='undo'){const f=undo;$('toast').hidePopover();f?.()}
  else if(b.id==='x')$('dlg').close();
  else if(b.id==='out')out();
