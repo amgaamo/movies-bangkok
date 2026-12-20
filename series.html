@@ -41,6 +41,7 @@ h2 small{margin-left:6px;font-size:13px;font-weight:400;color:var(--soft)}
 .pic{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;background:#22336a;overflow:hidden;color:var(--ink)}
 .pic b{padding:4px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
 .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ep .pic{align-self:stretch;aspect-ratio:auto;min-height:66px}
 .txt{padding-block:4px;line-height:1.32}
 .txt strong{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;font-weight:700}
 .txt span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;color:var(--soft);font-size:12.500px}
@@ -184,10 +185,13 @@ const VIEW={
  next(){
   if(!ids().length)return`<div class="none">You are not following any series yet<br><br><button class="btn main" data-v="find">Find a series</button></div>`;
   const rows=ids().map(id=>({id,m:mine.shows[id],n:next(id)})).filter(r=>r.n).sort((a,b)=>(b.m.last||b.m.add)-(a.m.last||a.m.add));
-  const row=r=>`<div class="ep"><button class="open" data-show="${r.id}" style="border:0;background:none;padding:0" aria-label="Open ${esc(r.m.name)}">${pic(r.m.name,r.m.img)}<span class="txt"><strong>${esc(r.m.name)}</strong><span class="code">${code(r.n.e)}${r.n.left>1?` <span style="display:inline;font-weight:400">+${r.n.left-1} more</span>`:''}</span><span>${esc(r.n.e[3])}</span></span></button><button class="tick" data-ep="${r.n.e[0]}" data-of="${r.id}" aria-label="Mark ${esc(r.m.name)} ${code(r.n.e)} watched">${TICK}</button></div>`;
+  const row=r=>`<div class="ep"><button class="open" data-show="${r.id}" style="border:0;background:none;padding:0" aria-label="Open ${esc(r.m.name)}">${pic(r.m.name,r.m.img)}<span class="txt"><strong>${esc(r.m.name)}</strong><span class="code">${code(r.n.e)}${r.n.left>1?` <span style="display:inline;font-weight:400">+${r.n.left-1} more</span>`:''}</span><span>${esc(r.n.e[3])}</span>${(x=>x?`<span>New: <b class="days">${inDays(x.n)}</b> · ${say(x.e[4])}</span>`:'')(coming(r.id))}</span></button><button class="tick" data-ep="${r.n.e[0]}" data-of="${r.id}" aria-label="Mark ${esc(r.m.name)} ${code(r.n.e)} watched">${TICK}</button></div>`;
   const old=r=>Date.now()-(r.m.last||0)>30*DAY,part=(t,l)=>l.length?`<h2>${t}<small>${l.length}</small></h2>`+l.map(row).join(''):'';
   const wait=ids().filter(id=>!copy(id)).length;
-  return part('Watch next',rows.filter(r=>r.n.started&&!old(r)))+part('Not started',rows.filter(r=>!r.n.started))+part('Not watched for a while',rows.filter(r=>r.n.started&&old(r)))
+  // shows with nothing left to watch, whose next episode has a date: each once, the soonest first
+  const todo=new Set(rows.map(r=>r.id)),near=ids().filter(id=>!todo.has(id)).map(id=>({id,x:coming(id)})).filter(r=>r.x).sort((a,b)=>a.x.n-b.x.n||a.x.e[5]-b.x.e[5]);
+  const soon=near.length?`<h2>Coming up<small>${near.length}</small></h2>`+near.map(({id,x})=>`<div class="ep two"><button class="open" data-show="${id}" style="border:0;background:none;padding:0" aria-label="Open ${esc(mine.shows[id].name)}">${pic(mine.shows[id].name,mine.shows[id].img)}<span class="txt"><strong>${esc(mine.shows[id].name)}</strong><span class="code"><b class="days">${inDays(x.n)}</b> ${code(x.e)}${x.e[2]===1?' Season premiere':''}</span><span>${[say(x.e[4]),hour(x.e),esc(copy(id).net)].filter(Boolean).join(' · ')}</span></span></button></div>`).join(''):'';
+  return part('Watch next',rows.filter(r=>r.n.started&&!old(r)))+soon+part('Not started',rows.filter(r=>!r.n.started))+part('Not watched for a while',rows.filter(r=>r.n.started&&old(r)))
    ||`<div class="none">${wait?'Loading episodes':'You are all caught up<br>New episodes show up here once they air'}</div>`;
  },
  soon(){
