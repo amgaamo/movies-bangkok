@@ -80,9 +80,12 @@ dialog::backdrop{background:#030817cc}
 .body .flex{display:flex;justify-content:space-between;gap:12px}
 .body .flex small{flex:none}
 summary{padding:10px 0;color:#a9c6ff;cursor:pointer;min-height:44px}
-.go{position:sticky;bottom:0;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#101d40;border-top:1px solid var(--line)}
-.go a{min-height:48px;display:grid;place-items:center;border-radius:12px;background:#23356b;color:var(--ink);text-decoration:none;font-weight:600;text-align:center}
-.go a:first-child{background:var(--ink);color:var(--bg)}
+.go{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:#101d40;border-top:1px solid var(--line)}
+.go>a,.go>button{flex:1 1 0;min-height:48px;display:grid;place-items:center;border:0;border-radius:12px;background:#23356b;color:var(--ink);text-decoration:none;font-weight:600;text-align:center;cursor:pointer}
+.go>:is(a,button):first-child{background:var(--ink);color:var(--bg)}
+.go .pick{order:-1;flex-basis:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.go .pick p{grid-column:1/-1;margin:0;color:var(--soft);font-size:14px}
+.go .pick a{min-height:44px;padding:4px 8px;display:grid;place-items:center;border-radius:12px;background:#23356b;color:var(--ink);text-decoration:none;font-weight:500;text-align:center}
 
 /* the 3 views sit at the bottom, under the thumb */
 nav{position:fixed;inset:auto 0 0;z-index:4;background:#101d40;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -143,8 +146,16 @@ const inCin=(f,c=ui.c)=>f.at.filter(a=>c==='all'||a.c===c);
 const VIEW={on:f=>inCin(f).some(isOn),soon:f=>inCin(f).some(next),want:f=>mine[f.t]==='want'&&inCin(f).length>0};
 const when=(a,f)=>a.run?(a.days[0]<=today?'ตั้งแต่ ':'')+short(a.days[0]):a.days.map(d=>(d===today?'วันนี้':short(d))+(f.full.includes(d)?' (เต็ม)':'')).join(', ');
 
-// Google Calendar opens with the title alone. The person fills in day, time and place there
-const calendar=f=>'https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',text:f.t});
+// Google Calendar opens with the title and the place. The person fills in day and time there
+// Major has several branches, so the person picks one
+const PLACE={major:['Paragon Cineplex','One Ultra Screens','Icon Cineconic'],house:['House Samyan'],doc:['Doc Club & Friends']};
+const calendar=(f,where)=>'https://calendar.google.com/calendar/render?'+new URLSearchParams(where?{action:'TEMPLATE',text:f.t,location:where}:{action:'TEMPLATE',text:f.t});
+const places=f=>[...new Set(f.at.map(a=>a.c))].flatMap(c=>PLACE[c]);
+function calButton(f){
+ const p=places(f);
+ if(p.length<2)return `<a href="${esc(calendar(f,p[0]))}" target="_blank" rel="noopener">เพิ่มลงปฏิทิน</a>`;
+ return `<button id="cal" aria-expanded="false" aria-controls="pick">เพิ่มลงปฏิทิน</button><div class="pick" id="pick" hidden><p>เลือกโรงที่จะไปดู</p>${p.map(w=>`<a href="${esc(calendar(f,w))}" target="_blank" rel="noopener">${esc(w)}</a>`).join('')}</div>`;
+}
 // new: opened in the last 7 days. The last days are known only for Doc Club, which lists every screening
 function badge(f){
  const run=f.at.filter(a=>a.run).map(a=>a.days[0]).sort()[0];
@@ -165,7 +176,7 @@ function about(f){
  $('dlg').innerHTML=X+`<div class="head"><div class="poster">${picture(f)}</div><div><h2 id="dt">${esc(f.t)}</h2>${f.th?`<p>${esc(f.th)}</p>`:''}<p>${[o?.year||f.year,min?min+' นาที':'',(o?.genres||[]).join(', ')].filter(Boolean).map(esc).join(' · ')}</p>${o?.by?.length?`<p>กำกับโดย <strong style="color:var(--ink)">${o.by.map(b=>esc(b.name)).join(', ')}</strong></p>`:''}</div></div>
 <div class="body">${o?`<h3>เรื่องย่อ</h3><p${o.en?' lang="en"':''}>${o.story?esc(o.story):'<span class="dim">ยังไม่มีเรื่องย่อ</span>'}</p>
 <h3>รางวัลที่ได้</h3>${won.length?`<ul>${won.slice(0,5).map(prize).join('')}</ul>${won.length>5?`<details><summary>ดูรางวัลอีก ${won.length-5} รายการ</summary><ul>${won.slice(5).map(prize).join('')}</ul></details>`:''}`:'<p class="dim">ยังไม่มีรางวัลที่บันทึกไว้ใน Wikidata</p>'}${by}`:'<h3>ยังไม่มีข้อมูลเพิ่มเติม</h3><p class="dim">ยังจับคู่เรื่องนี้กับฐานข้อมูลหนังไม่ได้</p>'}</div>
-<div class="go"><a href="${esc(calendar(f))}" target="_blank" rel="noopener">เพิ่มลงปฏิทิน</a>${o?.yt?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(o.yt)}" target="_blank" rel="noopener">ดูตัวอย่าง</a>`:''}</div>`;
+<div class="go">${calButton(f)}${o?.yt?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(o.yt)}" target="_blank" rel="noopener">ดูตัวอย่าง</a>`:''}</div>`;
  $('dlg').showModal();$('dlg').scrollTop=0;
 }
 function card(f){
@@ -195,6 +206,7 @@ document.addEventListener('click',e=>{
  else if(s.w){ui.w=s.w;$('q').value='';draw();scrollTo(0,0)}
  else if(s.i)about(F[s.i]);
  else if(b.id==='x')$('dlg').close();
+ else if(b.id==='cal'){const open=$('pick').hidden;$('pick').hidden=!open;b.setAttribute('aria-expanded',open)}
  else if(s.h){const t=F[s.h].t,on=mine[t]!=='want';if(on)mine[t]='want';else delete mine[t];keep();b.setAttribute('aria-pressed',on)}
 });
 $('q').addEventListener('input',draw);
