@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1430">
 <title>บันทึกการดูหนัง</title>
-<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร และเรื่องไหนติดโผท็อปลิสต์">
+<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร และเรื่องไหนเป็น Top pick ของปี">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -163,7 +163,7 @@ nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var
 <nav aria-label="มุมมอง"><div>
 <button data-v="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5V6M16 2.5V6M7 11h10M7 15.5h6"/></svg>รายเดือน</button>
 <button class="add" id="new" aria-label="บันทึกหนังที่ดู"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
-<button data-v="top"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 13.5-2 7.5 5.5-3 5.5 3-2-7.5"/></svg>ติดโผ</button>
+<button data-v="top"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 13.5-2 7.5 5.5-3 5.5 3-2-7.5"/></svg>Top pick</button>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -185,8 +185,8 @@ const P=Object.fromEntries(PLACE.map(p=>[p[0],p]));
 // the feeling, from the bottom up: [words, face]. The page shows the face; the words are for screen readers
 const RATE={1:['ไม่ค่อยชอบ','🙁'],2:['เฉยๆ','😐'],3:['ก็โอเค','🙂'],4:['ดีเยี่ยม','🤩']};
 const face=r=>`<span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span>`;
-// ติดโผ: on the shortlist for the year's top list
-const SHORT='ติดโผ';
+// Top pick: kept to be weighed for the year's top list
+const SHORT='Top pick';
 
 // WHAT IS SAVED. films-diary: {v:1, log:{id:{t, th, img, year, tmdb, day, at (a PLACE key), other (the place, for 'else'), r (1-4), top, note, add}}}. Keep its form: it lives only on this device
 // films-tmdb-key: the person's own TMDB key. It stays on this device and goes only to TMDB
@@ -237,8 +237,8 @@ const VIEW={
   const c=l.filter(x=>x[1].top).sort((a,b)=>b[1].r-a[1].r||(a[1].day<b[1].day?-1:1)),great=l.filter(x=>!x[1].top&&x[1].r===4);
   return`<div class="chips" role="group" aria-label="เลือกปี" style="margin-top:14px">${ys.map(y=>`<button class="chip" data-y="${y}" aria-pressed="${y===year}">${be(y)}</button>`).join('')}</div>
 <section class="yr"><h2>${SHORT} ปี ${be(year)}<small>${c.length} เรื่อง</small></h2><p class="dim">เรื่องที่เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี · ปีนี้ดูไป ${of.length} เรื่อง</p>
-${c.length?`<div class="grid">${c.map(card).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มีเรื่องที่${SHORT}ในปีนี้<br>เปิดสวิตช์ "${SHORT}" ตอนบันทึกหนัง`}</div>`}
-${great.length?`<h3>${RATE[4][1]} แต่ยังไม่${SHORT}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเปิดสวิตช์ "${SHORT}"</p><div class="grid">${great.map(card).join('')}</div>`:''}</section>`;
+${c.length?`<div class="grid">${c.map(card).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มี ${SHORT} ในปีนี้<br>เปิดสวิตช์ "${SHORT}" ตอนบันทึกหนัง`}</div>`}
+${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHORT}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเปิดสวิตช์ "${SHORT}"</p><div class="grid">${great.map(card).join('')}</div>`:''}</section>`;
  }
 };
 function draw(){
