@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1430">
 <title>บันทึกการดูหนัง</title>
-<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร และเรื่องไหนลุ้นติดท็อปลิสต์">
+<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร และเรื่องไหนติดโผท็อปลิสต์">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -21,46 +21,60 @@ button,input,textarea{font:inherit;color:inherit}
 button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,label{cursor:pointer}
 :focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
-.wrap{max-width:760px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 .top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
 .top>*{flex:none}
 .top a{padding-block:4px;color:#6f80b3;font-size:26px;line-height:1.2;font-weight:700;text-decoration:none}
 h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
+#q{display:block;width:100%;height:46px;margin-top:12px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
+#q::placeholder{color:var(--soft)}
 .dim{color:var(--soft);font-size:14px}
-.none{padding:48px 16px;text-align:center;color:var(--soft)}
+.none{grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--soft)}
 .btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#23356b;font-weight:600}
 .btn.main{background:var(--ink);color:var(--bg)}
-
-/* a month: its numbers, then the films in the order they were seen */
-.month{margin-top:26px}
-.month h2{margin:0;font-size:21px;font-weight:700}
-.month h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
-.sum{margin:6px 0 12px;color:var(--soft);font-size:14px}
-.mix{display:flex;height:8px;margin:8px 0 4px;border-radius:4px;overflow:hidden;background:var(--line)}
-.mix i{display:block;height:100%}
-.row{display:grid;grid-template-columns:52px 1fr;gap:12px;width:100%;margin-bottom:8px;padding:0 12px 0 0;border:0;border-radius:12px;background:var(--box);text-align:left;overflow:hidden}
-.pic{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;background:#22336a;overflow:hidden}
-.pic b{padding:4px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
-.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.row .pic{align-self:stretch;aspect-ratio:auto;min-height:78px}
-.row .txt{padding-block:9px;display:grid;gap:3px;align-content:center}
-.row strong{font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.row .meta{color:var(--soft);font-size:13.5px}
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
-
-/* the feeling: one face, not stars. The words stay for screen readers */
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.feel{display:inline-grid;place-items:center;width:30px;height:26px;border-radius:999px;background:#0e1a3a;box-shadow:inset 0 0 0 1.5px currentColor;font-size:17px;line-height:1}
-.r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}
-.cand{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 6px;border-radius:999px;background:var(--top);color:#2b2000;font-size:13px;font-weight:700;line-height:1.5}
-.cand svg{width:15px;height:15px;fill:currentColor}
 
-/* the top list: one year at a time */
-.year{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding-bottom:4px}
-.year button{height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--box);color:var(--soft);font-weight:500}
-.year button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
-h3{margin:24px 0 4px;font-size:17px}
+/* the filters stay in reach while the posters scroll */
+#fl{position:sticky;top:0;z-index:3;background:var(--bg);padding-block:10px 8px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chips+.chips{margin-top:6px}
+.chip{flex:none;height:40px;padding:0 13px;border:0;border-radius:12px;background:var(--box);color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}
+.chip.face{width:46px;padding:0;font-size:21px;filter:grayscale(.5);opacity:.75}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700;filter:none;opacity:1}
+.chip.face[aria-pressed=true]{background:#2c3f7a;box-shadow:inset 0 0 0 2px var(--ink)}
+.chip.short[aria-pressed=true]{background:var(--top);color:#2b2000}
+.chip.clear{background:none;color:#a9c6ff;text-decoration:underline}
+.sep{flex:none;width:1px;margin:8px 2px;background:var(--line)}
+
+/* a month: its numbers, then its posters */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 16px}}
+.month{margin-top:22px}
+.month h2,.yr h2{margin:0;font-size:21px;font-weight:700}
+.month h2 small,h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
+.sum{margin:4px 0 12px;color:var(--soft);font-size:14px}
+.mix{display:flex;height:8px;margin:8px 0 4px;border-radius:4px;overflow:hidden;background:var(--line);max-width:420px}
+.mix i{display:block;height:100%}
+
+/* a film is its poster: the face and the shortlist ribbon sit on it, a few words below */
+.card{position:relative}
+.card>button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--box)}
+.poster b{padding:9px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card>button:active .poster{opacity:.75}
+.face1{position:absolute;right:6px;bottom:6px;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#0a1430d9;box-shadow:0 0 0 2px currentColor;font-size:21px;line-height:1}
+.rib{position:absolute;left:0;top:10px;z-index:1;padding:3px 10px 3px 8px;border-radius:0 8px 8px 0;background:var(--top);color:#2b2000;font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 2px 6px #0007}
+.r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}
+.card h3{margin:7px 0 1px;font-size:14.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .meta{display:block;color:var(--soft);font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* the shortlist: one year at a time */
+.yr{margin-top:18px}
+.yr>h3{margin:26px 0 4px;font-size:17px}
+.yr>.dim{margin:4px 0 12px}
 
 /* the form, in a sheet from below */
 dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
@@ -74,8 +88,21 @@ fieldset{margin:0 0 18px;padding:0;border:0}
 legend,.lab{display:block;margin-bottom:8px;font-weight:700}
 .field{display:block;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--box);font-size:16px}
 textarea.field{height:76px;padding:12px 14px;resize:vertical}
-.found{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--soft);font-size:14px}
-.found .pic{width:34px;border-radius:5px;flex:none}
+/* the film picked: its poster and names */
+.picked{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px;border-radius:12px;background:#0e1a3a}
+.picked .poster{width:46px;flex:none;border-radius:6px}
+.picked .poster b{padding:3px;font-size:9px}
+.picked p{flex:1;margin:0;font-size:14px;line-height:1.35}
+.picked small{display:block;color:var(--soft)}
+.picked button{flex:none;min-height:40px;padding:0 10px;border:0;border-radius:10px;background:none;color:#a9c6ff;font-size:14px}
+.hits{display:grid;gap:6px;margin-top:8px}
+.hit{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;padding:5px;border:0;border-radius:10px;background:var(--box);text-align:left}
+.hit .poster{border-radius:5px}
+.hit .poster b{padding:2px;font-size:8px}
+.hit span{font-size:14px;line-height:1.3}
+.hit small{display:block;color:var(--soft);font-size:13px}
+.look{margin-top:8px;color:var(--soft);font-size:14px}
+.look button{min-height:40px;padding:0 12px;border:0;border-radius:10px;background:#23356b;font-weight:600;font-size:14px}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .opts.four{grid-template-columns:repeat(4,1fr)}
 .opts input,.switch input{position:absolute;opacity:0;pointer-events:none}
@@ -85,10 +112,10 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .opts input:checked+.choice small{color:#3a4670}
 .opts input:focus-visible+.choice,.switch input:focus-visible+span{outline:3px solid #8fb8ff;outline-offset:2px}
 .four .choice{min-height:64px;font-size:32px;line-height:1}
-.four input:checked+.choice.r1{background:var(--r1);color:#2b0904}
-.four input:checked+.choice.r2{background:var(--r2);color:#151b30}
-.four input:checked+.choice.r3{background:var(--r3);color:#06203f}
-.four input:checked+.choice.r4{background:var(--r4);color:#2b2000}
+.four input:checked+.choice.r1{background:var(--r1)}
+.four input:checked+.choice.r2{background:var(--r2)}
+.four input:checked+.choice.r3{background:var(--r3)}
+.four input:checked+.choice.r4{background:var(--r4)}
 .four input:not(:checked)+.choice{filter:grayscale(.35);opacity:.8}
 .switch{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--box)}
 .switch>span{position:relative;width:46px;height:28px;border-radius:14px;background:#39466f;flex:none;transition:background .15s}
@@ -107,7 +134,10 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 #toast span{flex:1;padding-block:8px}
 #toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4deff;color:var(--bg);font-weight:700}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.6}
+footer h2{margin:18px 0 2px;color:var(--ink);font-size:15px}
+footer a{color:inherit}
 .keep{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.keep .field{flex:1 1 220px;height:46px;font-size:15px}
 
 nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
@@ -120,15 +150,20 @@ nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var
 </style>
 </head>
 <body>
-<header class="wrap"><div class="top"><a href="./">Movies</a><a href="series.html">Series</a><h1>Diary</h1></div></header>
+<header class="wrap"><div class="top"><a href="./">Movies</a><a href="series.html">Series</a><h1>Diary</h1></div>
+<input id="q" type="search" placeholder="ค้นในบันทึก" aria-label="ค้นชื่อหนังในบันทึก" autocomplete="off"></header>
+<div id="fl" role="group" aria-label="ตัวกรอง"><div class="wrap"></div></div>
 <main class="wrap"><div id="view"></div>
 <footer>บันทึกนี้เก็บไว้ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหายไป
-<div class="keep"><button class="btn" id="out">เซฟไฟล์สำรอง</button><button class="btn" id="in">นำเข้าไฟล์</button><input type="file" id="file" accept=".json,application/json" hidden></div></footer>
+<div class="keep"><button class="btn" id="out">เซฟไฟล์สำรอง</button><button class="btn" id="in">นำเข้าไฟล์</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<h2>ค้นหนังเรื่องอื่นจาก TMDB</h2>
+<div id="key"></div>
+ข้อมูลหนังและโปสเตอร์ของเรื่องที่ค้นเองมาจาก <a href="https://www.themoviedb.org/" target="_blank" rel="noopener">TMDB</a> This product uses the TMDB API but is not endorsed or certified by TMDB.</footer>
 </main>
 <nav aria-label="มุมมอง"><div>
 <button data-v="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5V6M16 2.5V6M7 11h10M7 15.5h6"/></svg>รายเดือน</button>
 <button class="add" id="new" aria-label="บันทึกหนังที่ดู"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
-<button data-v="top"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 13.5-2 7.5 5.5-3 5.5 3-2-7.5"/></svg>ท็อปลิสต์</button>
+<button data-v="top"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 13.5-2 7.5 5.5-3 5.5 3-2-7.5"/></svg>ติดโผ</button>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -150,94 +185,155 @@ const P=Object.fromEntries(PLACE.map(p=>[p[0],p]));
 // the feeling, from the bottom up: [words, face]. The page shows the face; the words are for screen readers
 const RATE={1:['ไม่ค่อยชอบ','🙁'],2:['เฉยๆ','😐'],3:['ก็โอเค','🙂'],4:['ดีเยี่ยม','🤩']};
 const face=r=>`<span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span>`;
-const feel=r=>`<span class="feel r${r}" title="${RATE[r][0]}">${face(r)}</span>`;
-const ROSETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.4.9 3.1 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.1-3.2.4-.9-3.1-2.8-1.6 1.1-3-1.1-3 2.8-1.6.9-3.1 3.2.4z"/></svg>';
-const cand=`<span class="cand">${ROSETTE}ลุ้นท็อป</span>`;
+// ติดโผ: on the shortlist for the year's top list
+const SHORT='ติดโผ';
 
-// WHAT IS SAVED. films-diary: {v:1, log:{id:{t, th, img, day, at (a PLACE key), other (the place, for 'else'), r (1-4), top, note, add}}}. Keep its form: it lives only on this device
+// WHAT IS SAVED. films-diary: {v:1, log:{id:{t, th, img, year, tmdb, day, at (a PLACE key), other (the place, for 'else'), r (1-4), top, note, add}}}. Keep its form: it lives only on this device
+// films-tmdb-key: the person's own TMDB key. It stays on this device and goes only to TMDB
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 let D=read('films-diary',null);if(!D?.log)D={v:1,log:{}};
 function save(){try{localStorage.setItem('films-diary',JSON.stringify(D));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้');return false}}
+let KEY=read('films-tmdb-key','');
 let FILMS=[]; // films.json, for the names and posters
 const find=t=>{const k=String(t).trim().toLowerCase();return k?FILMS.find(f=>f.t.toLowerCase()===k||(f.th||'').toLowerCase()===k):null};
 
-const pic=e=>`<span class="pic"><b aria-hidden="true">${esc(e.t)}</b>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>`;
-const where=e=>e.at==='else'?(e.other||'ที่อื่น'):P[e.at]?.[1]||'';
-const row=(id,e)=>`<button class="row" data-id="${esc(id)}" aria-label="แก้ ${esc(e.t)}">${pic(e)}<span class="txt"><strong>${esc(e.t)}</strong><span class="meta">${short(e.day)}${where(e)?' · '+esc(where(e)):''}</span><span class="tags">${feel(e.r)}${e.top?cand:''}</span></span></button>`;
+const poster=e=>`<span class="poster"><b aria-hidden="true">${esc(e.t)}</b>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>`;
+const place=(e,s)=>e.at==='else'?(e.other||'ที่อื่น'):P[e.at]?.[s?2:1]||'';
+const card=([id,e])=>`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(e.t)}, ${RATE[e.r][0]}${e.top?', '+SHORT:''}, ${short(e.day)} ${esc(place(e))}. แตะเพื่อแก้">${poster(e)}${e.top?`<span class="rib" aria-hidden="true">${SHORT}</span>`:''}<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span></button>
+<h3 aria-hidden="true">${esc(e.t)}</h3><span class="meta" aria-hidden="true">${short(e.day)}${place(e,1)?' · '+esc(place(e,1)):''}</span></div>`;
 const all=()=>Object.entries(D.log).sort((a,b)=>a[1].day<b[1].day?1:a[1].day>b[1].day?-1:b[1].add-a[1].add);
 
-let v='month',year=null;
+// THE FILTERS: a place, any of the faces, the shortlist, and the words in the search box
+let v='month',year=null,F={at:'',r:new Set(),top:false};
+const pass=([,e])=>{
+ const q=$('q').value.trim().toLowerCase();
+ return(!F.at||e.at===F.at)&&(!F.r.size||F.r.has(e.r))&&(!F.top||e.top)&&(!q||(e.t+' '+(e.th||'')+' '+(e.note||'')).toLowerCase().includes(q));
+};
+const busy=()=>F.at||F.r.size||F.top||$('q').value.trim();
+function filters(){
+ const c=(k,label,on,cls='')=>`<button class="chip ${cls}" ${k} aria-pressed="${on}">${label}</button>`;
+ $('fl').firstElementChild.innerHTML=`<div class="chips" aria-label="ดูที่ไหน">${c('data-at=""','ทุกที่',!F.at)}${PLACE.map(p=>c(`data-at="${p[0]}"`,esc(p[2]),F.at===p[0])).join('')}</div>
+<div class="chips" aria-label="ความรู้สึก">${[4,3,2,1].map(r=>c(`data-r="${r}"`,face(r),F.r.has(r),'face')).join('')}${v==='month'?`<span class="sep"></span>${c('data-top="1"',SHORT,F.top,'short')}`:''}${busy()?c('id="clear"','ล้างตัวกรอง',false,'clear'):''}</div>`;
+}
 const VIEW={
  month(){
-  const l=all();if(!l.length)return`<div class="none">ยังไม่มีหนังที่บันทึกไว้<br><br><button class="btn main" id="first">บันทึกเรื่องแรก</button></div>`;
+  const every=all();if(!every.length)return`<div class="none">ยังไม่มีหนังที่บันทึกไว้<br><br><button class="btn main" id="first">บันทึกเรื่องแรก</button></div>`;
+  const l=every.filter(pass);if(!l.length)return'<div class="none">ไม่มีเรื่องที่ตรงกับตัวกรอง</div>';
   const M={};for(const x of l)(M[x[1].day.slice(0,7)]??=[]).push(x);
-  return Object.keys(M).map(k=>{
+  return(busy()?`<p class="dim" style="margin:14px 0 0">ตรงตัวกรอง ${l.length} จาก ${every.length} เรื่อง</p>`:'')+Object.keys(M).map(k=>{
    const m=M[k],[y,mo]=k.split('-'),n={},rate={1:0,2:0,3:0,4:0};
-   for(const[,e]of m){const p=e.at==='else'?'ที่อื่น':P[e.at]?.[2];if(p)n[p]=(n[p]||0)+1;rate[e.r]++}
+   for(const[,e]of m){const p=place(e,1);if(p)n[p]=(n[p]||0)+1;rate[e.r]++}
    const top=m.filter(x=>x[1].top).length;
    return`<section class="month"><h2>${MONTH[+mo-1]} ${be(y)}<small>${m.length} เรื่อง</small></h2>
 <div class="mix" role="img" aria-label="${[4,3,2,1].filter(r=>rate[r]).map(r=>RATE[r][0]+' '+rate[r]).join(', ')}">${[4,3,2,1].map(r=>rate[r]?`<i style="width:${rate[r]/m.length*100}%;background:var(--r${r})"></i>`:'').join('')}</div>
-<p class="sum">${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([p,c])=>esc(p)+' '+c).join(' · ')}${top?` · ลุ้นท็อป ${top}`:''}</p>
-${m.map(([id,e])=>row(id,e)).join('')}</section>`}).join('');
+<p class="sum">${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([p,c])=>esc(p)+' '+c).join(' · ')}${top?` · ${SHORT} ${top}`:''}</p>
+<div class="grid">${m.map(card).join('')}</div></section>`}).join('');
  },
  top(){
-  const l=all(),ys=[...new Set(l.map(x=>x[1].day.slice(0,4)))];
+  const every=all(),ys=[...new Set(every.map(x=>x[1].day.slice(0,4)))];
   if(!ys.length)return'<div class="none">ยังไม่มีหนังที่บันทึกไว้</div>';
   if(!ys.includes(year))year=ys[0];
-  const of=l.filter(x=>x[1].day.startsWith(year)),c=of.filter(x=>x[1].top).sort((a,b)=>b[1].r-a[1].r||(a[1].day<b[1].day?-1:1));
-  const great=of.filter(x=>!x[1].top&&x[1].r===4);
-  return`<div class="year" role="group" aria-label="เลือกปี">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===year}">${be(y)}</button>`).join('')}</div>
-<p class="dim">ปี ${be(year)} ดูไป ${of.length} เรื่อง · ลุ้นท็อปลิสต์ ${c.length} เรื่อง</p>
-${c.length?c.map(([id,e])=>row(id,e)).join(''):'<div class="none">ยังไม่มีเรื่องที่ลุ้นท็อปลิสต์ในปีนี้<br>เปิดสวิตช์ "ลุ้นท็อปลิสต์" ตอนบันทึกหนัง</div>'}
-${great.length?`<h3>${RATE[4][1]} แต่ยังไม่ได้ลุ้นท็อป</h3><p class="dim">แตะเพื่อเปิดแล้วเลือกลุ้นท็อปลิสต์</p>${great.map(([id,e])=>row(id,e)).join('')}`:''}`;
+  const of=every.filter(x=>x[1].day.startsWith(year)),l=of.filter(pass);
+  const c=l.filter(x=>x[1].top).sort((a,b)=>b[1].r-a[1].r||(a[1].day<b[1].day?-1:1)),great=l.filter(x=>!x[1].top&&x[1].r===4);
+  return`<div class="chips" role="group" aria-label="เลือกปี" style="margin-top:14px">${ys.map(y=>`<button class="chip" data-y="${y}" aria-pressed="${y===year}">${be(y)}</button>`).join('')}</div>
+<section class="yr"><h2>${SHORT} ปี ${be(year)}<small>${c.length} เรื่อง</small></h2><p class="dim">เรื่องที่เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี · ปีนี้ดูไป ${of.length} เรื่อง</p>
+${c.length?`<div class="grid">${c.map(card).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มีเรื่องที่${SHORT}ในปีนี้<br>เปิดสวิตช์ "${SHORT}" ตอนบันทึกหนัง`}</div>`}
+${great.length?`<h3>${RATE[4][1]} แต่ยังไม่${SHORT}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเปิดสวิตช์ "${SHORT}"</p><div class="grid">${great.map(card).join('')}</div>`:''}</section>`;
  }
 };
 function draw(){
- $('view').innerHTML=VIEW[v]();
+ filters();$('view').innerHTML=VIEW[v]();
  for(const b of document.querySelectorAll('nav [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
 }
 
-// THE FORM: a new film, or one already in the log
-let editing=null;
+// TMDB: the person's own key, the long token in a header or the short key in the address
+async function tmdb(path,q={}){
+ const u=new URL('https://api.themoviedb.org/3/'+path),v4=KEY.length>60;
+ for(const k in q)u.searchParams.set(k,q[k]);if(!v4)u.searchParams.set('api_key',KEY);
+ const r=await fetch(u,{headers:v4?{Authorization:'Bearer '+KEY}:{}});
+ if(r.status===401)throw Error('key');if(!r.ok)throw Error(r.status);return r.json();
+}
+const IMG='https://image.tmdb.org/t/p/w342';
+let hits=[],typing,turn=0;
+async function search(){
+ const q=$('t').value.trim(),me=++turn;
+ if(!KEY||q.length<2||pick?.t===q||find(q)){hits=[];return showHits()}
+ $('hits').innerHTML='<p class="look">กำลังค้นใน TMDB</p>';
+ try{
+  const[a,b]=await Promise.all(['en-US','th-TH'].map(language=>tmdb('search/movie',{query:q,language,include_adult:'false'})));
+  if(me!==turn)return;
+  const th=new Map((b.results||[]).map(x=>[x.id,x.title]));
+  hits=(a.results||[]).slice(0,6).map(x=>({tmdb:x.id,t:x.title,th:th.get(x.id)!==x.title?th.get(x.id)||'':'',year:(x.release_date||'').slice(0,4),img:x.poster_path?IMG+x.poster_path:''}));
+  showHits();
+ }catch(e){if(me===turn)$('hits').innerHTML=`<p class="look">${e.message==='key'?'TMDB ไม่รับ key นี้ ตรวจ key ที่ท้ายหน้า':'ค้นใน TMDB ไม่ได้ ลองใหม่อีกครั้ง'}</p>`}
+}
+function showHits(){
+ const q=$('t').value.trim();
+ if(!$('hits'))return;
+ if(!KEY&&q.length>1&&!find(q)&&!pick)return $('hits').innerHTML='<p class="look">ไม่มีในรายชื่อหนังเข้าโรง จะบันทึกแบบไม่มีโปสเตอร์ หรือใส่ TMDB key ที่ท้ายหน้าเพื่อค้นโปสเตอร์</p>';
+ $('hits').innerHTML=hits.length?`<p class="look" style="margin:0">เลือกเรื่องจาก TMDB</p>`+hits.map((h,i)=>`<button type="button" class="hit" data-hit="${i}">${poster(h)}<span>${esc(h.t)}${h.year?` (${h.year})`:''}<small>${esc(h.th)}</small></span></button>`).join(''):'';
+}
+
+// THE FORM: a new film, or one already in the log. pick: the film chosen, from films.json or TMDB
+let editing=null,pick=null;
 function form(id,pre={}){
- editing=id;const e=id?D.log[id]:{t:pre.t||'',day:today(),at:pre.at||'',r:0,top:false,note:''};
- const f=find(e.t);
+ editing=id;hits=[];const e=id?D.log[id]:{t:pre.t||'',day:today(),at:pre.at||'',r:0,top:false,note:''};
+ const f=find(e.t);pick=id?{t:e.t,th:e.th||'',img:e.img||'',year:e.year||'',tmdb:e.tmdb}:f?{t:f.t,th:f.th||'',img:https(f.img),year:f.year||''}:null;
  $('dlg').innerHTML=`<button id="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
 <form id="f" novalidate><h2 id="dt">${id?'แก้บันทึก':'ดูหนังเรื่องอะไรมา'}</h2>
 <fieldset><label class="lab" for="t">ชื่อหนัง</label><input class="field" id="t" name="t" list="names" autocomplete="off" value="${esc(e.t)}" placeholder="พิมพ์ชื่อไทยหรืออังกฤษ" required>
-<datalist id="names">${FILMS.map(x=>`<option value="${esc(x.t)}">${x.th?esc(x.th):''}</option>`).join('')}</datalist><div class="found" id="fd"></div></fieldset>
+<datalist id="names">${FILMS.map(x=>`<option value="${esc(x.t)}">${x.th?esc(x.th):''}</option>`).join('')}</datalist><div id="pk"></div><div class="hits" id="hits"></div></fieldset>
 <fieldset><label class="lab" for="day">วันที่ดู</label><input class="field" id="day" name="day" type="date" max="${today()}" value="${esc(e.day)}" required></fieldset>
 <fieldset><legend>ดูที่ไหน</legend><div class="opts">${PLACE.map(p=>`<label><input type="radio" name="at" value="${p[0]}" ${e.at===p[0]?'checked':''}><span class="choice">${esc(p[2])}${p[3]==='major'?'<small>Major</small>':''}</span></label>`).join('')}</div>
 <input class="field" id="other" name="other" value="${esc(e.other||'')}" placeholder="โรงไหน หรือดูที่บ้าน" style="margin-top:8px" ${e.at==='else'?'':'hidden'}></fieldset>
 <fieldset><legend>ดูจบแล้วรู้สึกยังไง</legend><div class="opts four">${[1,2,3,4].map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}" title="${RATE[r][0]}">${face(r)}</span></label>`).join('')}</div></fieldset>
 <p class="warn" id="warn" hidden></p>
-<fieldset><label class="switch"><input type="checkbox" name="top" ${e.top?'checked':''}><span></span><div><b>ลุ้นท็อปลิสต์</b><small>เก็บไว้พิจารณาตอนจัดอันดับหนังของปี</small></div></label></fieldset>
+<fieldset><label class="switch"><input type="checkbox" name="top" ${e.top?'checked':''}><span></span><div><b>${SHORT}</b><small>เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี</small></div></label></fieldset>
 <fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" name="note" maxlength="500">${esc(e.note||'')}</textarea></fieldset>
 <div class="go">${id?'<button class="btn del" type="button" id="del">ลบ</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
- match();$('dlg').showModal();$('dlg').scrollTop=0;if(!e.t)$('t').focus();
+ showPick();$('dlg').showModal();$('dlg').scrollTop=0;if(!e.t)$('t').focus();else if(!pick)search();
 }
-// a title from the list brings its poster and Thai title
-function match(){
- const f=find($('t').value),old=editing&&D.log[editing];
- const img=f?https(f.img):old&&old.t===$('t').value.trim()?old.img:'';
- $('fd').innerHTML=f?`${img?`<span class="pic"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"></span>`:''}<span>${esc(f.th||'')} ${f.th?'· ':''}มีในรายชื่อหนังเข้าโรง</span>`:'';
+function showPick(){
+ $('pk').innerHTML=pick?`<div class="picked">${poster(pick)}<p>${esc(pick.t)}${pick.year?` (${pick.year})`:''}<small>${esc(pick.th)}${pick.tmdb?(pick.th?' · ':'')+'จาก TMDB':''}</small></p><button type="button" id="unpick">เปลี่ยน</button></div>`:'';
+ showHits();
+}
+// typing a title: one from films.json is taken at once; any other is looked up on TMDB
+function typed(){
+ const q=$('t').value.trim(),f=find(q);
+ if(pick&&pick.t!==q)pick=null;
+ if(f&&!pick)pick={t:f.t,th:f.th||'',img:https(f.img),year:f.year||''};
+ hits=[];showPick();clearTimeout(typing);if(!pick)typing=setTimeout(search,500);
+}
+async function choose(h){
+ pick={...h};hits=[];$('t').value=h.t;showPick();
+ // the Thai title, when TMDB has one
+ if(!h.th)try{const d=await tmdb('movie/'+h.tmdb,{language:'th-TH'});if(pick?.tmdb===h.tmdb&&d.title&&d.title!==h.t){pick.th=d.title;showPick()}}catch{}
 }
 function submit(ev){
  ev.preventDefault();const fm=new FormData($('f')),t=String(fm.get('t')||'').trim(),r=+fm.get('r'),at=fm.get('at')||'';
  const miss=[!t&&'ชื่อหนัง',!fm.get('day')&&'วันที่ดู',!r&&'ความรู้สึก'].filter(Boolean);
  if(miss.length){$('warn').textContent='ยังขาด '+miss.join(', ');$('warn').hidden=false;return}
- const f=find(t),old=editing?D.log[editing]:null,id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
- const keepImg=old&&old.t===t?old.img:'';
- const e={t:f?f.t:t,th:f?.th||(old&&old.t===t?old.th:'')||'',img:f?https(f.img)||keepImg:keepImg,day:String(fm.get('day')),at,other:at==='else'?String(fm.get('other')||'').trim().slice(0,80):'',r,top:fm.get('top')==='on',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now()};
- for(const k of['th','img','other','note'])if(!e[k])delete e[k];
+ const old=editing?D.log[editing]:null,id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),k=pick&&pick.t===t?pick:{t};
+ const e={t:k.t,th:k.th||'',img:https(k.img),year:k.year||'',tmdb:k.tmdb||0,day:String(fm.get('day')),at,other:at==='else'?String(fm.get('other')||'').trim().slice(0,80):'',r,top:fm.get('top')==='on',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now()};
+ for(const x of['th','img','year','tmdb','other','note'])if(!e[x])delete e[x];
  const before=old?{...old}:null;D.log[id]=e;if(!save())return;
  navigator.storage?.persist?.().catch(()=>{});
- $('dlg').close();v=v==='top'&&e.top?'top':'month';if(v==='top')year=e.day.slice(0,4);draw();
+ $('dlg').close();if(v==='top')year=e.day.slice(0,4);draw();
  toast((old?'แก้ ':'บันทึก ')+e.t,'เลิกทำ',()=>{if(before)D.log[id]=before;else delete D.log[id];save();draw()});
+}
+function keyBox(){
+ $('key').innerHTML=KEY?`<p style="margin:4px 0">ใส่ key แล้ว พิมพ์ชื่อหนังที่ไม่มีในรายชื่อหนังเข้าโรง แล้วเลือกเรื่องจาก TMDB ได้เลย</p><div class="keep"><button class="btn" id="unkey">ลบ key</button></div>`
+ :`<p style="margin:4px 0">ใส่ API key หรือ Read Access Token ของ TMDB เพื่อค้นชื่อและโปสเตอร์ของหนังที่ไม่มีในรายชื่อหนังเข้าโรง key เก็บไว้ในเครื่องนี้เท่านั้น และส่งไปที่ TMDB อย่างเดียว</p><div class="keep"><input class="field" id="keyin" type="password" autocomplete="off" placeholder="TMDB key" aria-label="TMDB key"><button class="btn" id="setkey">ใช้ key นี้</button></div>`;
+}
+async function setKey(){
+ const k=$('keyin').value.trim();if(!k)return;const was=KEY;KEY=k;
+ try{await tmdb('configuration');localStorage.setItem('films-tmdb-key',JSON.stringify(k));keyBox();toast('ใช้ key นี้แล้ว')}
+ catch(e){KEY=was;toast(e.message==='key'?'TMDB ไม่รับ key นี้':'ตรวจ key ไม่ได้ ลองใหม่อีกครั้ง')}
 }
 let timer,undo=null;
 function toast(text,label,run){
  const t=$('toast');undo=run||null;t.innerHTML=`<span>${esc(text)}</span>${label?`<button id="undo">${esc(label)}</button>`:''}`;
+ const home=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==home)home.append(t);
  try{t.hidePopover()}catch{}t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?5000:3000);
 }
 function out(){
@@ -249,9 +345,10 @@ async function load(file){
   const j=JSON.parse(await file.text());if(!j?.log||typeof j.log!=='object')throw 0;let n=0;
   for(const id in j.log){
    const e=j.log[id];if(!/^[a-z0-9]{1,20}$/.test(id)||typeof e?.t!=='string'||!/^\d{4}-\d\d-\d\d$/.test(e.day)||![1,2,3,4].includes(e.r))continue;
-   D.log[id]={t:e.t.slice(0,200),day:e.day,at:P[e.at]?e.at:'',r:e.r,top:!!e.top,add:+e.add||Date.now()};
-   for(const k of['th','other','note'])if(typeof e[k]==='string'&&e[k])D.log[id][k]=e[k].slice(0,500);
-   if(https(e.img))D.log[id].img=e.img;n++;
+   const x=D.log[id]={t:e.t.slice(0,200),day:e.day,at:P[e.at]?e.at:'',r:e.r,top:!!e.top,add:+e.add||Date.now()};
+   for(const k of['th','other','note'])if(typeof e[k]==='string'&&e[k])x[k]=e[k].slice(0,500);
+   if(/^\d{4}$/.test(e.year))x.year=e.year;if(Number.isInteger(e.tmdb)&&e.tmdb>0)x.tmdb=e.tmdb;
+   if(https(e.img))x.img=e.img;n++;
   }
   if(!n)throw 0;save();draw();toast('นำเข้า '+n+' เรื่อง');
  }catch{toast('ใช้ไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่เซฟจากหน้านี้')}
@@ -262,16 +359,29 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
  if(s.v){v=s.v;draw();scrollTo(0,0)}
  else if(s.y){year=s.y;draw()}
+ else if(s.at!==undefined){F.at=s.at;draw()}
+ else if(s.r){const r=+s.r;F.r.has(r)?F.r.delete(r):F.r.add(r);draw()}
+ else if(s.top){F.top=!F.top;draw()}
+ else if(b.id==='clear'){F={at:'',r:new Set(),top:false};$('q').value='';draw()}
  else if(s.id)form(s.id);
+ else if(s.hit)choose(hits[+s.hit]);
+ else if(b.id==='unpick'){pick=null;$('t').value='';showPick();$('t').focus()}
  else if(b.id==='new'||b.id==='first')form(null);
  else if(b.id==='x')$('dlg').close();
- else if(b.id==='del'){const id=editing,e=D.log[id];delete D.log[id];save();$('dlg').close();draw();toast('ลบ '+e.t,'เลิกทำ',()=>{D.log[id]=e;save();draw()})}
+ else if(b.id==='del'){const id=editing,x=D.log[id];delete D.log[id];save();$('dlg').close();draw();toast('ลบ '+x.t,'เลิกทำ',()=>{D.log[id]=x;save();draw()})}
  else if(b.id==='undo'){const f=undo;$('toast').hidePopover();f?.()}
  else if(b.id==='out')out();
  else if(b.id==='in')$('file').click();
+ else if(b.id==='setkey')setKey();
+ else if(b.id==='unkey'){KEY='';try{localStorage.removeItem('films-tmdb-key')}catch{}keyBox();toast('ลบ key แล้ว')}
 });
 document.addEventListener('submit',e=>{if(e.target.id==='f')submit(e)});
-document.addEventListener('input',e=>{if(e.target.id==='t')match();if(e.target.name==='r'||e.target.id==='t')$('warn').hidden=true});
+document.addEventListener('input',e=>{
+ if(e.target.id==='t')typed();
+ if(e.target.id==='q')draw();
+ if((e.target.name==='r'||e.target.id==='t')&&$('warn'))$('warn').hidden=true;
+});
+document.addEventListener('keydown',e=>{if(e.target.id==='keyin'&&e.key==='Enter')setKey()});
 document.addEventListener('change',e=>{
  if(e.target.id==='file'&&e.target.files[0])load(e.target.files[0]);
  if(e.target.name==='at'){$('other').hidden=e.target.value!=='else';if(e.target.value==='else')$('other').focus()}
@@ -282,8 +392,8 @@ function fromLink(){
  history.replaceState(null,'',location.pathname);
  const c=h.get('c'),at=PLACE.filter(p=>p[3]===c);form(null,{t:t.slice(0,200),at:at.length===1?at[0][0]:''});
 }
-draw();
-fetch('films.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{films:[]}).catch(()=>({films:[]})).then(j=>{FILMS=j.films||[];if($('dlg').open&&$('t'))match();fromLink()});
+keyBox();draw();
+fetch('films.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{films:[]}).catch(()=>({films:[]})).then(j=>{FILMS=j.films||[];fromLink()});
 addEventListener('hashchange',fromLink);
 }
 </script>
