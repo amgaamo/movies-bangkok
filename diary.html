@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1430">
+<title>บันทึกการดูหนัง</title>
+<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร และเรื่องไหนลุ้นติดท็อปลิสต์">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a1430;--bar:#101d40;--box:#152348;--line:#2a3b6b;--ink:#f1f5ff;--soft:#aebbdf;
+ --r1:#ff8f7f;--r2:#a3aed0;--r3:#7fb8ff;--r4:#ffd166;--top:#ffd166}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;padding-bottom:calc(96px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,label{cursor:pointer}
+:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+.wrap{max-width:760px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
+header{padding-top:calc(18px + env(safe-area-inset-top))}
+.top{display:flex;align-items:baseline;gap:18px}
+.top a{padding-block:4px;color:#6f80b3;font-size:30px;line-height:1.2;font-weight:700;text-decoration:none}
+h1{margin:0;font-size:30px;line-height:1.2;font-weight:700}
+.dim{color:var(--soft);font-size:14px}
+.none{padding:48px 16px;text-align:center;color:var(--soft)}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#23356b;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+
+/* a month: its numbers, then the films in the order they were seen */
+.month{margin-top:26px}
+.month h2{margin:0;font-size:21px;font-weight:700}
+.month h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
+.sum{margin:6px 0 12px;color:var(--soft);font-size:14px}
+.mix{display:flex;height:8px;margin:8px 0 4px;border-radius:4px;overflow:hidden;background:var(--line)}
+.mix i{display:block;height:100%}
+.row{display:grid;grid-template-columns:52px 1fr;gap:12px;width:100%;margin-bottom:8px;padding:0 12px 0 0;border:0;border-radius:12px;background:var(--box);text-align:left;overflow:hidden}
+.pic{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;background:#22336a;overflow:hidden}
+.pic b{padding:4px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.row .pic{align-self:stretch;aspect-ratio:auto;min-height:78px}
+.row .txt{padding-block:9px;display:grid;gap:3px;align-content:center}
+.row strong{font-weight:700;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .meta{color:var(--soft);font-size:13.5px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
+
+/* the feeling: a pulse line, from a droop to a heartbeat. Words and a line, not stars */
+.feel{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 6px;border-radius:999px;background:#0e1a3a;font-size:13.5px;font-weight:600;line-height:1.5}
+.feel svg,.choice svg{width:30px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}
+.cand{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 6px;border-radius:999px;background:var(--top);color:#2b2000;font-size:13px;font-weight:700;line-height:1.5}
+.cand svg{width:15px;height:15px;fill:currentColor}
+
+/* the top list: one year at a time */
+.year{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding-bottom:4px}
+.year button{height:40px;padding:0 14px;border:0;border-radius:12px;background:var(--box);color:var(--soft);font-weight:500}
+.year button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+h3{margin:24px 0 4px;font-size:17px}
+
+/* the form, in a sheet from below */
+dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#030817cc}
+@media(min-width:620px){dialog{margin:auto;border-radius:20px}}
+#x{position:sticky;top:0;float:right;z-index:2;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
+#x svg{width:34px;height:34px;padding:9px;border-radius:50%;background:#23356b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+form{padding:20px 18px 0}
+form h2{margin:0 0 14px;font-size:22px}
+fieldset{margin:0 0 18px;padding:0;border:0}
+legend,.lab{display:block;margin-bottom:8px;font-weight:700}
+.field{display:block;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--box);font-size:16px}
+textarea.field{height:76px;padding:12px 14px;resize:vertical}
+.found{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--soft);font-size:14px}
+.found .pic{width:34px;border-radius:5px;flex:none}
+.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.opts.four{grid-template-columns:repeat(2,1fr)}
+@media(min-width:520px){.opts.four{grid-template-columns:repeat(4,1fr)}}
+.opts input,.switch input{position:absolute;opacity:0;pointer-events:none}
+.choice{display:grid;place-items:center;gap:2px;min-height:48px;padding:6px 4px;border-radius:12px;background:var(--box);color:var(--soft);font-size:14px;font-weight:500;text-align:center;line-height:1.25}
+.choice small{font-size:12px;font-weight:400;color:var(--soft)}
+.opts input:checked+.choice{background:var(--ink);color:var(--bg);font-weight:700}
+.opts input:checked+.choice small{color:#3a4670}
+.opts input:focus-visible+.choice,.switch input:focus-visible+span{outline:3px solid #8fb8ff;outline-offset:2px}
+.four .choice{min-height:72px}
+.four .choice svg{width:44px;height:22px}
+.four input:checked+.choice.r1{background:var(--r1);color:#2b0904}
+.four input:checked+.choice.r2{background:var(--r2);color:#151b30}
+.four input:checked+.choice.r3{background:var(--r3);color:#06203f}
+.four input:checked+.choice.r4{background:var(--r4);color:#2b2000}
+.four .choice.r1{color:var(--r1)}.four .choice.r2{color:var(--r2)}.four .choice.r3{color:var(--r3)}.four .choice.r4{color:var(--r4)}
+.switch{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--box)}
+.switch>span{position:relative;width:46px;height:28px;border-radius:14px;background:#39466f;flex:none;transition:background .15s}
+.switch>span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
+.switch input:checked+span{background:var(--top)}
+.switch input:checked+span::after{transform:translateX(18px)}
+.switch div{line-height:1.35}
+.switch small{display:block;color:var(--soft);font-size:13px}
+.warn{margin:-8px 0 14px;color:var(--r1);font-size:14px}
+.go{position:sticky;bottom:0;display:flex;gap:8px;margin:0 -18px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
+.go .btn{flex:1}
+.go .del{flex:none;background:none;color:var(--r1)}
+
+#toast:popover-open{display:flex}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));top:auto;z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));margin:0;border:0;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px}
+#toast span{flex:1;padding-block:8px}
+#toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4deff;color:var(--bg);font-weight:700}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.6}
+.keep{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+
+nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{height:64px;border:0;background:none;color:var(--soft);font-size:14px;display:grid;justify-items:center;align-content:center;gap:3px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed=true]{color:#fff;font-weight:700}
+nav button[aria-pressed=true] svg{stroke-width:2.8}
+nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var(--ink);stroke:var(--bg);stroke-width:3}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="top"><a href="./">หนัง</a><a href="series.html">ซีรีส์</a><h1>บันทึก</h1></div></header>
+<main class="wrap"><div id="view"></div>
+<footer>บันทึกนี้เก็บไว้ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหายไป
+<div class="keep"><button class="btn" id="out">เซฟไฟล์สำรอง</button><button class="btn" id="in">นำเข้าไฟล์</button><input type="file" id="file" accept=".json,application/json" hidden></div></footer>
+</main>
+<nav aria-label="มุมมอง"><div>
+<button data-v="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5V6M16 2.5V6M7 11h10M7 15.5h6"/></svg>รายเดือน</button>
+<button class="add" id="new" aria-label="บันทึกหนังที่ดู"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<button data-v="top"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 13.5-2 7.5 5.5-3 5.5 3-2-7.5"/></svg>ท็อปลิสต์</button>
+</div></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const https=u=>/^https:\/\//.test(u||'')?u:'';
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const short=s=>{const[,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]};
+const be=y=>+y+543; // the year as Thai people write it: 2026 is 2569
+
+// where: key, name, short name, the cinema in films.json
+const PLACE=[['paragon','Paragon Cineplex','Paragon','major'],['one','One Ultra Screens','One Ultra','major'],['icon','Icon Cineconic','Icon','major'],
+ ['house','House Samyan','House','house'],['doc','Doc Club & Friends','Doc Club','doc'],['else','ที่อื่น','ที่อื่น','']];
+const P=Object.fromEntries(PLACE.map(p=>[p[0],p]));
+// the feeling, from the bottom up. The line is how the film moved the heart: a droop, a flat line, a bump, a heartbeat
+const RATE={1:['ไม่ค่อยชอบ','M2 4.5C12 4.5 17 12 30 12'],2:['เฉยๆ','M2 8h28'],3:['ก็โอเค','M2 11h8c3 0 3.5-6 6-6s3 6 6 6h8'],4:['ดีเยี่ยม','M2 9.5h6l3-8 4 13 3-9 2 4h10']};
+const line=r=>`<svg viewBox="0 0 32 16" aria-hidden="true"><path d="${RATE[r][1]}"/></svg>`;
+const feel=r=>`<span class="feel r${r}">${line(r)}${RATE[r][0]}</span>`;
+const ROSETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.4.9 3.1 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.1-3.2.4-.9-3.1-2.8-1.6 1.1-3-1.1-3 2.8-1.6.9-3.1 3.2.4z"/></svg>';
+const cand=`<span class="cand">${ROSETTE}ลุ้นท็อป</span>`;
+
+// WHAT IS SAVED. films-diary: {v:1, log:{id:{t, th, img, day, at (a PLACE key), other (the place, for 'else'), r (1-4), top, note, add}}}. Keep its form: it lives only on this device
+const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
+let D=read('films-diary',null);if(!D?.log)D={v:1,log:{}};
+function save(){try{localStorage.setItem('films-diary',JSON.stringify(D));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้');return false}}
+let FILMS=[]; // films.json, for the names and posters
+const find=t=>{const k=String(t).trim().toLowerCase();return k?FILMS.find(f=>f.t.toLowerCase()===k||(f.th||'').toLowerCase()===k):null};
+
+const pic=e=>`<span class="pic"><b aria-hidden="true">${esc(e.t)}</b>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>`;
+const where=e=>e.at==='else'?(e.other||'ที่อื่น'):P[e.at]?.[1]||'';
+const row=(id,e)=>`<button class="row" data-id="${esc(id)}" aria-label="แก้ ${esc(e.t)}">${pic(e)}<span class="txt"><strong>${esc(e.t)}</strong><span class="meta">${short(e.day)}${where(e)?' · '+esc(where(e)):''}</span><span class="tags">${feel(e.r)}${e.top?cand:''}</span></span></button>`;
+const all=()=>Object.entries(D.log).sort((a,b)=>a[1].day<b[1].day?1:a[1].day>b[1].day?-1:b[1].add-a[1].add);
+
+let v='month',year=null;
+const VIEW={
+ month(){
+  const l=all();if(!l.length)return`<div class="none">ยังไม่มีหนังที่บันทึกไว้<br><br><button class="btn main" id="first">บันทึกเรื่องแรก</button></div>`;
+  const M={};for(const x of l)(M[x[1].day.slice(0,7)]??=[]).push(x);
+  return Object.keys(M).map(k=>{
+   const m=M[k],[y,mo]=k.split('-'),n={},rate={1:0,2:0,3:0,4:0};
+   for(const[,e]of m){const p=e.at==='else'?'ที่อื่น':P[e.at]?.[2];if(p)n[p]=(n[p]||0)+1;rate[e.r]++}
+   const top=m.filter(x=>x[1].top).length;
+   return`<section class="month"><h2>${MONTH[+mo-1]} ${be(y)}<small>${m.length} เรื่อง</small></h2>
+<div class="mix" role="img" aria-label="${[4,3,2,1].filter(r=>rate[r]).map(r=>RATE[r][0]+' '+rate[r]).join(', ')}">${[4,3,2,1].map(r=>rate[r]?`<i style="width:${rate[r]/m.length*100}%;background:var(--r${r})"></i>`:'').join('')}</div>
+<p class="sum">${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([p,c])=>esc(p)+' '+c).join(' · ')}${top?` · ลุ้นท็อป ${top}`:''}</p>
+${m.map(([id,e])=>row(id,e)).join('')}</section>`}).join('');
+ },
+ top(){
+  const l=all(),ys=[...new Set(l.map(x=>x[1].day.slice(0,4)))];
+  if(!ys.length)return'<div class="none">ยังไม่มีหนังที่บันทึกไว้</div>';
+  if(!ys.includes(year))year=ys[0];
+  const of=l.filter(x=>x[1].day.startsWith(year)),c=of.filter(x=>x[1].top).sort((a,b)=>b[1].r-a[1].r||(a[1].day<b[1].day?-1:1));
+  const great=of.filter(x=>!x[1].top&&x[1].r===4);
+  return`<div class="year" role="group" aria-label="เลือกปี">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===year}">${be(y)}</button>`).join('')}</div>
+<p class="dim">ปี ${be(year)} ดูไป ${of.length} เรื่อง · ลุ้นท็อปลิสต์ ${c.length} เรื่อง</p>
+${c.length?c.map(([id,e])=>row(id,e)).join(''):'<div class="none">ยังไม่มีเรื่องที่ลุ้นท็อปลิสต์ในปีนี้<br>เปิดสวิตช์ "ลุ้นท็อปลิสต์" ตอนบันทึกหนัง</div>'}
+${great.length?`<h3>ดีเยี่ยม แต่ยังไม่ได้ลุ้นท็อป</h3><p class="dim">แตะเพื่อเปิดแล้วเลือกลุ้นท็อปลิสต์</p>${great.map(([id,e])=>row(id,e)).join('')}`:''}`;
+ }
+};
+function draw(){
+ $('view').innerHTML=VIEW[v]();
+ for(const b of document.querySelectorAll('nav [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
+}
+
+// THE FORM: a new film, or one already in the log
+let editing=null;
+function form(id,pre={}){
+ editing=id;const e=id?D.log[id]:{t:pre.t||'',day:today(),at:pre.at||'',r:0,top:false,note:''};
+ const f=find(e.t);
+ $('dlg').innerHTML=`<button id="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+<form id="f" novalidate><h2 id="dt">${id?'แก้บันทึก':'ดูหนังเรื่องอะไรมา'}</h2>
+<fieldset><label class="lab" for="t">ชื่อหนัง</label><input class="field" id="t" name="t" list="names" autocomplete="off" value="${esc(e.t)}" placeholder="พิมพ์ชื่อไทยหรืออังกฤษ" required>
+<datalist id="names">${FILMS.map(x=>`<option value="${esc(x.t)}">${x.th?esc(x.th):''}</option>`).join('')}</datalist><div class="found" id="fd"></div></fieldset>
+<fieldset><label class="lab" for="day">วันที่ดู</label><input class="field" id="day" name="day" type="date" max="${today()}" value="${esc(e.day)}" required></fieldset>
+<fieldset><legend>ดูที่ไหน</legend><div class="opts">${PLACE.map(p=>`<label><input type="radio" name="at" value="${p[0]}" ${e.at===p[0]?'checked':''}><span class="choice">${esc(p[2])}${p[3]==='major'?'<small>Major</small>':''}</span></label>`).join('')}</div>
+<input class="field" id="other" name="other" value="${esc(e.other||'')}" placeholder="โรงไหน หรือดูที่บ้าน" style="margin-top:8px" ${e.at==='else'?'':'hidden'}></fieldset>
+<fieldset><legend>ดูจบแล้วรู้สึกยังไง</legend><div class="opts four">${[1,2,3,4].map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}">${line(r)}${RATE[r][0]}</span></label>`).join('')}</div></fieldset>
+<p class="warn" id="warn" hidden></p>
+<fieldset><label class="switch"><input type="checkbox" name="top" ${e.top?'checked':''}><span></span><div><b>ลุ้นท็อปลิสต์</b><small>เก็บไว้พิจารณาตอนจัดอันดับหนังของปี</small></div></label></fieldset>
+<fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" name="note" maxlength="500">${esc(e.note||'')}</textarea></fieldset>
+<div class="go">${id?'<button class="btn del" type="button" id="del">ลบ</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
+ match();$('dlg').showModal();$('dlg').scrollTop=0;if(!e.t)$('t').focus();
+}
+// a title from the list brings its poster and Thai title
+function match(){
+ const f=find($('t').value),old=editing&&D.log[editing];
+ const img=f?https(f.img):old&&old.t===$('t').value.trim()?old.img:'';
+ $('fd').innerHTML=f?`${img?`<span class="pic"><img src="${esc(img)}" alt="" referrerpolicy="no-referrer"></span>`:''}<span>${esc(f.th||'')} ${f.th?'· ':''}มีในรายชื่อหนังเข้าโรง</span>`:'';
+}
+function submit(ev){
+ ev.preventDefault();const fm=new FormData($('f')),t=String(fm.get('t')||'').trim(),r=+fm.get('r'),at=fm.get('at')||'';
+ const miss=[!t&&'ชื่อหนัง',!fm.get('day')&&'วันที่ดู',!r&&'ความรู้สึก'].filter(Boolean);
+ if(miss.length){$('warn').textContent='ยังขาด '+miss.join(', ');$('warn').hidden=false;return}
+ const f=find(t),old=editing?D.log[editing]:null,id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const keepImg=old&&old.t===t?old.img:'';
+ const e={t:f?f.t:t,th:f?.th||(old&&old.t===t?old.th:'')||'',img:f?https(f.img)||keepImg:keepImg,day:String(fm.get('day')),at,other:at==='else'?String(fm.get('other')||'').trim().slice(0,80):'',r,top:fm.get('top')==='on',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now()};
+ for(const k of['th','img','other','note'])if(!e[k])delete e[k];
+ const before=old?{...old}:null;D.log[id]=e;if(!save())return;
+ navigator.storage?.persist?.().catch(()=>{});
+ $('dlg').close();v=v==='top'&&e.top?'top':'month';if(v==='top')year=e.day.slice(0,4);draw();
+ toast((old?'แก้ ':'บันทึก ')+e.t,'เลิกทำ',()=>{if(before)D.log[id]=before;else delete D.log[id];save();draw()});
+}
+let timer,undo=null;
+function toast(text,label,run){
+ const t=$('toast');undo=run||null;t.innerHTML=`<span>${esc(text)}</span>${label?`<button id="undo">${esc(label)}</button>`:''}`;
+ try{t.hidePopover()}catch{}t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?5000:3000);
+}
+function out(){
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='films-diary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+// a backup is added to what is here: nothing is taken away
+async function load(file){
+ try{
+  const j=JSON.parse(await file.text());if(!j?.log||typeof j.log!=='object')throw 0;let n=0;
+  for(const id in j.log){
+   const e=j.log[id];if(!/^[a-z0-9]{1,20}$/.test(id)||typeof e?.t!=='string'||!/^\d{4}-\d\d-\d\d$/.test(e.day)||![1,2,3,4].includes(e.r))continue;
+   D.log[id]={t:e.t.slice(0,200),day:e.day,at:P[e.at]?e.at:'',r:e.r,top:!!e.top,add:+e.add||Date.now()};
+   for(const k of['th','other','note'])if(typeof e[k]==='string'&&e[k])D.log[id][k]=e[k].slice(0,500);
+   if(https(e.img))D.log[id].img=e.img;n++;
+  }
+  if(!n)throw 0;save();draw();toast('นำเข้า '+n+' เรื่อง');
+ }catch{toast('ใช้ไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่เซฟจากหน้านี้')}
+}
+document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
+document.addEventListener('click',e=>{
+ if(e.target===$('dlg'))return $('dlg').close();
+ const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.v){v=s.v;draw();scrollTo(0,0)}
+ else if(s.y){year=s.y;draw()}
+ else if(s.id)form(s.id);
+ else if(b.id==='new'||b.id==='first')form(null);
+ else if(b.id==='x')$('dlg').close();
+ else if(b.id==='del'){const id=editing,e=D.log[id];delete D.log[id];save();$('dlg').close();draw();toast('ลบ '+e.t,'เลิกทำ',()=>{D.log[id]=e;save();draw()})}
+ else if(b.id==='undo'){const f=undo;$('toast').hidePopover();f?.()}
+ else if(b.id==='out')out();
+ else if(b.id==='in')$('file').click();
+});
+document.addEventListener('submit',e=>{if(e.target.id==='f')submit(e)});
+document.addEventListener('input',e=>{if(e.target.id==='t')match();if(e.target.name==='r'||e.target.id==='t')$('warn').hidden=true});
+document.addEventListener('change',e=>{
+ if(e.target.id==='file'&&e.target.files[0])load(e.target.files[0]);
+ if(e.target.name==='at'){$('other').hidden=e.target.value!=='else';if(e.target.value==='else')$('other').focus()}
+});
+// a link from the film's page opens the form: diary.html#add=<title>&c=<cinema>
+function fromLink(){
+ const h=new URLSearchParams(location.hash.slice(1)),t=h.get('add');if(t===null)return;
+ history.replaceState(null,'',location.pathname);
+ const c=h.get('c'),at=PLACE.filter(p=>p[3]===c);form(null,{t:t.slice(0,200),at:at.length===1?at[0][0]:''});
+}
+draw();
+fetch('films.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{films:[]}).catch(()=>({films:[]})).then(j=>{FILMS=j.films||[];if($('dlg').open&&$('t'))match();fromLink()});
+addEventListener('hashchange',fromLink);
+}
+</script>
+</body>
+</html>

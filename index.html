@@ -100,7 +100,7 @@ nav button[aria-pressed=true] .cut{stroke:#101d40}
 </head>
 <body>
 <header class="wrap">
-<div class="top"><h1>หนัง</h1><a href="series.html">ซีรีส์</a><span id="now"></span></div>
+<div class="top"><h1>หนัง</h1><a href="series.html">ซีรีส์</a><a href="diary.html">บันทึก</a><span id="now"></span></div>
 <input id="q" type="search" placeholder="ค้นชื่อหนัง" aria-label="ค้นชื่อหนัง ไทยหรืออังกฤษ">
 </header>
 <div id="cin" role="group" aria-label="เลือกโรง"><div class="wrap"></div></div>
@@ -150,6 +150,8 @@ const when=(a,f)=>a.run?(a.days[0]<=today?'ตั้งแต่ ':'')+short(a.d
 // Major has several branches, so the person picks one
 const PLACE={major:['Paragon Cineplex','One Ultra Screens','Icon Cineconic'],house:['House Samyan'],doc:['Doc Club & Friends']};
 const calendar=(f,where)=>'https://calendar.google.com/calendar/render?'+new URLSearchParams(where?{action:'TEMPLATE',text:f.t,location:where}:{action:'TEMPLATE',text:f.t});
+// "ดูแล้ว" opens the diary with the title, and the cinema when there is only one
+const diary=f=>{const c=[...new Set(f.at.map(a=>a.c))];return'diary.html#'+new URLSearchParams(c.length===1?{add:f.t,c:c[0]}:{add:f.t})};
 const places=f=>[...new Set(f.at.map(a=>a.c))].flatMap(c=>PLACE[c]);
 function calButton(f){
  const p=places(f);
@@ -176,7 +178,7 @@ function about(f){
  $('dlg').innerHTML=X+`<div class="head"><div class="poster">${picture(f)}</div><div><h2 id="dt">${esc(f.t)}</h2>${f.th?`<p>${esc(f.th)}</p>`:''}<p>${[o?.year||f.year,min?min+' นาที':'',(o?.genres||[]).join(', ')].filter(Boolean).map(esc).join(' · ')}</p>${o?.by?.length?`<p>กำกับโดย <strong style="color:var(--ink)">${o.by.map(b=>esc(b.name)).join(', ')}</strong></p>`:''}</div></div>
 <div class="body">${o?`<h3>เรื่องย่อ</h3><p${o.en?' lang="en"':''}>${o.story?esc(o.story):'<span class="dim">ยังไม่มีเรื่องย่อ</span>'}</p>
 <h3>รางวัลที่ได้</h3>${won.length?`<ul>${won.slice(0,5).map(prize).join('')}</ul>${won.length>5?`<details><summary>ดูรางวัลอีก ${won.length-5} รายการ</summary><ul>${won.slice(5).map(prize).join('')}</ul></details>`:''}`:'<p class="dim">ยังไม่มีรางวัลที่บันทึกไว้ใน Wikidata</p>'}${by}`:'<h3>ยังไม่มีข้อมูลเพิ่มเติม</h3><p class="dim">ยังจับคู่เรื่องนี้กับฐานข้อมูลหนังไม่ได้</p>'}</div>
-<div class="go">${calButton(f)}${o?.yt?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(o.yt)}" target="_blank" rel="noopener">ดูตัวอย่าง</a>`:''}</div>`;
+<div class="go">${calButton(f)}<a href="${esc(diary(f))}">ดูแล้ว</a>${o?.yt?`<a href="https://www.youtube.com/watch?v=${encodeURIComponent(o.yt)}" target="_blank" rel="noopener">ดูตัวอย่าง</a>`:''}</div>`;
  $('dlg').showModal();$('dlg').scrollTop=0;
 }
 function card(f){
