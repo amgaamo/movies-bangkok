@@ -23,9 +23,10 @@ button,label{cursor:pointer}
 :focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
 .wrap{max-width:760px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
-.top{display:flex;align-items:baseline;gap:18px}
-.top a{padding-block:4px;color:#6f80b3;font-size:30px;line-height:1.2;font-weight:700;text-decoration:none}
-h1{margin:0;font-size:30px;line-height:1.2;font-weight:700}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
+.top>*{flex:none}
+.top a{padding-block:4px;color:#6f80b3;font-size:26px;line-height:1.2;font-weight:700;text-decoration:none}
+h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
 .dim{color:var(--soft);font-size:14px}
 .none{padding:48px 16px;text-align:center;color:var(--soft)}
 .btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#23356b;font-weight:600}
@@ -48,9 +49,9 @@ h1{margin:0;font-size:30px;line-height:1.2;font-weight:700}
 .row .meta{color:var(--soft);font-size:13.5px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:2px}
 
-/* the feeling: a pulse line, from a droop to a heartbeat. Words and a line, not stars */
-.feel{display:inline-flex;align-items:center;gap:6px;padding:2px 9px 2px 6px;border-radius:999px;background:#0e1a3a;font-size:13.5px;font-weight:600;line-height:1.5}
-.feel svg,.choice svg{width:30px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* the feeling: one face, not stars. The words stay for screen readers */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.feel{display:inline-grid;place-items:center;width:30px;height:26px;border-radius:999px;background:#0e1a3a;box-shadow:inset 0 0 0 1.5px currentColor;font-size:17px;line-height:1}
 .r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}
 .cand{display:inline-flex;align-items:center;gap:4px;padding:2px 9px 2px 6px;border-radius:999px;background:var(--top);color:#2b2000;font-size:13px;font-weight:700;line-height:1.5}
 .cand svg{width:15px;height:15px;fill:currentColor}
@@ -76,21 +77,19 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .found{display:flex;align-items:center;gap:10px;margin-top:8px;color:var(--soft);font-size:14px}
 .found .pic{width:34px;border-radius:5px;flex:none}
 .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.opts.four{grid-template-columns:repeat(2,1fr)}
-@media(min-width:520px){.opts.four{grid-template-columns:repeat(4,1fr)}}
+.opts.four{grid-template-columns:repeat(4,1fr)}
 .opts input,.switch input{position:absolute;opacity:0;pointer-events:none}
 .choice{display:grid;place-items:center;gap:2px;min-height:48px;padding:6px 4px;border-radius:12px;background:var(--box);color:var(--soft);font-size:14px;font-weight:500;text-align:center;line-height:1.25}
 .choice small{font-size:12px;font-weight:400;color:var(--soft)}
 .opts input:checked+.choice{background:var(--ink);color:var(--bg);font-weight:700}
 .opts input:checked+.choice small{color:#3a4670}
 .opts input:focus-visible+.choice,.switch input:focus-visible+span{outline:3px solid #8fb8ff;outline-offset:2px}
-.four .choice{min-height:72px}
-.four .choice svg{width:44px;height:22px}
+.four .choice{min-height:64px;font-size:32px;line-height:1}
 .four input:checked+.choice.r1{background:var(--r1);color:#2b0904}
 .four input:checked+.choice.r2{background:var(--r2);color:#151b30}
 .four input:checked+.choice.r3{background:var(--r3);color:#06203f}
 .four input:checked+.choice.r4{background:var(--r4);color:#2b2000}
-.four .choice.r1{color:var(--r1)}.four .choice.r2{color:var(--r2)}.four .choice.r3{color:var(--r3)}.four .choice.r4{color:var(--r4)}
+.four input:not(:checked)+.choice{filter:grayscale(.35);opacity:.8}
 .switch{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;background:var(--box)}
 .switch>span{position:relative;width:46px;height:28px;border-radius:14px;background:#39466f;flex:none;transition:background .15s}
 .switch>span::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .15s}
@@ -121,7 +120,7 @@ nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var
 </style>
 </head>
 <body>
-<header class="wrap"><div class="top"><a href="./">หนัง</a><a href="series.html">ซีรีส์</a><h1>บันทึก</h1></div></header>
+<header class="wrap"><div class="top"><a href="./">Movies</a><a href="series.html">Series</a><h1>Diary</h1></div></header>
 <main class="wrap"><div id="view"></div>
 <footer>บันทึกนี้เก็บไว้ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหายไป
 <div class="keep"><button class="btn" id="out">เซฟไฟล์สำรอง</button><button class="btn" id="in">นำเข้าไฟล์</button><input type="file" id="file" accept=".json,application/json" hidden></div></footer>
@@ -148,10 +147,10 @@ const be=y=>+y+543; // the year as Thai people write it: 2026 is 2569
 const PLACE=[['paragon','Paragon Cineplex','Paragon','major'],['one','One Ultra Screens','One Ultra','major'],['icon','Icon Cineconic','Icon','major'],
  ['house','House Samyan','House','house'],['doc','Doc Club & Friends','Doc Club','doc'],['else','ที่อื่น','ที่อื่น','']];
 const P=Object.fromEntries(PLACE.map(p=>[p[0],p]));
-// the feeling, from the bottom up. The line is how the film moved the heart: a droop, a flat line, a bump, a heartbeat
-const RATE={1:['ไม่ค่อยชอบ','M2 4.5C12 4.5 17 12 30 12'],2:['เฉยๆ','M2 8h28'],3:['ก็โอเค','M2 11h8c3 0 3.5-6 6-6s3 6 6 6h8'],4:['ดีเยี่ยม','M2 9.5h6l3-8 4 13 3-9 2 4h10']};
-const line=r=>`<svg viewBox="0 0 32 16" aria-hidden="true"><path d="${RATE[r][1]}"/></svg>`;
-const feel=r=>`<span class="feel r${r}">${line(r)}${RATE[r][0]}</span>`;
+// the feeling, from the bottom up: [words, face]. The page shows the face; the words are for screen readers
+const RATE={1:['ไม่ค่อยชอบ','🙁'],2:['เฉยๆ','😐'],3:['ก็โอเค','🙂'],4:['ดีเยี่ยม','🤩']};
+const face=r=>`<span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span>`;
+const feel=r=>`<span class="feel r${r}" title="${RATE[r][0]}">${face(r)}</span>`;
 const ROSETTE='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 2.1 3.2-.4.9 3.1 2.8 1.6-1.1 3 1.1 3-2.8 1.6-.9 3.1-3.2-.4L12 22l-2.4-2.1-3.2.4-.9-3.1-2.8-1.6 1.1-3-1.1-3 2.8-1.6.9-3.1 3.2.4z"/></svg>';
 const cand=`<span class="cand">${ROSETTE}ลุ้นท็อป</span>`;
 
@@ -190,7 +189,7 @@ ${m.map(([id,e])=>row(id,e)).join('')}</section>`}).join('');
   return`<div class="year" role="group" aria-label="เลือกปี">${ys.map(y=>`<button data-y="${y}" aria-pressed="${y===year}">${be(y)}</button>`).join('')}</div>
 <p class="dim">ปี ${be(year)} ดูไป ${of.length} เรื่อง · ลุ้นท็อปลิสต์ ${c.length} เรื่อง</p>
 ${c.length?c.map(([id,e])=>row(id,e)).join(''):'<div class="none">ยังไม่มีเรื่องที่ลุ้นท็อปลิสต์ในปีนี้<br>เปิดสวิตช์ "ลุ้นท็อปลิสต์" ตอนบันทึกหนัง</div>'}
-${great.length?`<h3>ดีเยี่ยม แต่ยังไม่ได้ลุ้นท็อป</h3><p class="dim">แตะเพื่อเปิดแล้วเลือกลุ้นท็อปลิสต์</p>${great.map(([id,e])=>row(id,e)).join('')}`:''}`;
+${great.length?`<h3>${RATE[4][1]} แต่ยังไม่ได้ลุ้นท็อป</h3><p class="dim">แตะเพื่อเปิดแล้วเลือกลุ้นท็อปลิสต์</p>${great.map(([id,e])=>row(id,e)).join('')}`:''}`;
  }
 };
 function draw(){
@@ -210,7 +209,7 @@ function form(id,pre={}){
 <fieldset><label class="lab" for="day">วันที่ดู</label><input class="field" id="day" name="day" type="date" max="${today()}" value="${esc(e.day)}" required></fieldset>
 <fieldset><legend>ดูที่ไหน</legend><div class="opts">${PLACE.map(p=>`<label><input type="radio" name="at" value="${p[0]}" ${e.at===p[0]?'checked':''}><span class="choice">${esc(p[2])}${p[3]==='major'?'<small>Major</small>':''}</span></label>`).join('')}</div>
 <input class="field" id="other" name="other" value="${esc(e.other||'')}" placeholder="โรงไหน หรือดูที่บ้าน" style="margin-top:8px" ${e.at==='else'?'':'hidden'}></fieldset>
-<fieldset><legend>ดูจบแล้วรู้สึกยังไง</legend><div class="opts four">${[1,2,3,4].map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}">${line(r)}${RATE[r][0]}</span></label>`).join('')}</div></fieldset>
+<fieldset><legend>ดูจบแล้วรู้สึกยังไง</legend><div class="opts four">${[1,2,3,4].map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}" title="${RATE[r][0]}">${face(r)}</span></label>`).join('')}</div></fieldset>
 <p class="warn" id="warn" hidden></p>
 <fieldset><label class="switch"><input type="checkbox" name="top" ${e.top?'checked':''}><span></span><div><b>ลุ้นท็อปลิสต์</b><small>เก็บไว้พิจารณาตอนจัดอันดับหนังของปี</small></div></label></fieldset>
 <fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" name="note" maxlength="500">${esc(e.note||'')}</textarea></fieldset>

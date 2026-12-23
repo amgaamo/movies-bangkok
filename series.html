@@ -22,7 +22,8 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
 .wrap{max-width:760px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
-.mode{display:flex;align-items:baseline;gap:18px}
+.mode{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px}
+.mode>*{flex:none}
 .mode h1,.mode a{margin:0;font-size:23px;line-height:1.2;font-weight:700}
 .mode a{color:#6f80b3;text-decoration:none;padding-block:4px}
 #now{margin-left:auto;color:var(--soft);font-size:13px}
@@ -113,7 +114,7 @@ nav button[aria-pressed=true] svg{stroke-width:3}
 </style>
 </head>
 <body>
-<header class="wrap"><div class="mode"><a href="./">Movies</a><h1>Series</h1><span id="now"></span></div></header>
+<header class="wrap"><div class="mode"><a href="./">Movies</a><h1>Series</h1><a href="diary.html">Diary</a><span id="now"></span></div></header>
 <main class="wrap">
 <input id="q" type="search" placeholder="Search series" aria-label="Search series" autocomplete="off" hidden>
 <div id="view"></div>
