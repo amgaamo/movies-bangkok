@@ -183,7 +183,7 @@ const PLACE=[['paragon','Paragon Cineplex','Paragon','major'],['one','One Ultra 
  ['house','House Samyan','House','house'],['doc','Doc Club & Friends','Doc Club','doc'],['else','ที่อื่น','ที่อื่น','']];
 const P=Object.fromEntries(PLACE.map(p=>[p[0],p]));
 // the feeling, from the bottom up: [words, face]. The page shows the face; the words are for screen readers
-const RATE={1:['ไม่ค่อยชอบ','🙁'],2:['เฉยๆ','😐'],3:['ก็โอเค','🙂'],4:['ดีเยี่ยม','🤩']};
+const RATE={1:['ไม่ค่อยชอบ','🙁'],2:['เฉยๆ','🤷'],3:['ก็โอเค','🙂'],4:['ดีเยี่ยม','🤩']};
 const face=r=>`<span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span>`;
 // Top pick: kept to be weighed for the year's top list
 const SHORT='Top pick';
