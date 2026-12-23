@@ -386,15 +386,19 @@ document.addEventListener('change',e=>{
  if(e.target.id==='file'&&e.target.files[0])load(e.target.files[0]);
  if(e.target.name==='at'){$('other').hidden=e.target.value!=='else';if(e.target.value==='else')$('other').focus()}
 });
-// a link from the film's page opens the form: diary.html#add=<title>&c=<cinema>
+// a link from the Movies page opens the form: diary.html#add=<title>&c=<cinema>, or diary.html#edit=<id> for a film logged there
 function fromLink(){
- const h=new URLSearchParams(location.hash.slice(1)),t=h.get('add');if(t===null)return;
+ const h=new URLSearchParams(location.hash.slice(1)),t=h.get('add'),id=h.get('edit');
+ if(id!==null){history.replaceState(null,'',location.pathname);D=read('films-diary',D);draw();if(D.log[id])form(id);return}
+ if(t===null)return;
  history.replaceState(null,'',location.pathname);
  const c=h.get('c'),at=PLACE.filter(p=>p[3]===c);form(null,{t:t.slice(0,200),at:at.length===1?at[0][0]:''});
 }
 keyBox();draw();
 fetch('films.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{films:[]}).catch(()=>({films:[]})).then(j=>{FILMS=j.films||[];fromLink()});
 addEventListener('hashchange',fromLink);
+// the Movies page logs films too: coming back to this page reads the log again
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open){D=read('films-diary',D);draw()}});
 }
 </script>
 </body>
