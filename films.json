@@ -79,12 +79,12 @@
 {"t":"TAEYEON CONCERT F L Y in CINEMAS","img":"https://cdn.majorcineplex.com/uploads/movie/5398/thumb_5398.jpg","major":{"day":"2027-01-16","url":"https://www.majorcineplex.com/movie/taeyeon-concert-fly-in-cinemas"}},
 {"t":"NCT WISH INTO THE WISH Face Our WISH in Cinemas","img":"https://cdn.majorcineplex.com/uploads/movie/5399/thumb_5399.jpg","major":{"day":"2027-01-16","url":"https://www.majorcineplex.com/movie/nct-wish-2nd-concert-tour"}},
 {"t":"Charlie Harper","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261221193722_D932BD5C-D305-4A2D-90AC-8C49D166D0F3.jpg","house":{"day":"2027-01-07","url":"https://www.housesamyan.com/site/Movie/detail/1818"}},
-{"t":"After Hours","year":1985,"min":97,"doc":{"days":["2026-12-26"],"url":"https://docclubandfriends.com/films/after-hours"}},
+{"t":"After Hours","year":1985,"img":"https://image.tmdb.org/t/p/w500/8upjM945SVY99tu2Z8OG27Jd4m6.jpg","min":97,"doc":{"days":["2026-12-26"],"url":"https://docclubandfriends.com/films/after-hours"}},
 {"t":"Inspiring Asia Micro Film Festival 2026 : Inspiring Thailand","min":100,"doc":{"days":["2026-12-28"],"url":"https://docclubandfriends.com/films/inspiring-asia-micro-film-festival-2026-inspiring-thailand"}},
-{"t":"A Grin Without a Cat","year":1977,"min":180,"doc":{"days":["2026-12-29"],"url":"https://docclubandfriends.com/films/a-grin-without-a-cat"}},
-{"t":"Barry Lyndon","year":1975,"min":185,"doc":{"days":["2026-12-29"],"url":"https://docclubandfriends.com/films/barry-lyndon"}},
-{"t":"Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb","year":1964,"min":95,"doc":{"days":["2026-12-30"],"url":"https://docclubandfriends.com/films/dr-strangelove"}},
-{"t":"The Shining","year":1980,"min":146,"doc":{"days":["2026-12-30"],"url":"https://docclubandfriends.com/films/the-shining"}},
-{"t":"Full Metal Jacket","year":1987,"min":116,"doc":{"days":["2026-12-30"],"url":"https://docclubandfriends.com/films/full-metal-jacket"}},
-{"t":"Out 1: Spectre","year":1972,"min":253,"doc":{"days":["2026-12-31"],"url":"https://docclubandfriends.com/films/out-1-spectre"}}
+{"t":"A Grin Without a Cat","year":1977,"img":"https://image.tmdb.org/t/p/w500/b7KC692Zb0rKYOpXDujJQSHdTok.jpg","min":180,"doc":{"days":["2026-12-29"],"url":"https://docclubandfriends.com/films/a-grin-without-a-cat"}},
+{"t":"Barry Lyndon","year":1975,"img":"https://image.tmdb.org/t/p/w500/gZFoY1aL5x7AlfCbLPp3ysAmHt6.jpg","min":185,"doc":{"days":["2026-12-29"],"url":"https://docclubandfriends.com/films/barry-lyndon"}},
+{"t":"Dr. Strangelove or: How I Learned to Stop Worrying and Love the Bomb","year":1964,"img":"https://image.tmdb.org/t/p/w500/gHm96BRW4GoI339rF1vYoYTB6Qe.jpg","min":95,"doc":{"days":["2026-12-30"],"url":"https://docclubandfriends.com/films/dr-strangelove"}},
+{"t":"The Shining","year":1980,"img":"https://image.tmdb.org/t/p/w500/uAR0AWqhQL1hQa69UDEbb2rE5Wx.jpg","min":146,"doc":{"days":["2026-12-30"],"url":"https://docclubandfriends.com/films/the-shining"}},
+{"t":"Full Metal Jacket","year":1987,"img":"https://image.tmdb.org/t/p/w500/kMKyx1k8hWWscYFnPbnxxN4Eqo4.jpg","min":116,"doc":{"days":["2026-12-30"],"url":"https://docclubandfriends.com/films/full-metal-jacket"}},
+{"t":"Out 1: Spectre","year":1972,"img":"https://image.tmdb.org/t/p/w500/6bQKGDsrVsU3pNPlM0YQpwsv8my.jpg","min":253,"doc":{"days":["2026-12-31"],"url":"https://docclubandfriends.com/films/out-1-spectre"}}
 ]}
