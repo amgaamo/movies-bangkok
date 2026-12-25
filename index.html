@@ -104,6 +104,8 @@ summary{padding:10px 0;color:#a9c6ff;cursor:pointer;min-height:44px}
 .qwarn{color:#ff8f7f!important}
 /* the ticket and the travel, with a calculator, as in diary.html */
 .qpay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+/* M Pass: its own logo, from the person */
+.mpi{display:block;height:35px;width:auto;border-radius:8px}
 .qm{display:grid;gap:4px}
 .qm label{color:var(--soft);font-size:14px}
 .qm .row{display:flex;gap:8px}
@@ -247,7 +249,7 @@ function seenPanel(f){
 <p>${last?`ดูไปแล้ว${last[1].views.length>1?` ${last[1].views.length} ครั้ง ล่าสุด`:'เมื่อ'} ${short(last[1].day)} · <a href="diary.html#edit=${encodeURIComponent(last[0])}">แก้ใน Diary</a> หรือบันทึกครั้งใหม่ข้างล่าง`:'บันทึกลง Diary'}</p>
 ${spots.length>1?`<div class="qrow" role="group" aria-label="ดูที่ไหน">${spots.map(s=>`<button class="qc" data-spot="${s[0]}" aria-pressed="false">${s[1]}</button>`).join('')}</div>`:''}
 <div class="qrow"><label class="qd">วันที่<input type="date" id="qday" value="${today}" max="${today}"></label><button class="qc top" id="qtop" aria-pressed="false">Top pick</button></div>
-<div class="qpay" role="group" aria-label="ค่าตั๋ว"><button class="qc" data-pay="mpass" aria-pressed="false">M Pass</button><button class="qc" data-pay="cash" aria-pressed="false">จ่ายเงิน</button></div>
+<div class="qpay" role="group" aria-label="ค่าตั๋ว"><button class="qc" data-pay="mpass" aria-pressed="false" aria-label="M Pass"><img class="mpi" src="icons/mpass.png" alt="" width="36" height="35"></button><button class="qc" data-pay="cash" aria-pressed="false">จ่ายเงิน</button></div>
 <div class="qm"><label for="qprice" id="qpl">ราคาตั๋ว</label><div class="row"><input id="qprice" inputmode="decimal" autocomplete="off" placeholder="เช่น 220 หรือ 2×180"><button class="kb" data-kb="qprice" aria-expanded="false" aria-label="เครื่องคิดเลข ราคาตั๋ว">🧮</button></div><output for="qprice"></output></div>
 <div class="qm"><label for="qtravel">ค่าเดินทาง</label><div class="row"><input id="qtravel" inputmode="decimal" autocomplete="off" placeholder="เช่น 17+17+45"><button class="kb" data-kb="qtravel" aria-expanded="false" aria-label="เครื่องคิดเลข ค่าเดินทาง">🧮</button></div><output for="qtravel"></output></div>
 <textarea id="qnote" maxlength="500" placeholder="โน้ตสั้นๆ (ไม่ต้องก็ได้)" aria-label="โน้ตสั้นๆ">${esc(last?.[1].note||'')}</textarea>

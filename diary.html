@@ -151,6 +151,8 @@ footer a{color:inherit}
 .vb{display:grid;gap:8px;padding:0 12px 12px}
 .vb .lab{margin:6px 0 0}
 .opts.two{grid-template-columns:1fr 1fr}
+/* M Pass: its own logo, from the person */
+.mpi{display:block;height:37px;width:auto;border-radius:8px}
 .mrow{display:flex;gap:8px}
 .mrow .field{flex:1}
 .kb{flex:none;width:52px;height:48px;border:0;border-radius:12px;background:#23356b;font-size:22px}
@@ -467,7 +469,7 @@ function views(){
 <label class="lab" for="d${x.k}">วันที่ดู</label><input class="field" id="d${x.k}" data-f="day" type="date" max="${today()}" value="${esc(x.day)}">
 <div class="lab">ดูที่ไหน</div><div class="opts">${PLACE.map(p=>`<label><input type="radio" name="at${x.k}" data-f="at" value="${p[0]}" ${x.at===p[0]?'checked':''}><span class="choice">${esc(p[2])}${p[3]==='major'?'<small>Major</small>':''}</span></label>`).join('')}</div>
 <input class="field" data-f="other" value="${esc(x.other)}" placeholder="โรงไหน หรือดูที่บ้าน" aria-label="ดูที่ไหน" ${x.at==='else'?'':'hidden'}>
-<div class="lab">ค่าตั๋ว</div><div class="opts two"><label><input type="radio" name="pay${x.k}" data-f="pay" value="mpass" ${x.pay==='mpass'?'checked':''}><span class="choice">M Pass</span></label><label><input type="radio" name="pay${x.k}" data-f="pay" value="cash" ${x.pay==='cash'?'checked':''}><span class="choice">จ่ายเงิน</span></label></div>
+<div class="lab">ค่าตั๋ว</div><div class="opts two"><label><input type="radio" name="pay${x.k}" data-f="pay" value="mpass" ${x.pay==='mpass'?'checked':''}><span class="choice"><img class="mpi" src="icons/mpass.png" alt="M Pass" width="38" height="37"></span></label><label><input type="radio" name="pay${x.k}" data-f="pay" value="cash" ${x.pay==='cash'?'checked':''}><span class="choice">จ่ายเงิน</span></label></div>
 ${money(x,'price',x.pay==='mpass'?'จ่ายเพิ่มจาก M Pass (ถ้ามี)':'ราคาตั๋ว','เช่น 220 หรือ 2×180')}
 ${money(x,'travel','ค่าเดินทาง','เช่น 17+17+45')}
 ${VS.length>1?`<button type="button" class="vdel" data-vdel="${x.k}">ลบครั้งที่ ${i+1}</button>`:''}</div></details>`).join('');
