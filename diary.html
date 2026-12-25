@@ -163,6 +163,9 @@ footer a{color:inherit}
 .pad .done{grid-column:1/-1;background:var(--ink);color:var(--bg);font-size:16px}
 .vdel{justify-self:start;min-height:40px;padding:0 4px;border:0;background:none;color:var(--r1);font-size:14px}
 .more{width:100%}
+select.chip{appearance:none;padding-right:30px;background:var(--box) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23aebbdf' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 11px center/11px}
+select.chip.on{background-color:var(--ink);color:var(--bg);font-weight:700}
+.link{min-height:44px;margin:2px 0 4px;padding:0;border:0;background:none;color:#a9c6ff;font-size:14px;text-decoration:underline}
 /* the costs: a few numbers, then each time seen */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
 @media(min-width:620px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
@@ -240,7 +243,9 @@ const SHORT='Top pick';
 //  One film is one entry, however often it was seen. The feeling and Top pick belong to the film.
 //  VIEW: {day, at (a PLACE key), other (the place, for 'else'), pay ('mpass' or 'cash'), price (baht: the ticket, or what was paid on top of M Pass), px (the sum as typed, e.g. 2×180), travel (baht), tx (the sum as typed)}
 //  day, at and other on the film repeat its latest view, for older copies of the Movies page.
-// films-mpass: [{from (the day a round starts), price (baht)}]. A round runs one month, to the day before; a newer round ends it sooner
+// films-mpass: {v:2, plans:[{from, price (baht a round), end (the last day, if it was stopped)}], skip:[the first day of each round not bought]}
+//  A plan renews by itself: a round runs one month from its first day, to the day before, then the next begins. A newer plan ends the one before it.
+//  An older copy kept each round: [{from, price}]. mpNorm turns that into plans
 // films-tmdb-key: the person's own TMDB key. It stays on this device and goes only to TMDB
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 // norm: the log in its v:2 form. An entry of v:1 (one view, no views list) becomes a view; entries with the same title become one film.
@@ -266,7 +271,21 @@ function fin(x){
  for(const k of['at','other'])if(l[k])x[k]=l[k];else delete x[k];return x;
 }
 let D=norm(read('films-diary',null));
-let MP=read('films-mpass',[]);if(!Array.isArray(MP))MP=[];
+const addMonths=(s,n)=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m-1+n,Math.min(d,new Date(y,m+n,0).getDate())))};
+function mpNorm(x){
+ const ok=c=>DAY.test(c?.from)&&Number.isFinite(+c.price)&&+c.price>=0&&+c.price<1e6;
+ if(x&&Array.isArray(x.plans))return{v:2,plans:x.plans.filter(ok).map(c=>({from:c.from,price:+c.price,...(DAY.test(c.end)?{end:c.end}:{})})).sort((a,b)=>a.from<b.from?-1:1),skip:Array.isArray(x.skip)?x.skip.filter(d=>DAY.test(d)):[]};
+ const plans=[];let last=null;
+ // rounds kept one by one: one plan while the rounds follow each other at one price
+ for(const c of(Array.isArray(x)?x.filter(ok):[]).sort((a,b)=>a.from<b.from?-1:1)){
+  const p=plans.at(-1),next=last&&addDay(addMonth(last.from),0);
+  if(p&&c.from===next&&+c.price===p.price){last=c;continue}
+  if(p&&c.from!==next)p.end=addDay(addMonth(last.from),-1);
+  plans.push({from:c.from,price:+c.price});last=c;
+ }
+ return{v:2,plans,skip:[]};
+}
+let MP=mpNorm(read('films-mpass',null));
 function save(){try{localStorage.setItem('films-diary',JSON.stringify(D));localStorage.setItem('films-mpass',JSON.stringify(MP));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้');return false}}
 let KEY=read('films-tmdb-key','');
 let FILMS=[]; // films.json, for the names and posters
@@ -283,12 +302,19 @@ function calc(s){
 }
 const isSum=s=>/\d\s*[-+x×*÷/−]\s*\d/i.test(String(s||''));
 
-// M PASS: the rounds, oldest first, each with the day it ends
+// M PASS: the rounds of every plan, oldest first, up to the one today is in. skip: a round not bought
 function rounds(){
- const l=[...MP].sort((a,b)=>a.from<b.from?-1:1);
- return l.map((c,i)=>{let to=addDay(addMonth(c.from),-1);const n=l[i+1];if(n&&n.from<=to)to=addDay(n.from,-1);return{...c,to}});
+ const ps=MP.plans,t=today(),out=[];
+ ps.forEach((p,i)=>{
+  let end=p.end||'9999-12-31';const n=ps[i+1];if(n&&n.from<=end)end=addDay(n.from,-1);
+  for(let k=0;k<1200;k++){const from=addMonths(p.from,k);if(from>end||from>t)break;let to=addDay(addMonths(p.from,k+1),-1);if(to>end)to=end;out.push({from,to,price:p.price,plan:p.from,skip:MP.skip.includes(from)})}
+ });
+ return out;
 }
-const roundOf=day=>rounds().find(c=>c.from<=day&&day<=c.to);
+const roundOf=day=>rounds().find(c=>!c.skip&&c.from<=day&&day<=c.to);
+const dmy=s=>dm(s)+'/'+String(be(s.slice(0,4))).slice(2);
+// the plan that renews: the latest, unless it was stopped
+const live=()=>{const p=MP.plans.at(-1);return p&&!p.end?p:null};
 
 const poster=e=>`<span class="poster"><b aria-hidden="true">${esc(e.t)}</b>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>`;
 const place=(e,s)=>e.at==='else'?(e.other||'ที่อื่น'):P[e.at]?.[s?2:1]||'';
@@ -351,14 +377,18 @@ ${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHOR
   for(const[id,e]of Object.entries(D.log))e.views.forEach((w,i)=>{if(a<=w.day&&w.day<=b)ws.push({id,i,e,w})});
   ws.sort((x,y)=>x.w.day<y.w.day?1:x.w.day>y.w.day?-1:0);
   // the M Pass paid for: the round shown, or every round that starts in the days picked
-  const fees=rs.filter(c=>rg.c?c.from===rg.c:a<=c.from&&c.from<=b),fee=fees.reduce((s,c)=>s+c.price,0);
+  const fees=rs.filter(c=>!c.skip&&(rg.c?c.from===rg.c:a<=c.from&&c.from<=b)),fee=fees.reduce((s,c)=>s+c.price,0),cy=rs.find(c=>c.from===rg.c);
   const mp=ws.filter(x=>x.w.pay==='mpass'),cash=ws.filter(x=>x.w.pay==='cash'),known=mp.length+cash.length,none=ws.length-known;
   const sum=l=>l.reduce((s,x)=>s+(+x.w.price||0),0),extra=sum(mp),paid=sum(cash),total=fee+extra+paid;
   const travel=ws.reduce((s,x)=>s+(+x.w.travel||0),0),lost=mp.filter(x=>!roundOf(x.w.day)).length;
   const parts=[fee&&'M Pass '+baht(fee),extra&&'จ่ายเพิ่ม '+baht(extra),cash.length&&`ตั๋วจ่ายเงิน ${cash.length} ใบ `+baht(paid)].filter(Boolean).join(' + ');
-  return`<div class="chips" role="group" aria-label="เลือกรอบ" style="margin-top:14px">${rs.map(c=>`<button class="chip" data-cy="${c.from}" aria-pressed="${rg.c===c.from}">${dm(c.from)} – ${dm(c.to)}${c.to.slice(0,4)!==t.slice(0,4)?' '+String(be(c.to.slice(0,4))).slice(2):''}</button>`).join('')}<button class="chip" data-cy="" aria-pressed="${!rg.c}">เลือกวันเอง</button></div>
+  // the latest rounds as buttons, the older ones in a list by year
+  const chip=c=>`<button class="chip" data-cy="${c.from}" aria-pressed="${rg.c===c.from}">${dm(c.from)} – ${dm(c.to)}${c.to.slice(0,4)!==t.slice(0,4)?' '+String(be(c.to.slice(0,4))).slice(2):''}${c.skip?' · ข้าม':''}</button>`;
+  const old=rs.slice(4),ys=[...new Set(old.map(c=>c.from.slice(0,4)))];
+  return`<div class="chips" role="group" aria-label="เลือกรอบ" style="margin-top:14px;flex-wrap:wrap">${rs.slice(0,4).map(chip).join('')}${old.length?`<select class="chip pick${old.some(c=>c.from===rg.c)?' on':''}" id="older" aria-label="รอบเก่า"><option value="">รอบเก่า (${old.length})</option>${ys.map(y=>`<optgroup label="${be(y)}">${old.filter(c=>c.from.startsWith(y)).map(c=>`<option value="${c.from}" ${rg.c===c.from?'selected':''}>${dm(c.from)} – ${dm(c.to)}${c.skip?' · ข้าม':''}</option>`).join('')}</optgroup>`).join('')}</select>`:''}<button class="chip" data-cy="" aria-pressed="${!rg.c}">เลือกวันเอง</button></div>
 ${rg.c?'':`<div class="keep"><label class="qd">ตั้งแต่<input type="date" id="ra" value="${a}"></label><label class="qd">ถึง<input type="date" id="rb" value="${b}"></label></div>`}
-<section class="yr"><h2>${dm(a)} – ${dm(b)}<small>${a.slice(0,4)===b.slice(0,4)?be(a.slice(0,4)):be(a.slice(0,4))+'–'+be(b.slice(0,4))}${rg.c?' · รอบ M Pass '+baht(fees[0]?.price||0):''}</small></h2>
+<section class="yr"><h2>${dm(a)} – ${dm(b)}<small>${a.slice(0,4)===b.slice(0,4)?be(a.slice(0,4)):be(a.slice(0,4))+'–'+be(b.slice(0,4))}${cy?cy.skip?' · ข้ามรอบนี้ ไม่ได้ซื้อ M Pass':' · รอบ M Pass '+baht(cy.price):''}</small></h2>
+${cy?`<button class="link" id="skip">${cy.skip?'ซื้อ M Pass รอบนี้':'รอบนี้ไม่ได้ซื้อ M Pass (ข้ามรอบ)'}</button>`:''}
 ${ws.length?`<div class="tiles">
 <div class="tile big"><small>ค่าตั๋วเฉลี่ย</small><b>${known?baht(total/known):'–'}</b><small>ต่อใบ จาก ${known} ใบ</small></div>
 <div class="tile"><small>ค่าตั๋วรวม</small><b>${baht(total)}</b><small>${parts||'ยังไม่มีค่าตั๋ว'}</small></div>
@@ -368,9 +398,9 @@ ${none?`<p class="dim">ยังไม่ได้ใส่ค่าตั๋ว
 ${lost?`<p class="warn" style="margin:0 0 10px">ใช้ M Pass ${lost} ครั้งในวันที่ไม่มีรอบ M Pass เพิ่มรอบได้ข้างล่าง</p>`:''}
 <h3>ดู ${ws.length} ครั้ง</h3><ul class="rows">${ws.map(({id,i,e,w})=>`<li><button data-id="${esc(id)}" data-vi="${i}"><span class="d">${short(w.day)}</span><span class="n">${esc(e.t)}<small>${esc(place(w,1))}${e.views.length>1?`${place(w,1)?' · ':''}ครั้งที่ ${i+1}`:''}</small></span><span class="m">${ticket(w)||'<small>ยังไม่ใส่</small>'}${w.px?`<small>${esc(w.px)}</small>`:''}${w.travel?`<small>เดินทาง ${baht(w.travel)}${w.tx?' ('+esc(w.tx)+')':''}</small>`:''}</span></button></li>`).join('')}</ul>`
 :`<div class="none">ไม่ได้ดูหนังในช่วงนี้</div>`}</section>
-<section class="yr"><h2>รอบ M Pass</h2><p class="dim">แต่ละรอบยาว 1 เดือน นับจากวันเริ่ม เช่น 12/01 – 11/02 ราคาแก้ได้ทีละรอบ</p>
-<ul class="rows">${rs.map(c=>`<li><button data-mp="${c.from}"><span class="d">${dm(c.from)}</span><span class="n">${dm(c.from)} – ${dm(c.to)} ${be(c.to.slice(0,4))}<small>${ws.length&&rg.c===c.from?'รอบที่เลือกอยู่':''}</small></span><span class="m">${baht(c.price)}</span></button></li>`).join('')}</ul>
-<div class="keep"><button class="btn" id="mpadd">เพิ่มรอบ M Pass</button></div></section>`;
+<section class="yr"><h2>M Pass</h2><p class="dim">ตั้งครั้งเดียว แล้วต่ออายุเองทุกเดือน นับจากวันเริ่ม เช่น 12/01 – 11/02 ราคาขึ้นก็เปลี่ยนเฉพาะรอบต่อไป เดือนไหนไม่ได้ซื้อ เลือกรอบนั้นข้างบนแล้วกดข้ามรอบ</p>
+<ul class="rows">${[...MP.plans].reverse().map(p=>{const n=rs.filter(c=>c.plan===p.from),k=n.filter(c=>c.skip).length;return`<li><button data-mp="${p.from}"><span class="d">${baht(p.price)}</span><span class="n">${dmy(p.from)} – ${p.end?dmy(p.end):'ต่ออายุทุกเดือน'}<small>${n.length} รอบ${k?` · ข้าม ${k} รอบ`:''}</small></span><span class="m"><small>แก้</small></span></button></li>`}).join('')}</ul>
+<div class="keep">${live()?'<button class="btn" id="mpprice">เปลี่ยนราคา</button><button class="btn" id="mpstop">หยุดต่ออายุ</button>':'<button class="btn" id="mpadd">สมัคร M Pass</button>'}</div></section>`;
  }
 };
 function draw(){
@@ -510,26 +540,31 @@ function submit(ev){
  $('dlg').close();if(v==='top')year=e.day.slice(0,4);draw();
  toast((editing?'แก้ ':into?`บันทึกครั้งที่ ${e.views.length} `:'บันทึก ')+e.t,'เลิกทำ',()=>{D.log=JSON.parse(before);save();draw()});
 }
-// a round of M Pass: the day it starts and its price
-function mpForm(from){
- const rs=rounds(),c=from?MP.find(x=>x.from===from):null,l=rs.at(-1);
- const d=c||{from:l?addDay(l.to,1):today(),price:l?.price||400};
+// A PLAN of M Pass. mode: 'new', 'edit' (the plan that starts on from) or 'price' (a new price from a round on)
+function mpForm(mode,from){
+ const p=mode==='edit'?MP.plans.find(x=>x.from===from):null,l=live(),cur=rounds().at(-1);
+ const d=p||(mode==='price'?{from:cur?addDay(cur.to,1):today(),price:l.price}:{from:today(),price:MP.plans.at(-1)?.price||400});
  $('dlg').innerHTML=`<button id="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
-<form id="mp" novalidate><h2 id="dt">${c?'แก้รอบ M Pass':'เพิ่มรอบ M Pass'}</h2>
-<fieldset><label class="lab" for="mfrom">วันเริ่มรอบ</label><input class="field" id="mfrom" type="date" value="${d.from}"><p class="dim" id="mto"></p></fieldset>
-<fieldset><label class="lab" for="mprice">ราคารอบนี้ (บาท)</label><input class="field" id="mprice" inputmode="decimal" value="${d.price}"></fieldset>
+<form id="mp" novalidate><h2 id="dt">${mode==='price'?'เปลี่ยนราคา M Pass':p?'แก้ M Pass':'สมัคร M Pass'}</h2>
+<fieldset><label class="lab" for="mfrom">${mode==='price'?'ราคาใหม่เริ่มรอบที่เริ่มวันที่':'วันเริ่มรอบแรก'}</label><input class="field" id="mfrom" type="date" value="${d.from}"><p class="dim" id="mto"></p></fieldset>
+<fieldset><label class="lab" for="mprice">ราคาต่อรอบ (บาท)</label><input class="field" id="mprice" inputmode="decimal" value="${d.price}"></fieldset>
+${mode==='price'?'':`<fieldset><label class="lab" for="mend">หยุดต่ออายุหลังวันที่ <span class="dim">(เว้นว่าง = ต่อเรื่อยๆ)</span></label><input class="field" id="mend" type="date" value="${p?.end||''}"></fieldset>`}
 <p class="warn" id="warn" hidden></p>
-<div class="go">${c?'<button class="btn del" type="button" id="mpdel">ลบรอบนี้</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
- $('dlg').dataset.mp=from||'';mpTo();$('dlg').showModal();
+<div class="go">${p?'<button class="btn del" type="button" id="mpdel">ลบ</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
+ $('dlg').dataset.mp=from||'';$('dlg').dataset.mode=mode;mpTo();$('dlg').showModal();
 }
-function mpTo(){const f=$('mfrom').value;$('mto').textContent=DAY.test(f)?`รอบนี้ ${dm(f)} – ${dm(addDay(addMonth(f),-1))} (ถ้ามีรอบถัดไปเริ่มก่อน รอบนี้จะจบก่อนวันนั้น)`:''}
+function mpTo(){const f=$('mfrom').value,e=$('mend')?.value;$('mto').textContent=DAY.test(f)?`รอบละ 1 เดือน: ${dm(f)} – ${dm(addDay(addMonths(f,1),-1))}, ${dm(addMonths(f,1))} – ${dm(addDay(addMonths(f,2),-1))} … ต่อไปเอง${DAY.test(e||'')?' ถึง '+dmy(e):''}`:''}
 function mpSave(ev){
- ev.preventDefault();const from=$('mfrom').value,price=calc($('mprice').value),was=$('dlg').dataset.mp;
- if(!DAY.test(from)||!(price>=0)){$('warn').textContent='ใส่วันเริ่มรอบและราคาให้ครบ';$('warn').hidden=false;return}
- const before=MP;MP=MP.filter(x=>x.from!==was&&x.from!==from).concat({from,price}).sort((a,b)=>a.from<b.from?-1:1);
- if(!save())return;rg={a:from,b:'',c:from};const r=roundOf(from);rg.b=r.to;
- $('dlg').close();draw();toast('บันทึกรอบ M Pass '+dm(from),'เลิกทำ',()=>{MP=before;save();rg=null;draw()});
+ ev.preventDefault();const from=$('mfrom').value,price=calc($('mprice').value),end=$('mend')?.value||'',{mp:was,mode}=$('dlg').dataset;
+ if(!DAY.test(from)||!(price>=0)){$('warn').textContent='ใส่วันเริ่มและราคาให้ครบ';$('warn').hidden=false;return}
+ if(end&&end<from){$('warn').textContent='วันหยุดต่ออายุต้องอยู่หลังวันเริ่ม';$('warn').hidden=false;return}
+ const before=JSON.stringify(MP),l=live(),c={from,price};
+ if(mode==='price'){if(l?.end)c.end=l.end}else if(end)c.end=end;
+ MP.plans=MP.plans.filter(x=>x.from!==from&&!(mode==='edit'&&x.from===was)).concat(c).sort((a,b)=>a.from<b.from?-1:1);
+ if(!save())return;rg=null;
+ $('dlg').close();draw();toast(mode==='price'?`ราคาใหม่ ${baht(price)} ตั้งแต่ ${dmy(from)}`:'บันทึก M Pass','เลิกทำ',()=>{MP=JSON.parse(before);save();rg=null;draw()});
 }
+const mpUndo=(text)=>{const before=JSON.stringify(MP);return()=>{save();draw();toast(text,'เลิกทำ',()=>{MP=JSON.parse(before);save();draw()})}};
 function keyBox(){
  $('key').innerHTML=KEY?`<p style="margin:4px 0">ใส่ key แล้ว พิมพ์ชื่อหนังที่ไม่มีในรายชื่อหนังเข้าโรง แล้วเลือกเรื่องจาก TMDB ได้เลย</p><div class="keep"><button class="btn" id="unkey">ลบ key</button></div>`
  :`<p style="margin:4px 0">ใส่ API key หรือ Read Access Token ของ TMDB เพื่อค้นชื่อและโปสเตอร์ของหนังที่ไม่มีในรายชื่อหนังเข้าโรง key เก็บไว้ในเครื่องนี้เท่านั้น และส่งไปที่ TMDB อย่างเดียว</p><div class="keep"><input class="field" id="keyin" type="password" autocomplete="off" placeholder="TMDB key" aria-label="TMDB key"><button class="btn" id="setkey">ใช้ key นี้</button></div>`;
@@ -566,7 +601,7 @@ async function load(file){
    if(/^\d{4}$/.test(e.year))x.year=e.year;if(Number.isInteger(e.tmdb)&&e.tmdb>0)x.tmdb=e.tmdb;
    if(https(e.img))x.img=e.img;n++;
   }
-  if(Array.isArray(j.mpass))for(const c of j.mpass)if(DAY.test(c?.from)&&num(c.price)!==null&&!MP.some(x=>x.from===c.from))MP.push({from:c.from,price:num(c.price)});
+  if(j.mpass){const m=mpNorm(j.mpass);for(const c of m.plans)if(!MP.plans.some(x=>x.from===c.from))MP.plans.push(c);MP.plans.sort((a,b)=>a.from<b.from?-1:1);MP.skip=[...new Set([...MP.skip,...m.skip])]}
   if(!n)throw 0;D=norm(D);save();draw();toast('นำเข้า '+n+' รายการ');
  }catch{toast('ใช้ไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่เซฟจากหน้านี้')}
 }
@@ -577,9 +612,15 @@ document.addEventListener('click',e=>{
  if(s.v){v=s.v;draw();scrollTo(0,0)}
  else if(s.y){year=s.y;draw()}
  else if(s.cy!==undefined){const c=rounds().find(x=>x.from===s.cy);rg=c?{a:c.from,b:c.to,c:c.from}:{a:rg.a,b:rg.b,c:''};draw()}
- else if(s.mp)mpForm(s.mp);
- else if(b.id==='mpadd')mpForm(null);
- else if(b.id==='mpdel'){const was=$('dlg').dataset.mp,before=MP;MP=MP.filter(x=>x.from!==was);save();rg=null;$('dlg').close();draw();toast('ลบรอบ M Pass '+dm(was),'เลิกทำ',()=>{MP=before;save();draw()})}
+ else if(s.mp)mpForm('edit',s.mp);
+ else if(b.id==='mpadd')mpForm('new');
+ else if(b.id==='mpprice')mpForm('price');
+ else if(b.id==='mpdel'){const was=$('dlg').dataset.mp,done=mpUndo('ลบ M Pass ที่เริ่ม '+dmy(was));MP.plans=MP.plans.filter(x=>x.from!==was);rg=null;$('dlg').close();done()}
+ else if(b.id==='mpstop'){
+  // the round today is in is the last: its plan ends with it, and a price set for later goes
+  const t=today(),c=rounds().find(x=>x.from<=t&&t<=x.to),end=c?.to||t,done=mpUndo('หยุดต่ออายุหลัง '+dmy(end));
+  MP.plans=MP.plans.filter(x=>x.from<=end);const p=c?MP.plans.find(x=>x.from===c.plan):MP.plans.at(-1);if(p&&(!p.end||p.end>end))p.end=end;rg=null;done()}
+ else if(b.id==='skip'){const done=mpUndo(MP.skip.includes(rg.c)?'ซื้อรอบนี้':'ข้ามรอบ '+dm(rg.c));MP.skip=MP.skip.includes(rg.c)?MP.skip.filter(d=>d!==rg.c):[...MP.skip,rg.c];done()}
  else if(s.at!==undefined){F.at=s.at;draw()}
  else if(s.r){const r=+s.r;F.r.has(r)?F.r.delete(r):F.r.add(r);draw()}
  else if(s.top){F.top=!F.top;draw()}
@@ -605,7 +646,7 @@ document.addEventListener('input',e=>{
  const t=e.target;
  if(t.id==='t')typed();
  if(t.id==='q')draw();
- if(t.id==='mfrom')mpTo();
+ if(t.id==='mfrom'||t.id==='mend')mpTo();
  if(t.dataset.f==='price'||t.dataset.f==='travel')t.closest('.money').querySelector('output').textContent=said(t.value);
  if((t.name==='r'||t.id==='t'||t.dataset.f)&&$('warn'))$('warn').hidden=true;
 });
@@ -616,6 +657,7 @@ document.addEventListener('change',e=>{
  if(t.dataset.f==='at'){const o=t.closest('.vb').querySelector('[data-f="other"]');o.hidden=t.value!=='else';if(t.value==='else')o.focus()}
  if(t.dataset.f==='pay')t.closest('.vb').querySelector('[data-m="price"] .lab').textContent=t.value==='mpass'?'จ่ายเพิ่มจาก M Pass (ถ้ามี)':'ราคาตั๋ว';
  if(t.closest?.('.view')){sync();const x=VS.find(y=>y.k===+t.closest('.view').dataset.k);t.closest('.view').querySelector('summary span').textContent=vsum(x)}
+ if(t.id==='older'&&t.value){const c=rounds().find(x=>x.from===t.value);if(c){rg={a:c.from,b:c.to,c:c.from};draw()}}
  if((t.id==='ra'||t.id==='rb')&&DAY.test(t.value)){rg={...rg,c:''};rg[t.id==='ra'?'a':'b']=t.value;if(rg.a>rg.b)[rg.a,rg.b]=[rg.b,rg.a];draw()}
 });
 // a link from the Movies page opens the form: diary.html#add=<title>&c=<cinema>, or diary.html#edit=<id> for a film logged there.
@@ -634,7 +676,7 @@ keyBox();draw();
 fetch('films.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{films:[]}).catch(()=>({films:[]})).then(j=>{FILMS=j.films||[];fromLink()});
 addEventListener('hashchange',fromLink);
 // the Movies page logs films too: coming back to this page reads the log again
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open){D=norm(read('films-diary',D));MP=read('films-mpass',MP);draw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open){D=norm(read('films-diary',D));MP=mpNorm(read('films-mpass',MP));draw()}});
 }
 </script>
 </body>
