@@ -399,7 +399,7 @@ ${lost?`<p class="warn" style="margin:0 0 10px">ใช้ M Pass ${lost} คร�
 <h3>ดู ${ws.length} ครั้ง</h3><ul class="rows">${ws.map(({id,i,e,w})=>`<li><button data-id="${esc(id)}" data-vi="${i}"><span class="d">${short(w.day)}</span><span class="n">${esc(e.t)}<small>${esc(place(w,1))}${e.views.length>1?`${place(w,1)?' · ':''}ครั้งที่ ${i+1}`:''}</small></span><span class="m">${ticket(w)||'<small>ยังไม่ใส่</small>'}${w.px?`<small>${esc(w.px)}</small>`:''}${w.travel?`<small>เดินทาง ${baht(w.travel)}${w.tx?' ('+esc(w.tx)+')':''}</small>`:''}</span></button></li>`).join('')}</ul>`
 :`<div class="none">ไม่ได้ดูหนังในช่วงนี้</div>`}</section>
 <section class="yr"><h2>M Pass</h2><p class="dim">ตั้งครั้งเดียว แล้วต่ออายุเองทุกเดือน นับจากวันเริ่ม เช่น 12/01 – 11/02 ราคาขึ้นก็เปลี่ยนเฉพาะรอบต่อไป เดือนไหนไม่ได้ซื้อ เลือกรอบนั้นข้างบนแล้วกดข้ามรอบ</p>
-<ul class="rows">${[...MP.plans].reverse().map(p=>{const n=rs.filter(c=>c.plan===p.from),k=n.filter(c=>c.skip).length;return`<li><button data-mp="${p.from}"><span class="d">${baht(p.price)}</span><span class="n">${dmy(p.from)} – ${p.end?dmy(p.end):'ต่ออายุทุกเดือน'}<small>${n.length} รอบ${k?` · ข้าม ${k} รอบ`:''}</small></span><span class="m"><small>แก้</small></span></button></li>`}).join('')}</ul>
+<ul class="rows">${[...MP.plans].reverse().map(p=>{const n=rs.filter(c=>c.plan===p.from),k=n.filter(c=>c.skip).length;return`<li><button data-mp="${p.from}"><span class="d">${baht(p.price)}</span><span class="n">${follows(p)?'ขึ้นราคาตั้งแต่รอบ ':''}${dmy(p.from)} – ${p.end?dmy(p.end):'ต่ออายุทุกเดือน'}<small>${n.length} รอบ${k?` · ข้าม ${k} รอบ`:''}</small></span><span class="m"><small>แก้</small></span></button></li>`}).join('')}</ul>
 <div class="keep">${live()?'<button class="btn" id="mpprice">เปลี่ยนราคา</button><button class="btn" id="mpstop">หยุดต่ออายุ</button>':'<button class="btn" id="mpadd">สมัคร M Pass</button>'}</div></section>`;
  }
 };
@@ -541,19 +541,26 @@ function submit(ev){
  toast((editing?'แก้ ':into?`บันทึกครั้งที่ ${e.views.length} `:'บันทึก ')+e.t,'เลิกทำ',()=>{D.log=JSON.parse(before);save();draw()});
 }
 // A PLAN of M Pass. mode: 'new', 'edit' (the plan that starts on from) or 'price' (a new price from a round on)
+// a price change: a plan that follows the one before it with no day between. It starts with one of that plan's rounds
+const follows=p=>{const i=MP.plans.indexOf(p),q=MP.plans[i-1];return q&&(!q.end||q.end>=addDay(p.from,-1))?q:null};
+// the rounds a new price can start with: from the 2nd round of the plan before, to a year ahead
+function starts(q){const out=[],lim=addMonths(today(),12);for(let k=1;k<600;k++){const f=addMonths(q.from,k);if(f>lim||(q.end&&f>addDay(q.end,1)))break;out.push(f)}return out}
 function mpForm(mode,from){
- const p=mode==='edit'?MP.plans.find(x=>x.from===from):null,l=live(),cur=rounds().at(-1);
- const d=p||(mode==='price'?{from:cur?addDay(cur.to,1):today(),price:l.price}:{from:today(),price:MP.plans.at(-1)?.price||400});
+ const p=mode==='edit'?MP.plans.find(x=>x.from===from):null,l=live(),cur=rounds().at(-1),t=today();
+ const d=p||(mode==='price'?{from:cur?addDay(cur.to,1):t,price:l.price}:{from:t,price:MP.plans.at(-1)?.price||400});
+ const q=mode==='price'?l:p&&follows(p),fs=q?starts(q):[];if(q&&!fs.includes(d.from))fs.push(d.from),fs.sort();
+ const pick=q?`<select class="field" id="mfrom">${fs.map(f=>{const to=addDay(addMonths(f,1),-1);return`<option value="${f}" ${f===d.from?'selected':''}>${dmy(f)} – ${dmy(to)}${f<=t&&t<=to?' (รอบนี้)':f<t?' (ผ่านไปแล้ว)':''}</option>`}).join('')}</select>`:`<input class="field" id="mfrom" type="date" value="${d.from}">`;
+ $('dlg').dataset.q=q?.price??'';
  $('dlg').innerHTML=`<button id="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
-<form id="mp" novalidate><h2 id="dt">${mode==='price'?'เปลี่ยนราคา M Pass':p?'แก้ M Pass':'สมัคร M Pass'}</h2>
-<fieldset><label class="lab" for="mfrom">${mode==='price'?'ราคาใหม่เริ่มรอบที่เริ่มวันที่':'วันเริ่มรอบแรก'}</label><input class="field" id="mfrom" type="date" value="${d.from}"><p class="dim" id="mto"></p></fieldset>
+<form id="mp" novalidate><h2 id="dt">${mode==='price'?'เปลี่ยนราคา M Pass':q?'แก้การขึ้นราคา M Pass':p?'แก้ M Pass':'สมัคร M Pass'}</h2>
+<fieldset><label class="lab" for="mfrom">${q?'ราคาใหม่เริ่มตั้งแต่รอบ':'วันเริ่มรอบแรก'}</label>${pick}<p class="dim" id="mto"></p></fieldset>
 <fieldset><label class="lab" for="mprice">ราคาต่อรอบ (บาท)</label><input class="field" id="mprice" inputmode="decimal" value="${d.price}"></fieldset>
 ${mode==='price'?'':`<fieldset><label class="lab" for="mend">หยุดต่ออายุหลังวันที่ <span class="dim">(เว้นว่าง = ต่อเรื่อยๆ)</span></label><input class="field" id="mend" type="date" value="${p?.end||''}"></fieldset>`}
 <p class="warn" id="warn" hidden></p>
-<div class="go">${p?'<button class="btn del" type="button" id="mpdel">ลบ</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
+<div class="go">${p?`<button class="btn del" type="button" id="mpdel">${q?'ลบการขึ้นราคานี้':'ลบ'}</button>`:''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
  $('dlg').dataset.mp=from||'';$('dlg').dataset.mode=mode;mpTo();$('dlg').showModal();
 }
-function mpTo(){const f=$('mfrom').value,e=$('mend')?.value;$('mto').textContent=DAY.test(f)?`รอบละ 1 เดือน: ${dm(f)} – ${dm(addDay(addMonths(f,1),-1))}, ${dm(addMonths(f,1))} – ${dm(addDay(addMonths(f,2),-1))} … ต่อไปเอง${DAY.test(e||'')?' ถึง '+dmy(e):''}`:''}
+function mpTo(){const f=$('mfrom').value,e=$('mend')?.value,q=$('dlg').dataset.q;$('mto').textContent=!DAY.test(f)?'':q!==''?`รอบก่อน ${dmy(f)} ยังเป็นราคาเดิม ${baht(+q)} ตั้งแต่รอบนี้ไปเป็นราคาใหม่ และต่ออายุเองทุกเดือน${DAY.test(e||'')?' ถึง '+dmy(e):''}`:`รอบละ 1 เดือน: ${dm(f)} – ${dm(addDay(addMonths(f,1),-1))}, ${dm(addMonths(f,1))} – ${dm(addDay(addMonths(f,2),-1))} … ต่ออายุเองทุกเดือน${DAY.test(e||'')?' ถึง '+dmy(e):''}`}
 function mpSave(ev){
  ev.preventDefault();const from=$('mfrom').value,price=calc($('mprice').value),end=$('mend')?.value||'',{mp:was,mode}=$('dlg').dataset;
  if(!DAY.test(from)||!(price>=0)){$('warn').textContent='ใส่วันเริ่มและราคาให้ครบ';$('warn').hidden=false;return}
@@ -562,7 +569,7 @@ function mpSave(ev){
  if(mode==='price'){if(l?.end)c.end=l.end}else if(end)c.end=end;
  MP.plans=MP.plans.filter(x=>x.from!==from&&!(mode==='edit'&&x.from===was)).concat(c).sort((a,b)=>a.from<b.from?-1:1);
  if(!save())return;rg=null;
- $('dlg').close();draw();toast(mode==='price'?`ราคาใหม่ ${baht(price)} ตั้งแต่ ${dmy(from)}`:'บันทึก M Pass','เลิกทำ',()=>{MP=JSON.parse(before);save();rg=null;draw()});
+ $('dlg').close();draw();toast($('dlg').dataset.q!==''?`ราคาใหม่ ${baht(price)} ตั้งแต่รอบ ${dmy(from)}`:'บันทึก M Pass','เลิกทำ',()=>{MP=JSON.parse(before);save();rg=null;draw()});
 }
 const mpUndo=(text)=>{const before=JSON.stringify(MP);return()=>{save();draw();toast(text,'เลิกทำ',()=>{MP=JSON.parse(before);save();draw()})}};
 function keyBox(){
