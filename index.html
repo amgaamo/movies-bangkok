@@ -97,6 +97,7 @@ summary{padding:10px 0;color:#a9c6ff;cursor:pointer;min-height:44px}
 #seen[aria-expanded=true],#cal[aria-expanded=true]{box-shadow:inset 0 0 0 2px #8fb8ff}
 .qc[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
 .qc.top[aria-pressed=true]{background:#ffd166;color:#2b2000}
+.qc.hm[aria-pressed=true]{background:#cfd8f0;color:#1b2440}
 .qd{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 10px;border-radius:12px;background:#23356b;font-size:14px;color:var(--soft)}
 .qd input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:15px}
 .qf{min-height:58px;border:0;border-radius:12px;background:#23356b;font-size:30px;line-height:1;cursor:pointer}
@@ -189,10 +190,11 @@ const when=(a,f)=>a.run?(a.days[0]<=today?'ตั้งแต่ ':'')+short(a.d
 const PLACE={major:['Paragon Cineplex','One Ultra Screens','Icon Cineconic'],house:['House Samyan'],doc:['Doc Club & Friends']};
 const calendar=(f,where)=>'https://calendar.google.com/calendar/render?'+new URLSearchParams(where?{action:'TEMPLATE',text:f.t,location:where}:{action:'TEMPLATE',text:f.t});
 // THE DIARY (diary.html keeps it). "ดูแล้ว" logs the film here: where, the day, Top pick, and a tap on a face saves it.
-// films-diary: {v:2, log:{id:{t, th, img, year, r (1-4), top, add, views:[{day, at, pay, price, travel, ...}], day, at}}}: one entry for each film, however often seen.
+// films-diary: {v:2, log:{id:{t, th, img, year, r (1-5), top, hm, add, views:[{day, at, pay, price, travel, ...}], day, at}}}: one entry for each film, however often seen.
 // The places and faces are the same as in diary.html, and so is norm(), which turns the log of v:1 into v:2: change both together
 const SPOT={major:[['paragon','Paragon'],['one','One Ultra'],['icon','Icon']],house:[['house','House']],doc:[['doc','Doc Club']]};
-const FACE=[[1,'🙁','ไม่ค่อยชอบ'],[2,'🤷','เฉยๆ'],[3,'🙂','ก็โอเค'],[4,'🤩','ดีเยี่ยม']];
+// the faces from the bottom up, as in diary.html: 5 came later, so it sits between 3 and 4
+const FACE=[[1,'🙁','ไม่ค่อยชอบ'],[2,'🤷','เฉยๆ'],[3,'🙂','ก็โอเค'],[5,'😄','ชอบมาก'],[4,'🤩','ดีเยี่ยม']],fa=r=>FACE.find(x=>x[0]===r)||FACE[2];
 const DAY=/^\d{4}-\d\d-\d\d$/;
 function norm(d){
  const out={},by={},log=d&&typeof d.log==='object'?d.log:{};
@@ -203,7 +205,7 @@ function norm(d){
   const k=e.t.trim().toLowerCase(),into=by[k];
   if(!into){by[k]=id;out[id]={...e,views:vs};continue}
   const x=out[into],late=vs.map(v=>v.day).sort().pop()>=x.views.map(v=>v.day).sort().pop();
-  x.views.push(...vs);if(late&&e.r)x.r=e.r;x.top=!!(x.top||e.top);
+  x.views.push(...vs);if(late&&e.r)x.r=e.r;x.top=!!(x.top||e.top);x.hm=!x.top&&!!(x.hm||e.hm);
   if(e.note&&!(x.note||'').includes(e.note))x.note=x.note?x.note+' / '+e.note:e.note;
   for(const f of['th','img','year','tmdb'])if(!x[f]&&e[f])x[f]=e[f];
  }
@@ -244,11 +246,12 @@ const lastSeen=f=>Object.entries(readLog().log).find(([,e])=>e.t.trim().toLowerC
 let quick={};
 function seenPanel(f){
  const spots=[...new Set(f.at.map(a=>a.c))].flatMap(c=>SPOT[c]),last=lastSeen(f);
- quick={f,at:spots.length===1?spots[0][0]:'',top:false,pay:'',spots};
- return `<button id="seen" aria-expanded="false" aria-controls="seenp">${last?'ดูแล้ว '+FACE[last[1].r-1][1]:'ดูแล้ว'}</button><div class="seen" id="seenp" hidden>
+ quick={f,at:spots.length===1?spots[0][0]:'',top:false,hm:false,pay:'',spots};
+ return `<button id="seen" aria-expanded="false" aria-controls="seenp">${last?'ดูแล้ว '+fa(last[1].r)[1]:'ดูแล้ว'}</button><div class="seen" id="seenp" hidden>
 <p>${last?`ดูไปแล้ว${last[1].views.length>1?` ${last[1].views.length} ครั้ง ล่าสุด`:'เมื่อ'} ${short(last[1].day)} · <a href="diary.html#edit=${encodeURIComponent(last[0])}">แก้ใน Diary</a> หรือบันทึกครั้งใหม่ข้างล่าง`:'บันทึกลง Diary'}</p>
 ${spots.length>1?`<div class="qrow" role="group" aria-label="ดูที่ไหน">${spots.map(s=>`<button class="qc" data-spot="${s[0]}" aria-pressed="false">${s[1]}</button>`).join('')}</div>`:''}
-<div class="qrow"><label class="qd">วันที่<input type="date" id="qday" value="${today}" max="${today}"></label><button class="qc top" id="qtop" aria-pressed="false">Top pick</button></div>
+<div class="qrow"><label class="qd">วันที่<input type="date" id="qday" value="${today}" max="${today}"></label></div>
+<div class="qrow" role="group" aria-label="เก็บไว้จัดท็อปลิสต์"><button class="qc top" id="qtop" aria-pressed="false">Top pick</button><button class="qc hm" id="qhm" aria-pressed="false">Honorable mention</button></div>
 <div class="qpay" role="group" aria-label="ค่าตั๋ว"><button class="qc" data-pay="mpass" aria-pressed="false" aria-label="M Pass"><img class="mpi" src="icons/mpass.png" alt="" width="36" height="35"></button><button class="qc" data-pay="cash" aria-pressed="false">จ่ายเงิน</button></div>
 <div class="qm"><label for="qprice" id="qpl">ราคาตั๋ว</label><div class="row"><input id="qprice" inputmode="decimal" autocomplete="off" placeholder="เช่น 220 หรือ 2×180"><button class="kb" data-kb="qprice" aria-expanded="false" aria-label="เครื่องคิดเลข ราคาตั๋ว">🧮</button></div><output for="qprice"></output></div>
 <div class="qm"><label for="qtravel">ค่าเดินทาง</label><div class="row"><input id="qtravel" inputmode="decimal" autocomplete="off" placeholder="เช่น 17+17+45"><button class="kb" data-kb="qtravel" aria-expanded="false" aria-label="เครื่องคิดเลข ค่าเดินทาง">🧮</button></div><output for="qtravel"></output></div>
@@ -257,7 +260,7 @@ ${spots.length>1?`<div class="qrow" role="group" aria-label="ดูที่ไ�
 <div class="qrow" role="group" aria-label="ความรู้สึก">${FACE.map(x=>`<button class="qf" data-rate="${x[0]}" aria-label="${x[2]} บันทึกเลย" title="${x[2]}">${x[1]}</button>`).join('')}</div></div>`;
 }
 function logSeen(r){
- const{f,at,spots,top}=quick,day=$('qday').value;
+ const{f,at,spots,top,hm}=quick,day=$('qday').value;
  if(spots.length>1&&!at){$('qtip').textContent='เลือกโรงที่ดูก่อน';$('qtip').classList.add('qwarn');return}
  if(!/^\d{4}-\d\d-\d\d$/.test(day)){$('qtip').textContent='เลือกวันที่ดูก่อน';$('qtip').classList.add('qwarn');return}
  const px=$('qprice').value.trim(),tx=$('qtravel').value.trim(),pr=calc(px),tr=calc(tx),note=$('qnote').value.trim().slice(0,500);
@@ -268,17 +271,19 @@ function logSeen(r){
  const w={day};if(at)w.at=at;if(pay)w.pay=pay;
  if(pr!=null&&(pr||pay==='cash'))w.price=Math.max(0,pr);if(pr&&isSum(px))w.px=px.slice(0,60);
  if(tr)w.travel=Math.max(0,tr);if(tr&&isSum(tx))w.tx=tx.slice(0,60);
- const e=had?had[1]:{t:f.t,th:f.th||'',img:f.img||'',year:f.year?String(f.year):'',add:Date.now(),views:[]};
+ const e=had?had[1]:{t:f.t,th:f.th||'',img:f.img||'',add:Date.now(),views:[]};
+ // the year comes from TMDB (info.json), else films.json
+ if(!e.year)e.year=String(INFO[f.t]?.year||f.year||'');
  for(const k of['th','img','year'])if(!e[k])delete e[k];
- e.r=r;if(top)e.top=true;else e.top=!!e.top;if(note)e.note=note;else delete e.note;e.views.push(w);fin(e);
+ e.r=r;if(top){e.top=true;delete e.hm}else if(hm){e.hm=true;e.top=false}else e.top=!!e.top;if(note)e.note=note;else delete e.note;e.views.push(w);fin(e);
  D.log[id]=e;
  try{localStorage.setItem('films-diary',JSON.stringify(D))}catch{return toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้')}
  navigator.storage?.persist?.().catch(()=>{});
- $('seenp').hidden=true;$('seen').setAttribute('aria-expanded',false);$('seen').textContent='ดูแล้ว '+FACE[r-1][1];
+ $('seenp').hidden=true;$('seen').setAttribute('aria-expanded',false);$('seen').textContent='ดูแล้ว '+fa(r)[1];
  // the panel starts afresh for a next viewing
- quick.top=false;quick.pay='';if(spots.length>1)quick.at='';for(const x of $('seenp').querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',false);
+ quick.top=quick.hm=false;quick.pay='';if(spots.length>1)quick.at='';for(const x of $('seenp').querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',false);
  pad(null);for(const i of['qprice','qtravel']){$(i).value='';$(i).closest('.qm').querySelector('output').textContent=''}$('qpl').textContent='ราคาตั๋ว';
- toast(`บันทึก ${f.t}${e.views.length>1?` ครั้งที่ ${e.views.length}`:''} ${FACE[r-1][1]}${top?' · Top pick':''}${pay==='mpass'?' · M Pass':w.price!=null?' · '+baht(w.price):''}`,'เลิกทำ',()=>{const d=readLog();if(before)d.log[id]=JSON.parse(before);else delete d.log[id];try{localStorage.setItem('films-diary',JSON.stringify(d))}catch{}if($('seen')&&quick.f===f){const l=lastSeen(f);$('seen').textContent=l?'ดูแล้ว '+FACE[l[1].r-1][1]:'ดูแล้ว'}toast('เอาออกแล้ว')});
+ toast(`บันทึก ${f.t}${e.views.length>1?` ครั้งที่ ${e.views.length}`:''} ${fa(r)[1]}${top?' · Top pick':hm?' · Honorable mention':''}${pay==='mpass'?' · M Pass':w.price!=null?' · '+baht(w.price):''}`,'เลิกทำ',()=>{const d=readLog();if(before)d.log[id]=JSON.parse(before);else delete d.log[id];try{localStorage.setItem('films-diary',JSON.stringify(d))}catch{}if($('seen')&&quick.f===f){const l=lastSeen(f);$('seen').textContent=l?'ดูแล้ว '+fa(l[1].r)[1]:'ดูแล้ว'}toast('เอาออกแล้ว')});
 }
 let timer,undo=null;
 function toast(text,label,run){
@@ -347,7 +352,7 @@ document.addEventListener('click',e=>{
  else if(b.id==='cal'){const open=$('pick').hidden;$('pick').hidden=!open;b.setAttribute('aria-expanded',open);if(open){$('seenp').hidden=true;$('seen').setAttribute('aria-expanded',false)}}
  else if(b.id==='seen'){const open=$('seenp').hidden;$('seenp').hidden=!open;b.setAttribute('aria-expanded',open);if(open&&$('pick')){$('pick').hidden=true;$('cal').setAttribute('aria-expanded',false)}}
  else if(s.spot){quick.at=s.spot;for(const x of document.querySelectorAll('[data-spot]'))x.setAttribute('aria-pressed',x===b);$('qtip').textContent='แตะความรู้สึกเพื่อบันทึก';$('qtip').classList.remove('qwarn')}
- else if(b.id==='qtop'){quick.top=!quick.top;b.setAttribute('aria-pressed',quick.top)}
+ else if(b.id==='qtop'||b.id==='qhm'){const k=b.id==='qtop'?'top':'hm',o=k==='top'?'hm':'top';quick[k]=!quick[k];if(quick[k])quick[o]=false;$('qtop').setAttribute('aria-pressed',quick.top);$('qhm').setAttribute('aria-pressed',quick.hm)}
  else if(s.pay){quick.pay=quick.pay===s.pay?'':s.pay;for(const x of document.querySelectorAll('[data-pay]'))x.setAttribute('aria-pressed',x.dataset.pay===quick.pay);$('qpl').textContent=quick.pay==='mpass'?'จ่ายเพิ่มจาก M Pass (ถ้ามี)':'ราคาตั๋ว'}
  else if(s.kb)pad(s.kb);
  else if(s.key)key(s.key);
