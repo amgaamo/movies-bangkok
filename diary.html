@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1430">
 <title>บันทึกการดูหนัง</title>
-<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร และเรื่องไหนเป็น Top pick ของปี">
+<meta name="description" content="บันทึกว่าแต่ละเดือนดูหนังเรื่องอะไร ที่โรงไหน รู้สึกอย่างไร เรื่องไหนเป็น Top pick ของปี และค่าตั๋ว M Pass ค่าเดินทางแต่ละรอบ">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -69,7 +69,7 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
 .rib{position:absolute;left:0;top:10px;z-index:1;padding:3px 10px 3px 8px;border-radius:0 8px 8px 0;background:var(--top);color:#2b2000;font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 2px 6px #0007}
 .r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}
 .card h3{margin:7px 0 1px;font-size:14.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .meta{display:block;color:var(--soft);font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .meta{color:var(--soft);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* the shortlist: one year at a time */
 .yr{margin-top:18px}
@@ -139,8 +139,48 @@ footer a{color:inherit}
 .keep{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .keep .field{flex:1 1 220px;height:46px;font-size:15px}
 
+/* a film seen more than once: how often, on its poster */
+.cnt{position:absolute;right:6px;top:10px;z-index:1;padding:2px 8px;border-radius:8px;background:#0a1430d9;font-size:12px;font-weight:700;line-height:1.5}
+/* each time a film was seen, folded to one line once filled in */
+.view{margin-bottom:8px;border-radius:12px;background:#0e1a3a}
+.view>summary{display:flex;gap:10px;align-items:baseline;min-height:48px;padding:12px 14px;color:var(--ink);list-style:none;cursor:pointer}
+.view>summary::-webkit-details-marker{display:none}
+.view>summary span{flex:1;color:var(--soft);font-size:14px}
+.view>summary::after{content:"แก้";color:#a9c6ff;font-size:14px}
+.view[open]>summary::after{content:"ย่อ"}
+.vb{display:grid;gap:8px;padding:0 12px 12px}
+.vb .lab{margin:6px 0 0}
+.opts.two{grid-template-columns:1fr 1fr}
+.mrow{display:flex;gap:8px}
+.mrow .field{flex:1}
+.kb{flex:none;width:52px;height:48px;border:0;border-radius:12px;background:#23356b;font-size:22px}
+.kb[aria-expanded=true]{box-shadow:inset 0 0 0 2px #8fb8ff}
+.money output{display:block;min-height:18px;margin-top:4px;color:var(--soft);font-size:14px}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.pad button{height:50px;border:0;border-radius:10px;background:#23356b;font-size:21px;font-weight:600}
+.pad button:active{background:#3a4f8f}
+.pad .op{background:#2c3f7a;color:var(--top)}
+.pad .done{grid-column:1/-1;background:var(--ink);color:var(--bg);font-size:16px}
+.vdel{justify-self:start;min-height:40px;padding:0 4px;border:0;background:none;color:var(--r1);font-size:14px}
+.more{width:100%}
+/* the costs: a few numbers, then each time seen */
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+@media(min-width:620px){.tiles{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.tile{display:grid;align-content:start;gap:2px;padding:12px 14px;border-radius:14px;background:var(--box)}
+.tile small{color:var(--soft);font-size:13px;line-height:1.35}
+.tile b{font-size:24px;line-height:1.25}
+.tile.big{background:#23356b}
+.rows{display:grid;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.rows button{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;width:100%;min-height:52px;padding:10px 12px;border:0;border-radius:12px;background:var(--box);text-align:left}
+.rows .d{color:var(--soft);font-size:14px}
+.rows .n{font-size:15px;line-height:1.3}
+.rows small{display:block;color:var(--soft);font-size:13px;font-weight:400}
+.rows .m{font-size:15px;font-weight:600;text-align:right;white-space:nowrap}
+.qd{display:flex;align-items:center;gap:8px;flex:1 1 160px;min-height:46px;padding:0 12px;border-radius:12px;background:var(--box);color:var(--soft);font-size:14px}
+.qd input{flex:1;min-width:0;border:0;background:none;color:var(--ink);font-size:15px}
+
 nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-nav div{max-width:520px;margin:auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
 nav button{height:64px;border:0;background:none;color:var(--soft);font-size:14px;display:grid;justify-items:center;align-content:center;gap:3px}
 nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-pressed=true]{color:#fff;font-weight:700}
@@ -164,6 +204,7 @@ nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var
 <button data-v="month"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 2.5V6M16 2.5V6M7 11h10M7 15.5h6"/></svg>รายเดือน</button>
 <button class="add" id="new" aria-label="บันทึกหนังที่ดู"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
 <button data-v="top"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="6"/><path d="m8.5 13.5-2 7.5 5.5-3 5.5 3-2-7.5"/></svg>Top pick</button>
+<button data-v="cost"><svg viewBox="0 0 24 24"><path d="M3 8.5V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v2a2.5 2.5 0 0 0 0 5v2a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 15.5v-2a2.5 2.5 0 0 0 0-5z"/><path d="M15 5v12" stroke-dasharray="2 2.2"/></svg>ค่าใช้จ่าย</button>
 </div></nav>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="toast" popover="manual" role="status"></div>
@@ -173,10 +214,16 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
 const https=u=>/^https:\/\//.test(u||'')?u:'';
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const today=()=>iso(new Date());
+const DAY=/^\d{4}-\d\d-\d\d$/;
 const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const short=s=>{const[,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]};
+const dm=s=>s.slice(8)+'/'+s.slice(5,7); // 12/01, as the person writes a day
 const be=y=>+y+543; // the year as Thai people write it: 2026 is 2569
+const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDay=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return iso(d)};
+const addMonth=s=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate())))};
+const baht=n=>'฿'+(Math.round(n*100)/100).toLocaleString('en-US');
 
 // where: key, name, short name, the cinema in films.json
 const PLACE=[['paragon','Paragon Cineplex','Paragon','major'],['one','One Ultra Screens','One Ultra','major'],['icon','Icon Cineconic','Icon','major'],
@@ -188,57 +235,142 @@ const face=r=>`<span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${R
 // Top pick: kept to be weighed for the year's top list
 const SHORT='Top pick';
 
-// WHAT IS SAVED. films-diary: {v:1, log:{id:{t, th, img, year, tmdb, day, at (a PLACE key), other (the place, for 'else'), r (1-4), top, note, add}}}. Keep its form: it lives only on this device
+// WHAT IS SAVED. It lives only on this device: keep its form.
+// films-diary: {v:2, log:{id:{t, th, img, year, tmdb, r (1-4), top, note, add, views:[VIEW], day, at, other}}}
+//  One film is one entry, however often it was seen. The feeling and Top pick belong to the film.
+//  VIEW: {day, at (a PLACE key), other (the place, for 'else'), pay ('mpass' or 'cash'), price (baht: the ticket, or what was paid on top of M Pass), px (the sum as typed, e.g. 2×180), travel (baht), tx (the sum as typed)}
+//  day, at and other on the film repeat its latest view, for older copies of the Movies page.
+// films-mpass: [{from (the day a round starts), price (baht)}]. A round runs one month, to the day before; a newer round ends it sooner
 // films-tmdb-key: the person's own TMDB key. It stays on this device and goes only to TMDB
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
-let D=read('films-diary',null);if(!D?.log)D={v:1,log:{}};
-function save(){try{localStorage.setItem('films-diary',JSON.stringify(D));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้');return false}}
+// norm: the log in its v:2 form. An entry of v:1 (one view, no views list) becomes a view; entries with the same title become one film.
+// index.html has the same function: change both together
+function norm(d){
+ const out={},by={},log=d&&typeof d.log==='object'?d.log:{};
+ for(const id of Object.keys(log).sort((a,b)=>(+log[a]?.add||0)-(+log[b]?.add||0))){
+  const e=log[id];if(!e||typeof e.t!=='string'||!e.t.trim())continue;
+  const vs=(Array.isArray(e.views)?e.views:[{day:e.day,at:e.at,other:e.other}]).filter(v=>v&&DAY.test(v.day)).map(v=>{const x={...v};for(const k in x)if(x[k]===undefined||x[k]==='')delete x[k];return x});
+  if(!vs.length)continue;
+  const k=e.t.trim().toLowerCase(),into=by[k];
+  if(!into){by[k]=id;out[id]={...e,views:vs};continue}
+  const x=out[into],late=vs.map(v=>v.day).sort().pop()>=x.views.map(v=>v.day).sort().pop();
+  x.views.push(...vs);if(late&&e.r)x.r=e.r;x.top=!!(x.top||e.top);
+  if(e.note&&!(x.note||'').includes(e.note))x.note=x.note?x.note+' / '+e.note:e.note;
+  for(const f of['th','img','year','tmdb'])if(!x[f]&&e[f])x[f]=e[f];
+ }
+ for(const x of Object.values(out))fin(x);
+ return{v:2,log:out};
+}
+function fin(x){
+ x.views.sort((a,b)=>a.day<b.day?-1:a.day>b.day?1:0);const l=x.views.at(-1);x.day=l.day;
+ for(const k of['at','other'])if(l[k])x[k]=l[k];else delete x[k];return x;
+}
+let D=norm(read('films-diary',null));
+let MP=read('films-mpass',[]);if(!Array.isArray(MP))MP=[];
+function save(){try{localStorage.setItem('films-diary',JSON.stringify(D));localStorage.setItem('films-mpass',JSON.stringify(MP));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้');return false}}
 let KEY=read('films-tmdb-key','');
 let FILMS=[]; // films.json, for the names and posters
 const find=t=>{const k=String(t).trim().toLowerCase();return k?FILMS.find(f=>f.t.toLowerCase()===k||(f.th||'').toLowerCase()===k):null};
+const mine=t=>{const k=String(t).trim().toLowerCase();return k?Object.keys(D.log).find(id=>D.log[id].t.trim().toLowerCase()===k):undefined};
+
+// THE CALCULATOR: a sum as typed, such as 45+45+120 or 2×180. null for nothing, NaN for what is not a sum
+function calc(s){
+ s=String(s??'').replace(/[,\s฿]/g,'').replace(/[x×*]/gi,'*').replace(/[÷]/g,'/').replace(/[−–]/g,'-').replace(/[-+*/]+$/,'');
+ if(!s)return null;if(!/^-?\d*\.?\d+([-+*/]\d*\.?\d+)*$/.test(s))return NaN;
+ const t=s.match(/(^-)?\d*\.?\d+|[-+*/]/g);let sum=0,term=+t[0];
+ for(let i=1;i<t.length;i+=2){const o=t[i],n=+t[i+1];if(o==='*')term*=n;else if(o==='/')term=n?term/n:NaN;else{sum+=term;term=o==='-'?-n:n}}
+ const r=Math.round((sum+term)*100)/100;return Number.isFinite(r)?r:NaN;
+}
+const isSum=s=>/\d\s*[-+x×*÷/−]\s*\d/i.test(String(s||''));
+
+// M PASS: the rounds, oldest first, each with the day it ends
+function rounds(){
+ const l=[...MP].sort((a,b)=>a.from<b.from?-1:1);
+ return l.map((c,i)=>{let to=addDay(addMonth(c.from),-1);const n=l[i+1];if(n&&n.from<=to)to=addDay(n.from,-1);return{...c,to}});
+}
+const roundOf=day=>rounds().find(c=>c.from<=day&&day<=c.to);
 
 const poster=e=>`<span class="poster"><b aria-hidden="true">${esc(e.t)}</b>${e.img?`<img src="${esc(e.img)}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</span>`;
 const place=(e,s)=>e.at==='else'?(e.other||'ที่อื่น'):P[e.at]?.[s?2:1]||'';
-const card=([id,e])=>`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(e.t)}, ${RATE[e.r][0]}${e.top?', '+SHORT:''}, ${short(e.day)} ${esc(place(e))}. แตะเพื่อแก้">${poster(e)}${e.top?`<span class="rib" aria-hidden="true">${SHORT}</span>`:''}<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span></button>
-<h3 aria-hidden="true">${esc(e.t)}</h3><span class="meta" aria-hidden="true">${short(e.day)}${place(e,1)?' · '+esc(place(e,1)):''}</span></div>`;
+// a film's card. vs: the views to show under it (a month's), else its latest
+const card=([id,e],vs)=>{
+ vs=vs||[e.views.at(-1)];const n=e.views.length,l=vs.at(-1),days=vs.map(v=>short(v.day)).join(', ');
+ return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(e.t)}, ${RATE[e.r][0]}${e.top?', '+SHORT:''}, ดู ${n} ครั้ง ${e.views.map(v=>short(v.day)).join(' ')} ${esc(place(l))}. แตะเพื่อแก้">${poster(e)}${e.top?`<span class="rib" aria-hidden="true">${SHORT}</span>`:''}${n>1?`<span class="cnt" aria-hidden="true">ดู ${n} ครั้ง</span>`:''}<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span></button>
+<h3 aria-hidden="true">${esc(e.t)}</h3><span class="meta" aria-hidden="true">${days}${place(l,1)?' · '+esc(place(l,1)):''}</span></div>`};
 const all=()=>Object.entries(D.log).sort((a,b)=>a[1].day<b[1].day?1:a[1].day>b[1].day?-1:b[1].add-a[1].add);
 
 // THE FILTERS: a place, any of the faces, the shortlist, and the words in the search box
 let v='month',year=null,F={at:'',r:new Set(),top:false};
 const pass=([,e])=>{
  const q=$('q').value.trim().toLowerCase();
- return(!F.at||e.at===F.at)&&(!F.r.size||F.r.has(e.r))&&(!F.top||e.top)&&(!q||(e.t+' '+(e.th||'')+' '+(e.note||'')).toLowerCase().includes(q));
+ return(!F.at||e.views.some(x=>x.at===F.at))&&(!F.r.size||F.r.has(e.r))&&(!F.top||e.top)&&(!q||(e.t+' '+(e.th||'')+' '+(e.note||'')).toLowerCase().includes(q));
 };
 const busy=()=>F.at||F.r.size||F.top||$('q').value.trim();
 function filters(){
+ const box=$('fl').firstElementChild;$('fl').hidden=$('q').hidden=v==='cost';
+ if(v==='cost')return box.innerHTML='';
  const c=(k,label,on,cls='')=>`<button class="chip ${cls}" ${k} aria-pressed="${on}">${label}</button>`;
- $('fl').firstElementChild.innerHTML=`<div class="chips" aria-label="ดูที่ไหน">${c('data-at=""','ทุกที่',!F.at)}${PLACE.map(p=>c(`data-at="${p[0]}"`,esc(p[2]),F.at===p[0])).join('')}</div>
+ box.innerHTML=`<div class="chips" aria-label="ดูที่ไหน">${c('data-at=""','ทุกที่',!F.at)}${PLACE.map(p=>c(`data-at="${p[0]}"`,esc(p[2]),F.at===p[0])).join('')}</div>
 <div class="chips" aria-label="ความรู้สึก">${[4,3,2,1].map(r=>c(`data-r="${r}"`,face(r),F.r.has(r),'face')).join('')}${v==='month'?`<span class="sep"></span>${c('data-top="1"',SHORT,F.top,'short')}`:''}${busy()?c('id="clear"','ล้างตัวกรอง',false,'clear'):''}</div>`;
 }
+// the money of one view, in words
+const ticket=x=>x.pay==='mpass'?'M Pass'+(x.price?' + '+baht(x.price):''):x.pay==='cash'?baht(x.price||0):'';
+let rg=null; // the days the costs page shows: {a, b, c (the round's first day, '' for days picked)}
 const VIEW={
  month(){
   const every=all();if(!every.length)return`<div class="none">ยังไม่มีหนังที่บันทึกไว้<br><br><button class="btn main" id="first">บันทึกเรื่องแรก</button></div>`;
   const l=every.filter(pass);if(!l.length)return'<div class="none">ไม่มีเรื่องที่ตรงกับตัวกรอง</div>';
-  const M={};for(const x of l)(M[x[1].day.slice(0,7)]??=[]).push(x);
-  return(busy()?`<p class="dim" style="margin:14px 0 0">ตรงตัวกรอง ${l.length} จาก ${every.length} เรื่อง</p>`:'')+Object.keys(M).map(k=>{
-   const m=M[k],[y,mo]=k.split('-'),n={},rate={1:0,2:0,3:0,4:0};
-   for(const[,e]of m){const p=place(e,1);if(p)n[p]=(n[p]||0)+1;rate[e.r]++}
-   const top=m.filter(x=>x[1].top).length;
-   return`<section class="month"><h2>${MONTH[+mo-1]} ${be(y)}<small>${m.length} เรื่อง</small></h2>
+  // a film is in every month it was seen in, with the days of that month
+  const M={};
+  for(const x of l)for(const w of x[1].views){if(F.at&&w.at!==F.at)continue;const m=M[w.day.slice(0,7)]??=new Map();if(!m.has(x[0]))m.set(x[0],[x,[]]);m.get(x[0])[1].push(w)}
+  return(busy()?`<p class="dim" style="margin:14px 0 0">ตรงตัวกรอง ${l.length} จาก ${every.length} เรื่อง</p>`:'')+Object.keys(M).sort().reverse().map(k=>{
+   const m=[...M[k].values()].sort((a,b)=>a[1].at(-1).day<b[1].at(-1).day?1:-1),[y,mo]=k.split('-'),n={},rate={1:0,2:0,3:0,4:0};let times=0;
+   for(const[[,e],ws]of m){rate[e.r]++;for(const w of ws){times++;const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
+   const top=m.filter(x=>x[0][1].top).length;
+   return`<section class="month"><h2>${MONTH[+mo-1]} ${be(y)}<small>${m.length} เรื่อง${times>m.length?` · ดู ${times} ครั้ง`:''}</small></h2>
 <div class="mix" role="img" aria-label="${[4,3,2,1].filter(r=>rate[r]).map(r=>RATE[r][0]+' '+rate[r]).join(', ')}">${[4,3,2,1].map(r=>rate[r]?`<i style="width:${rate[r]/m.length*100}%;background:var(--r${r})"></i>`:'').join('')}</div>
 <p class="sum">${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([p,c])=>esc(p)+' '+c).join(' · ')}${top?` · ${SHORT} ${top}`:''}</p>
-<div class="grid">${m.map(card).join('')}</div></section>`}).join('');
+<div class="grid">${m.map(([x,ws])=>card(x,ws)).join('')}</div></section>`}).join('');
  },
  top(){
-  const every=all(),ys=[...new Set(every.map(x=>x[1].day.slice(0,4)))];
+  const every=all(),ys=[...new Set(every.flatMap(x=>x[1].views.map(w=>w.day.slice(0,4))))].sort().reverse();
   if(!ys.length)return'<div class="none">ยังไม่มีหนังที่บันทึกไว้</div>';
   if(!ys.includes(year))year=ys[0];
-  const of=every.filter(x=>x[1].day.startsWith(year)),l=of.filter(pass);
+  const of=every.filter(x=>x[1].views.some(w=>w.day.startsWith(year))),l=of.filter(pass);
   const c=l.filter(x=>x[1].top).sort((a,b)=>b[1].r-a[1].r||(a[1].day<b[1].day?-1:1)),great=l.filter(x=>!x[1].top&&x[1].r===4);
   return`<div class="chips" role="group" aria-label="เลือกปี" style="margin-top:14px">${ys.map(y=>`<button class="chip" data-y="${y}" aria-pressed="${y===year}">${be(y)}</button>`).join('')}</div>
 <section class="yr"><h2>${SHORT} ปี ${be(year)}<small>${c.length} เรื่อง</small></h2><p class="dim">เรื่องที่เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี · ปีนี้ดูไป ${of.length} เรื่อง</p>
-${c.length?`<div class="grid">${c.map(card).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มี ${SHORT} ในปีนี้<br>เปิดสวิตช์ "${SHORT}" ตอนบันทึกหนัง`}</div>`}
-${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHORT}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเปิดสวิตช์ "${SHORT}"</p><div class="grid">${great.map(card).join('')}</div>`:''}</section>`;
+${c.length?`<div class="grid">${c.map(x=>card(x)).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มี ${SHORT} ในปีนี้<br>เปิดสวิตช์ "${SHORT}" ตอนบันทึกหนัง`}</div>`}
+${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHORT}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเปิดสวิตช์ "${SHORT}"</p><div class="grid">${great.map(x=>card(x)).join('')}</div>`:''}</section>`;
+ },
+ // THE COSTS of a round of M Pass, or of days picked: what the tickets cost each, and the travel apart
+ cost(){
+  const rs=rounds().reverse(),t=today();
+  if(!rg||(rg.c&&!rs.some(c=>c.from===rg.c))){const cur=rs.find(c=>c.from<=t&&t<=c.to)||rs[0];rg=cur?{a:cur.from,b:cur.to,c:cur.from}:{a:t.slice(0,8)+'01',b:t,c:''}}
+  const{a,b}=rg,ws=[];
+  for(const[id,e]of Object.entries(D.log))e.views.forEach((w,i)=>{if(a<=w.day&&w.day<=b)ws.push({id,i,e,w})});
+  ws.sort((x,y)=>x.w.day<y.w.day?1:x.w.day>y.w.day?-1:0);
+  // the M Pass paid for: the round shown, or every round that starts in the days picked
+  const fees=rs.filter(c=>rg.c?c.from===rg.c:a<=c.from&&c.from<=b),fee=fees.reduce((s,c)=>s+c.price,0);
+  const mp=ws.filter(x=>x.w.pay==='mpass'),cash=ws.filter(x=>x.w.pay==='cash'),known=mp.length+cash.length,none=ws.length-known;
+  const sum=l=>l.reduce((s,x)=>s+(+x.w.price||0),0),extra=sum(mp),paid=sum(cash),total=fee+extra+paid;
+  const travel=ws.reduce((s,x)=>s+(+x.w.travel||0),0),lost=mp.filter(x=>!roundOf(x.w.day)).length;
+  const parts=[fee&&'M Pass '+baht(fee),extra&&'จ่ายเพิ่ม '+baht(extra),cash.length&&`ตั๋วจ่ายเงิน ${cash.length} ใบ `+baht(paid)].filter(Boolean).join(' + ');
+  return`<div class="chips" role="group" aria-label="เลือกรอบ" style="margin-top:14px">${rs.map(c=>`<button class="chip" data-cy="${c.from}" aria-pressed="${rg.c===c.from}">${dm(c.from)} – ${dm(c.to)}${c.to.slice(0,4)!==t.slice(0,4)?' '+String(be(c.to.slice(0,4))).slice(2):''}</button>`).join('')}<button class="chip" data-cy="" aria-pressed="${!rg.c}">เลือกวันเอง</button></div>
+${rg.c?'':`<div class="keep"><label class="qd">ตั้งแต่<input type="date" id="ra" value="${a}"></label><label class="qd">ถึง<input type="date" id="rb" value="${b}"></label></div>`}
+<section class="yr"><h2>${dm(a)} – ${dm(b)}<small>${a.slice(0,4)===b.slice(0,4)?be(a.slice(0,4)):be(a.slice(0,4))+'–'+be(b.slice(0,4))}${rg.c?' · รอบ M Pass '+baht(fees[0]?.price||0):''}</small></h2>
+${ws.length?`<div class="tiles">
+<div class="tile big"><small>ค่าตั๋วเฉลี่ย</small><b>${known?baht(total/known):'–'}</b><small>ต่อใบ จาก ${known} ใบ</small></div>
+<div class="tile"><small>ค่าตั๋วรวม</small><b>${baht(total)}</b><small>${parts||'ยังไม่มีค่าตั๋ว'}</small></div>
+<div class="tile"><small>M Pass เฉลี่ย</small><b>${mp.length?baht((fee+extra)/mp.length):'–'}</b><small>${mp.length?`ใช้ ${mp.length} ครั้ง`:'ยังไม่ได้ใช้ในช่วงนี้'}</small></div>
+<div class="tile"><small>ค่าเดินทาง</small><b>${baht(travel)}</b><small>รวมกับค่าตั๋ว ${baht(total+travel)}</small></div></div>
+${none?`<p class="dim">ยังไม่ได้ใส่ค่าตั๋ว ${none} ครั้ง ไม่นับในค่าเฉลี่ย แตะรายการเพื่อใส่</p>`:''}
+${lost?`<p class="warn" style="margin:0 0 10px">ใช้ M Pass ${lost} ครั้งในวันที่ไม่มีรอบ M Pass เพิ่มรอบได้ข้างล่าง</p>`:''}
+<h3>ดู ${ws.length} ครั้ง</h3><ul class="rows">${ws.map(({id,i,e,w})=>`<li><button data-id="${esc(id)}" data-vi="${i}"><span class="d">${short(w.day)}</span><span class="n">${esc(e.t)}<small>${esc(place(w,1))}${e.views.length>1?`${place(w,1)?' · ':''}ครั้งที่ ${i+1}`:''}</small></span><span class="m">${ticket(w)||'<small>ยังไม่ใส่</small>'}${w.px?`<small>${esc(w.px)}</small>`:''}${w.travel?`<small>เดินทาง ${baht(w.travel)}${w.tx?' ('+esc(w.tx)+')':''}</small>`:''}</span></button></li>`).join('')}</ul>`
+:`<div class="none">ไม่ได้ดูหนังในช่วงนี้</div>`}</section>
+<section class="yr"><h2>รอบ M Pass</h2><p class="dim">แต่ละรอบยาว 1 เดือน นับจากวันเริ่ม เช่น 12/01 – 11/02 ราคาแก้ได้ทีละรอบ</p>
+<ul class="rows">${rs.map(c=>`<li><button data-mp="${c.from}"><span class="d">${dm(c.from)}</span><span class="n">${dm(c.from)} – ${dm(c.to)} ${be(c.to.slice(0,4))}<small>${ws.length&&rg.c===c.from?'รอบที่เลือกอยู่':''}</small></span><span class="m">${baht(c.price)}</span></button></li>`).join('')}</ul>
+<div class="keep"><button class="btn" id="mpadd">เพิ่มรอบ M Pass</button></div></section>`;
  }
 };
 function draw(){
@@ -274,24 +406,59 @@ function showHits(){
  $('hits').innerHTML=hits.length?`<p class="look" style="margin:0">เลือกเรื่องจาก TMDB</p>`+hits.map((h,i)=>`<button type="button" class="hit" data-hit="${i}">${poster(h)}<span>${esc(h.t)}${h.year?` (${h.year})`:''}<small>${esc(h.th)}</small></span></button>`).join(''):'';
 }
 
-// THE FORM: a new film, or one already in the log. pick: the film chosen, from films.json or TMDB
-let editing=null,pick=null;
+// THE FORM: a film and each time it was seen. pick: the film chosen, from films.json or TMDB.
+// VS: the views as drafts {k, day, at, other, pay, price, travel (as typed), open}. into: a film already in the log that a new one joins
+let editing=null,pick=null,VS=[],vk=0,into=null;
+const draft=(w={},open=false)=>({k:++vk,day:w.day||today(),at:w.at||'',other:w.other||'',pay:w.pay||'',price:w.px||(w.price!=null?String(w.price):''),travel:w.tx||(w.travel?String(w.travel):''),open});
 function form(id,pre={}){
- editing=id;hits=[];const e=id?D.log[id]:{t:pre.t||'',day:today(),at:pre.at||'',r:0,top:false,note:''};
+ editing=id;into=null;hits=[];const e=id?D.log[id]:{t:pre.t||'',r:0,top:false,note:''};
  const f=find(e.t);pick=id?{t:e.t,th:e.th||'',img:e.img||'',year:e.year||'',tmdb:e.tmdb}:f?{t:f.t,th:f.th||'',img:https(f.img),year:f.year||''}:null;
+ VS=id?e.views.map((w,i)=>draft(w,i===pre.open)):[];
+ if(!id||pre.more)VS.push(draft({at:pre.at},true));
+ if(VS.length===1)VS[0].open=true;
  $('dlg').innerHTML=`<button id="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
 <form id="f" novalidate><h2 id="dt">${id?'แก้บันทึก':'ดูหนังเรื่องอะไรมา'}</h2>
 <fieldset><label class="lab" for="t">ชื่อหนัง</label><input class="field" id="t" name="t" list="names" autocomplete="off" value="${esc(e.t)}" placeholder="พิมพ์ชื่อไทยหรืออังกฤษ" required>
-<datalist id="names">${FILMS.map(x=>`<option value="${esc(x.t)}">${x.th?esc(x.th):''}</option>`).join('')}</datalist><div id="pk"></div><div class="hits" id="hits"></div></fieldset>
-<fieldset><label class="lab" for="day">วันที่ดู</label><input class="field" id="day" name="day" type="date" max="${today()}" value="${esc(e.day)}" required></fieldset>
-<fieldset><legend>ดูที่ไหน</legend><div class="opts">${PLACE.map(p=>`<label><input type="radio" name="at" value="${p[0]}" ${e.at===p[0]?'checked':''}><span class="choice">${esc(p[2])}${p[3]==='major'?'<small>Major</small>':''}</span></label>`).join('')}</div>
-<input class="field" id="other" name="other" value="${esc(e.other||'')}" placeholder="โรงไหน หรือดูที่บ้าน" style="margin-top:8px" ${e.at==='else'?'':'hidden'}></fieldset>
+<datalist id="names">${FILMS.map(x=>`<option value="${esc(x.t)}">${x.th?esc(x.th):''}</option>`).join('')}</datalist><div id="pk"></div><div class="hits" id="hits"></div><p class="look" id="dup" hidden></p></fieldset>
+<fieldset><legend>ดูเมื่อไหร่ ที่ไหน จ่ายเท่าไหร่</legend><div id="vs"></div><button type="button" class="btn more" id="more">+ ดูเรื่องนี้อีกครั้ง</button></fieldset>
 <fieldset><legend>ดูจบแล้วรู้สึกยังไง</legend><div class="opts four">${[1,2,3,4].map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}" title="${RATE[r][0]}">${face(r)}</span></label>`).join('')}</div></fieldset>
 <p class="warn" id="warn" hidden></p>
 <fieldset><label class="switch"><input type="checkbox" name="top" ${e.top?'checked':''}><span></span><div><b>${SHORT}</b><small>เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี</small></div></label></fieldset>
 <fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" name="note" maxlength="500">${esc(e.note||'')}</textarea></fieldset>
-<div class="go">${id?'<button class="btn del" type="button" id="del">ลบ</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
- showPick();$('dlg').showModal();$('dlg').scrollTop=0;if(!e.t)$('t').focus();else if(!pick)search();
+<div class="go">${id?`<button class="btn del" type="button" id="del">${e.views.length>1?'ลบเรื่องนี้':'ลบ'}</button>`:''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
+ showPick();views();$('dlg').showModal();
+ const o=$('vs').querySelector('.view[open]');$('dlg').scrollTop=0;if(!e.t)$('t').focus();else{if(!pick)search();if(id&&o&&VS.length>1)o.scrollIntoView({block:'center'})}
+ if(!id)joins();
+}
+// the views, drawn again from VS. sync() first keeps what was typed
+const vsum=x=>[DAY.test(x.day)?short(x.day):'',place(x,1),ticket({pay:x.pay||(calc(x.price)?'cash':''),price:calc(x.price)||0}),calc(x.travel)?'เดินทาง '+baht(calc(x.travel)):''].filter(Boolean).join(' · ');
+function views(){
+ $('vs').innerHTML=VS.map((x,i)=>`<details class="view" data-k="${x.k}" ${x.open?'open':''}><summary><b>ครั้งที่ ${i+1}</b><span>${esc(vsum(x))}</span></summary><div class="vb">
+<label class="lab" for="d${x.k}">วันที่ดู</label><input class="field" id="d${x.k}" data-f="day" type="date" max="${today()}" value="${esc(x.day)}">
+<div class="lab">ดูที่ไหน</div><div class="opts">${PLACE.map(p=>`<label><input type="radio" name="at${x.k}" data-f="at" value="${p[0]}" ${x.at===p[0]?'checked':''}><span class="choice">${esc(p[2])}${p[3]==='major'?'<small>Major</small>':''}</span></label>`).join('')}</div>
+<input class="field" data-f="other" value="${esc(x.other)}" placeholder="โรงไหน หรือดูที่บ้าน" aria-label="ดูที่ไหน" ${x.at==='else'?'':'hidden'}>
+<div class="lab">ค่าตั๋ว</div><div class="opts two"><label><input type="radio" name="pay${x.k}" data-f="pay" value="mpass" ${x.pay==='mpass'?'checked':''}><span class="choice">M Pass</span></label><label><input type="radio" name="pay${x.k}" data-f="pay" value="cash" ${x.pay==='cash'?'checked':''}><span class="choice">จ่ายเงิน</span></label></div>
+${money(x,'price',x.pay==='mpass'?'จ่ายเพิ่มจาก M Pass (ถ้ามี)':'ราคาตั๋ว','เช่น 220 หรือ 2×180')}
+${money(x,'travel','ค่าเดินทาง','เช่น 17+17+45')}
+${VS.length>1?`<button type="button" class="vdel" data-vdel="${x.k}">ลบครั้งที่ ${i+1}</button>`:''}</div></details>`).join('');
+}
+const money=(x,f,label,hint)=>`<div class="money" data-m="${f}"><label class="lab" for="${f}${x.k}">${label}</label><div class="mrow"><input class="field" id="${f}${x.k}" data-f="${f}" inputmode="decimal" autocomplete="off" value="${esc(x[f])}" placeholder="${hint}"><button type="button" class="kb" data-kb="${f}${x.k}" aria-expanded="false" aria-label="เครื่องคิดเลข ${label}">🧮</button></div><output for="${f}${x.k}">${said(x[f])}</output></div>`;
+const said=s=>{const n=calc(s);return Number.isNaN(n)?'คิดไม่ได้ ใช้ตัวเลขกับ + − × ÷':n!=null&&isSum(s)?'= '+baht(n):''};
+function sync(){
+ for(const el of $('vs').querySelectorAll('.view')){
+  const x=VS.find(y=>y.k===+el.dataset.k);if(!x)continue;
+  for(const f of['day','other','price','travel'])x[f]=el.querySelector(`[data-f="${f}"]`).value;
+  for(const f of['at','pay'])x[f]=el.querySelector(`[data-f="${f}"]:checked`)?.value||'';
+  x.open=el.open;
+ }
+}
+// a new film whose title is already in the log is a further view of it
+function joins(){
+ const id=editing?null:mine($('t').value),e=D.log[id];into=id||null;
+ $('dup').hidden=!e;if(!e)return;
+ $('dup').textContent=`เรื่องนี้อยู่ในบันทึกแล้ว ดูไป ${e.views.length} ครั้ง (${e.views.map(w=>short(w.day)).join(', ')}) จะบันทึกเป็นครั้งที่ ${e.views.length+1} ในเรื่องเดิม`;
+ const f=$('f');if(!f.querySelector('[name=r]:checked')&&e.r)f.querySelector(`[name=r][value="${e.r}"]`).checked=true;
+ if(e.top)f.top.checked=true;if(!$('note').value&&e.note)$('note').value=e.note;
 }
 function showPick(){
  $('pk').innerHTML=pick?`<div class="picked">${poster(pick)}<p>${esc(pick.t)}${pick.year?` (${pick.year})`:''}<small>${esc(pick.th)}${pick.tmdb?(pick.th?' · ':'')+'จาก TMDB':''}</small></p><button type="button" id="unpick">เปลี่ยน</button></div>`:'';
@@ -302,24 +469,66 @@ function typed(){
  const q=$('t').value.trim(),f=find(q);
  if(pick&&pick.t!==q)pick=null;
  if(f&&!pick)pick={t:f.t,th:f.th||'',img:https(f.img),year:f.year||''};
- hits=[];showPick();clearTimeout(typing);if(!pick)typing=setTimeout(search,500);
+ hits=[];showPick();joins();clearTimeout(typing);if(!pick)typing=setTimeout(search,500);
 }
 async function choose(h){
- pick={...h};hits=[];$('t').value=h.t;showPick();
+ pick={...h};hits=[];$('t').value=h.t;showPick();joins();
  // the Thai title, when TMDB has one
  if(!h.th)try{const d=await tmdb('movie/'+h.tmdb,{language:'th-TH'});if(pick?.tmdb===h.tmdb&&d.title&&d.title!==h.t){pick.th=d.title;showPick()}}catch{}
 }
+// THE CALCULATOR KEYS, under the field they write into
+const KEYS=['7','8','9','⌫','4','5','6','+','1','2','3','−','C','0','.','×'];
+function pad(id){
+ const old=$('pad'),was=old?.dataset.for;old?.remove();
+ for(const b of document.querySelectorAll('[data-kb]'))b.setAttribute('aria-expanded',false);
+ if(was===id)return;
+ const box=$(id).closest('.money');box.querySelector('[data-kb]').setAttribute('aria-expanded',true);
+ box.insertAdjacentHTML('beforeend',`<div class="pad" id="pad" data-for="${id}" role="group" aria-label="เครื่องคิดเลข">${KEYS.map(k=>`<button type="button" data-key="${k}" class="${/[⌫+−×C]/.test(k)?'op':''}">${k}</button>`).join('')}<button type="button" class="done" data-key="=">เสร็จ</button></div>`);
+}
+function key(k){
+ const p=$('pad'),i=$(p.dataset.for);
+ if(k==='='){pad(p.dataset.for);return}
+ i.value=k==='C'?'':k==='⌫'?i.value.slice(0,-1):i.value.replace(/[+−×\-*x]$/,m=>/[+−×]/.test(k)?'':m)+k;
+ i.closest('.money').querySelector('output').textContent=said(i.value);
+}
 function submit(ev){
- ev.preventDefault();const fm=new FormData($('f')),t=String(fm.get('t')||'').trim(),r=+fm.get('r'),at=fm.get('at')||'';
- const miss=[!t&&'ชื่อหนัง',!fm.get('day')&&'วันที่ดู',!r&&'ความรู้สึก'].filter(Boolean);
+ ev.preventDefault();sync();const fm=new FormData($('f')),t=String(fm.get('t')||'').trim(),r=+fm.get('r');
+ const miss=[!t&&'ชื่อหนัง',VS.some(x=>!DAY.test(x.day))&&'วันที่ดู',!r&&'ความรู้สึก',VS.some(x=>Number.isNaN(calc(x.price))||Number.isNaN(calc(x.travel)))&&'ตัวเลขค่าตั๋วหรือค่าเดินทางที่คิดได้'].filter(Boolean);
  if(miss.length){$('warn').textContent='ยังขาด '+miss.join(', ');$('warn').hidden=false;return}
- const old=editing?D.log[editing]:null,id=editing||Date.now().toString(36)+Math.random().toString(36).slice(2,6),k=pick&&pick.t===t?pick:{t};
- const e={t:k.t,th:k.th||'',img:https(k.img),year:k.year||'',tmdb:k.tmdb||0,day:String(fm.get('day')),at,other:at==='else'?String(fm.get('other')||'').trim().slice(0,80):'',r,top:fm.get('top')==='on',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now()};
- for(const x of['th','img','year','tmdb','other','note'])if(!e[x])delete e[x];
- const before=old?{...old}:null;D.log[id]=e;if(!save())return;
+ const ws=VS.map(x=>{
+  const p=calc(x.price),tr=calc(x.travel),pay=x.pay||(p!=null?'cash':''),w={day:x.day};
+  if(x.at)w.at=x.at;if(x.at==='else'&&x.other.trim())w.other=x.other.trim().slice(0,80);
+  if(pay)w.pay=pay;if(p!=null&&(p||pay==='cash'))w.price=Math.max(0,p);if(p&&isSum(x.price))w.px=x.price.trim().slice(0,60);
+  if(tr)w.travel=Math.max(0,tr);if(tr&&isSum(x.travel))w.tx=x.travel.trim().slice(0,60);
+  return w;
+ });
+ const to=editing||into,old=to?D.log[to]:null,id=to||Date.now().toString(36)+Math.random().toString(36).slice(2,6),k=pick&&pick.t===t?pick:old&&!editing?old:{t};
+ const e=fin({t:k.t,th:k.th||'',img:https(k.img),year:k.year||'',tmdb:k.tmdb||0,r,top:fm.get('top')==='on',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now(),views:editing?ws:[...(old?.views||[]),...ws]});
+ for(const x of['th','img','year','tmdb','note'])if(!e[x])delete e[x];
+ const before=JSON.stringify(D.log);D.log[id]=e;D=norm(D);if(!save())return;
  navigator.storage?.persist?.().catch(()=>{});
  $('dlg').close();if(v==='top')year=e.day.slice(0,4);draw();
- toast((old?'แก้ ':'บันทึก ')+e.t,'เลิกทำ',()=>{if(before)D.log[id]=before;else delete D.log[id];save();draw()});
+ toast((editing?'แก้ ':into?`บันทึกครั้งที่ ${e.views.length} `:'บันทึก ')+e.t,'เลิกทำ',()=>{D.log=JSON.parse(before);save();draw()});
+}
+// a round of M Pass: the day it starts and its price
+function mpForm(from){
+ const rs=rounds(),c=from?MP.find(x=>x.from===from):null,l=rs.at(-1);
+ const d=c||{from:l?addDay(l.to,1):today(),price:l?.price||400};
+ $('dlg').innerHTML=`<button id="x" type="button" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>
+<form id="mp" novalidate><h2 id="dt">${c?'แก้รอบ M Pass':'เพิ่มรอบ M Pass'}</h2>
+<fieldset><label class="lab" for="mfrom">วันเริ่มรอบ</label><input class="field" id="mfrom" type="date" value="${d.from}"><p class="dim" id="mto"></p></fieldset>
+<fieldset><label class="lab" for="mprice">ราคารอบนี้ (บาท)</label><input class="field" id="mprice" inputmode="decimal" value="${d.price}"></fieldset>
+<p class="warn" id="warn" hidden></p>
+<div class="go">${c?'<button class="btn del" type="button" id="mpdel">ลบรอบนี้</button>':''}<button class="btn main" type="submit">บันทึก</button></div></form>`;
+ $('dlg').dataset.mp=from||'';mpTo();$('dlg').showModal();
+}
+function mpTo(){const f=$('mfrom').value;$('mto').textContent=DAY.test(f)?`รอบนี้ ${dm(f)} – ${dm(addDay(addMonth(f),-1))} (ถ้ามีรอบถัดไปเริ่มก่อน รอบนี้จะจบก่อนวันนั้น)`:''}
+function mpSave(ev){
+ ev.preventDefault();const from=$('mfrom').value,price=calc($('mprice').value),was=$('dlg').dataset.mp;
+ if(!DAY.test(from)||!(price>=0)){$('warn').textContent='ใส่วันเริ่มรอบและราคาให้ครบ';$('warn').hidden=false;return}
+ const before=MP;MP=MP.filter(x=>x.from!==was&&x.from!==from).concat({from,price}).sort((a,b)=>a.from<b.from?-1:1);
+ if(!save())return;rg={a:from,b:'',c:from};const r=roundOf(from);rg.b=r.to;
+ $('dlg').close();draw();toast('บันทึกรอบ M Pass '+dm(from),'เลิกทำ',()=>{MP=before;save();rg=null;draw()});
 }
 function keyBox(){
  $('key').innerHTML=KEY?`<p style="margin:4px 0">ใส่ key แล้ว พิมพ์ชื่อหนังที่ไม่มีในรายชื่อหนังเข้าโรง แล้วเลือกเรื่องจาก TMDB ได้เลย</p><div class="keep"><button class="btn" id="unkey">ลบ key</button></div>`
@@ -336,21 +545,29 @@ function toast(text,label,run){
  const home=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==home)home.append(t);
  try{t.hidePopover()}catch{}t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?5000:3000);
 }
+// the backup: the log and the rounds of M Pass
 function out(){
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D)],{type:'application/json'}));a.download='films-diary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({...D,mpass:MP})],{type:'application/json'}));a.download='films-diary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
-// a backup is added to what is here: nothing is taken away
+// a backup is added to what is here: nothing is taken away. It may be of v:1 (one view per entry) or v:2
+const num=n=>Number.isFinite(+n)&&+n>=0&&+n<1e6?+n:null;
 async function load(file){
  try{
   const j=JSON.parse(await file.text());if(!j?.log||typeof j.log!=='object')throw 0;let n=0;
   for(const id in j.log){
-   const e=j.log[id];if(!/^[a-z0-9]{1,20}$/.test(id)||typeof e?.t!=='string'||!/^\d{4}-\d\d-\d\d$/.test(e.day)||![1,2,3,4].includes(e.r))continue;
-   const x=D.log[id]={t:e.t.slice(0,200),day:e.day,at:P[e.at]?e.at:'',r:e.r,top:!!e.top,add:+e.add||Date.now()};
-   for(const k of['th','other','note'])if(typeof e[k]==='string'&&e[k])x[k]=e[k].slice(0,500);
+   const e=j.log[id];if(!/^[a-z0-9]{1,20}$/.test(id)||typeof e?.t!=='string'||![1,2,3,4].includes(e.r))continue;
+   const vs=(Array.isArray(e.views)?e.views:[e]).filter(w=>DAY.test(w?.day)).slice(0,500).map(w=>{
+    const x={day:w.day};if(P[w.at])x.at=w.at;if(typeof w.other==='string'&&w.other)x.other=w.other.slice(0,80);
+    if(w.pay==='mpass'||w.pay==='cash')x.pay=w.pay;for(const k of['price','travel'])if(num(w[k])!==null)x[k]=num(w[k]);
+    for(const k of['px','tx'])if(typeof w[k]==='string'&&w[k])x[k]=w[k].slice(0,60);return x});
+   if(!vs.length)continue;
+   const x=D.log[id]={t:e.t.slice(0,200),r:e.r,top:!!e.top,add:+e.add||Date.now(),views:vs};
+   for(const k of['th','note'])if(typeof e[k]==='string'&&e[k])x[k]=e[k].slice(0,500);
    if(/^\d{4}$/.test(e.year))x.year=e.year;if(Number.isInteger(e.tmdb)&&e.tmdb>0)x.tmdb=e.tmdb;
    if(https(e.img))x.img=e.img;n++;
   }
-  if(!n)throw 0;save();draw();toast('นำเข้า '+n+' เรื่อง');
+  if(Array.isArray(j.mpass))for(const c of j.mpass)if(DAY.test(c?.from)&&num(c.price)!==null&&!MP.some(x=>x.from===c.from))MP.push({from:c.from,price:num(c.price)});
+  if(!n)throw 0;D=norm(D);save();draw();toast('นำเข้า '+n+' รายการ');
  }catch{toast('ใช้ไฟล์นี้ไม่ได้ เลือกไฟล์สำรองที่เซฟจากหน้านี้')}
 }
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.remove()},true);
@@ -359,13 +576,21 @@ document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const s=b.dataset;
  if(s.v){v=s.v;draw();scrollTo(0,0)}
  else if(s.y){year=s.y;draw()}
+ else if(s.cy!==undefined){const c=rounds().find(x=>x.from===s.cy);rg=c?{a:c.from,b:c.to,c:c.from}:{a:rg.a,b:rg.b,c:''};draw()}
+ else if(s.mp)mpForm(s.mp);
+ else if(b.id==='mpadd')mpForm(null);
+ else if(b.id==='mpdel'){const was=$('dlg').dataset.mp,before=MP;MP=MP.filter(x=>x.from!==was);save();rg=null;$('dlg').close();draw();toast('ลบรอบ M Pass '+dm(was),'เลิกทำ',()=>{MP=before;save();draw()})}
  else if(s.at!==undefined){F.at=s.at;draw()}
  else if(s.r){const r=+s.r;F.r.has(r)?F.r.delete(r):F.r.add(r);draw()}
  else if(s.top){F.top=!F.top;draw()}
  else if(b.id==='clear'){F={at:'',r:new Set(),top:false};$('q').value='';draw()}
- else if(s.id)form(s.id);
+ else if(s.id)form(s.id,{open:s.vi!==undefined?+s.vi:null});
  else if(s.hit)choose(hits[+s.hit]);
- else if(b.id==='unpick'){pick=null;$('t').value='';showPick();$('t').focus()}
+ else if(s.kb)pad(s.kb);
+ else if(s.key)key(s.key);
+ else if(b.id==='more'){sync();const l=VS.at(-1);for(const x of VS)x.open=false;VS.push(draft({at:l?.at},true));views();$('vs').lastElementChild.scrollIntoView({block:'nearest'})}
+ else if(s.vdel){sync();VS=VS.filter(x=>x.k!==+s.vdel);if(VS.length===1)VS[0].open=true;views()}
+ else if(b.id==='unpick'){pick=null;$('t').value='';showPick();joins();$('t').focus()}
  else if(b.id==='new'||b.id==='first')form(null);
  else if(b.id==='x')$('dlg').close();
  else if(b.id==='del'){const id=editing,x=D.log[id];delete D.log[id];save();$('dlg').close();draw();toast('ลบ '+x.t,'เลิกทำ',()=>{D.log[id]=x;save();draw()})}
@@ -375,30 +600,41 @@ document.addEventListener('click',e=>{
  else if(b.id==='setkey')setKey();
  else if(b.id==='unkey'){KEY='';try{localStorage.removeItem('films-tmdb-key')}catch{}keyBox();toast('ลบ key แล้ว')}
 });
-document.addEventListener('submit',e=>{if(e.target.id==='f')submit(e)});
+document.addEventListener('submit',e=>{if(e.target.id==='f')submit(e);if(e.target.id==='mp')mpSave(e)});
 document.addEventListener('input',e=>{
- if(e.target.id==='t')typed();
- if(e.target.id==='q')draw();
- if((e.target.name==='r'||e.target.id==='t')&&$('warn'))$('warn').hidden=true;
+ const t=e.target;
+ if(t.id==='t')typed();
+ if(t.id==='q')draw();
+ if(t.id==='mfrom')mpTo();
+ if(t.dataset.f==='price'||t.dataset.f==='travel')t.closest('.money').querySelector('output').textContent=said(t.value);
+ if((t.name==='r'||t.id==='t'||t.dataset.f)&&$('warn'))$('warn').hidden=true;
 });
 document.addEventListener('keydown',e=>{if(e.target.id==='keyin'&&e.key==='Enter')setKey()});
 document.addEventListener('change',e=>{
- if(e.target.id==='file'&&e.target.files[0])load(e.target.files[0]);
- if(e.target.name==='at'){$('other').hidden=e.target.value!=='else';if(e.target.value==='else')$('other').focus()}
+ const t=e.target;
+ if(t.id==='file'&&t.files[0])load(t.files[0]);
+ if(t.dataset.f==='at'){const o=t.closest('.vb').querySelector('[data-f="other"]');o.hidden=t.value!=='else';if(t.value==='else')o.focus()}
+ if(t.dataset.f==='pay')t.closest('.vb').querySelector('[data-m="price"] .lab').textContent=t.value==='mpass'?'จ่ายเพิ่มจาก M Pass (ถ้ามี)':'ราคาตั๋ว';
+ if(t.closest?.('.view')){sync();const x=VS.find(y=>y.k===+t.closest('.view').dataset.k);t.closest('.view').querySelector('summary span').textContent=vsum(x)}
+ if((t.id==='ra'||t.id==='rb')&&DAY.test(t.value)){rg={...rg,c:''};rg[t.id==='ra'?'a':'b']=t.value;if(rg.a>rg.b)[rg.a,rg.b]=[rg.b,rg.a];draw()}
 });
-// a link from the Movies page opens the form: diary.html#add=<title>&c=<cinema>, or diary.html#edit=<id> for a film logged there
+// a link from the Movies page opens the form: diary.html#add=<title>&c=<cinema>, or diary.html#edit=<id> for a film logged there.
+// A film already in the log opens with a new view
 function fromLink(){
  const h=new URLSearchParams(location.hash.slice(1)),t=h.get('add'),id=h.get('edit');
- if(id!==null){history.replaceState(null,'',location.pathname);D=read('films-diary',D);draw();if(D.log[id])form(id);return}
+ if(id!==null){history.replaceState(null,'',location.pathname);D=norm(read('films-diary',D));draw();if(D.log[id])form(id,{open:D.log[id].views.length-1});return}
  if(t===null)return;
  history.replaceState(null,'',location.pathname);
- const c=h.get('c'),at=PLACE.filter(p=>p[3]===c);form(null,{t:t.slice(0,200),at:at.length===1?at[0][0]:''});
+ const c=h.get('c'),at=PLACE.filter(p=>p[3]===c),had=mine(t),pre={t:t.slice(0,200),at:at.length===1?at[0][0]:'',more:true};
+ had?form(had,pre):form(null,pre);
 }
+// the log is kept in its new form at once, so the Movies page reads the same
+try{if(read('films-diary',null)?.v!==2&&Object.keys(D.log).length)localStorage.setItem('films-diary',JSON.stringify(D))}catch{}
 keyBox();draw();
 fetch('films.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{films:[]}).catch(()=>({films:[]})).then(j=>{FILMS=j.films||[];fromLink()});
 addEventListener('hashchange',fromLink);
 // the Movies page logs films too: coming back to this page reads the log again
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open){D=read('films-diary',D);draw()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open){D=norm(read('films-diary',D));MP=read('films-mpass',MP);draw()}});
 }
 </script>
 </body>
