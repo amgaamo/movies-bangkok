@@ -102,6 +102,21 @@ summary{padding:10px 0;color:#a9c6ff;cursor:pointer;min-height:44px}
 .qf{min-height:58px;border:0;border-radius:12px;background:#23356b;font-size:30px;line-height:1;cursor:pointer}
 .qf:active{background:var(--ink)}
 .qwarn{color:#ff8f7f!important}
+/* the ticket and the travel, with a calculator, as in diary.html */
+.qpay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qm{display:grid;gap:4px}
+.qm label{color:var(--soft);font-size:14px}
+.qm .row{display:flex;gap:8px}
+.qm input{flex:1;min-width:0;min-height:44px;padding:0 12px;border:0;border-radius:12px;background:#23356b;color:var(--ink);font-size:16px}
+.qm input::placeholder,#qnote::placeholder{color:var(--soft)}
+.qm output{min-height:17px;color:var(--soft);font-size:13px}
+.kb{flex:none;width:48px;min-height:44px;border:0;border-radius:12px;background:#23356b;font-size:20px;cursor:pointer}
+.kb[aria-expanded=true]{box-shadow:inset 0 0 0 2px #8fb8ff}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:4px}
+.pad button{height:46px;border:0;border-radius:10px;background:#23356b;color:var(--ink);font-size:20px;font-weight:600;cursor:pointer}
+.pad .op{background:#2c3f7a;color:#ffd166}
+.pad .done{grid-column:1/-1;background:var(--ink);color:var(--bg);font-size:16px}
+#qnote{display:block;width:100%;min-height:46px;padding:11px 12px;border:0;border-radius:12px;background:#23356b;color:var(--ink);font:inherit;font-size:16px;resize:vertical}
 #toast:popover-open{display:flex}
 #toast{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));bottom:auto;z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));margin:0;border:0;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px}
 #toast span{flex:1;padding-block:8px}
@@ -198,15 +213,44 @@ function fin(x){
  for(const k of['at','other'])if(l[k])x[k]=l[k];else delete x[k];return x;
 }
 const readLog=()=>{try{return norm(JSON.parse(localStorage.getItem('films-diary')))}catch{return{v:2,log:{}}}};
+// THE CALCULATOR, as in diary.html: a sum as typed, such as 45+45+120 or 2×180. null for nothing, NaN for what is not a sum
+function calc(s){
+ s=String(s??'').replace(/[,\s฿]/g,'').replace(/[x×*]/gi,'*').replace(/[÷]/g,'/').replace(/[−–]/g,'-').replace(/[-+*/]+$/,'');
+ if(!s)return null;if(!/^-?\d*\.?\d+([-+*/]\d*\.?\d+)*$/.test(s))return NaN;
+ const t=s.match(/(^-)?\d*\.?\d+|[-+*/]/g);let sum=0,term=+t[0];
+ for(let i=1;i<t.length;i+=2){const o=t[i],n=+t[i+1];if(o==='*')term*=n;else if(o==='/')term=n?term/n:NaN;else{sum+=term;term=o==='-'?-n:n}}
+ const r=Math.round((sum+term)*100)/100;return Number.isFinite(r)?r:NaN;
+}
+const isSum=s=>/\d\s*[-+x×*÷/−]\s*\d/i.test(String(s||''));
+const baht=n=>'฿'+(Math.round(n*100)/100).toLocaleString('en-US');
+const said=s=>{const n=calc(s);return Number.isNaN(n)?'คิดไม่ได้ ใช้ตัวเลขกับ + − × ÷':n!=null&&isSum(s)?'= '+baht(n):''};
+const KEYS=['7','8','9','⌫','4','5','6','+','1','2','3','−','C','0','.','×'];
+function pad(id){
+ const old=$('pad'),was=old?.dataset.for;old?.remove();
+ for(const b of document.querySelectorAll('[data-kb]'))b.setAttribute('aria-expanded',false);
+ if(was===id||!id)return;
+ const box=$(id).closest('.qm');box.querySelector('[data-kb]').setAttribute('aria-expanded',true);
+ box.insertAdjacentHTML('beforeend',`<div class="pad" id="pad" data-for="${id}" role="group" aria-label="เครื่องคิดเลข">${KEYS.map(k=>`<button type="button" data-key="${k}" class="${/[⌫+−×C]/.test(k)?'op':''}">${k}</button>`).join('')}<button type="button" class="done" data-key="=">เสร็จ</button></div>`);
+}
+function key(k){
+ const p=$('pad'),i=$(p.dataset.for);
+ if(k==='='){pad(p.dataset.for);return}
+ i.value=k==='C'?'':k==='⌫'?i.value.slice(0,-1):i.value.replace(/[+−×\-*x]$/,m=>/[+−×]/.test(k)?'':m)+k;
+ i.closest('.qm').querySelector('output').textContent=said(i.value);
+}
 const lastSeen=f=>Object.entries(readLog().log).find(([,e])=>e.t.trim().toLowerCase()===f.t.trim().toLowerCase());
 let quick={};
 function seenPanel(f){
  const spots=[...new Set(f.at.map(a=>a.c))].flatMap(c=>SPOT[c]),last=lastSeen(f);
- quick={f,at:spots.length===1?spots[0][0]:'',top:false,spots};
+ quick={f,at:spots.length===1?spots[0][0]:'',top:false,pay:'',spots};
  return `<button id="seen" aria-expanded="false" aria-controls="seenp">${last?'ดูแล้ว '+FACE[last[1].r-1][1]:'ดูแล้ว'}</button><div class="seen" id="seenp" hidden>
-<p>${last?`ดูไปแล้ว${last[1].views.length>1?` ${last[1].views.length} ครั้ง ล่าสุด`:'เมื่อ'} ${short(last[1].day)} · <a href="diary.html#edit=${encodeURIComponent(last[0])}">แก้ใน Diary</a> หรือบันทึกครั้งใหม่ข้างล่าง`:'บันทึกลง Diary'} ค่าตั๋วกับค่าเดินทางใส่ต่อได้ใน Diary</p>
+<p>${last?`ดูไปแล้ว${last[1].views.length>1?` ${last[1].views.length} ครั้ง ล่าสุด`:'เมื่อ'} ${short(last[1].day)} · <a href="diary.html#edit=${encodeURIComponent(last[0])}">แก้ใน Diary</a> หรือบันทึกครั้งใหม่ข้างล่าง`:'บันทึกลง Diary'}</p>
 ${spots.length>1?`<div class="qrow" role="group" aria-label="ดูที่ไหน">${spots.map(s=>`<button class="qc" data-spot="${s[0]}" aria-pressed="false">${s[1]}</button>`).join('')}</div>`:''}
 <div class="qrow"><label class="qd">วันที่<input type="date" id="qday" value="${today}" max="${today}"></label><button class="qc top" id="qtop" aria-pressed="false">Top pick</button></div>
+<div class="qpay" role="group" aria-label="ค่าตั๋ว"><button class="qc" data-pay="mpass" aria-pressed="false">M Pass</button><button class="qc" data-pay="cash" aria-pressed="false">จ่ายเงิน</button></div>
+<div class="qm"><label for="qprice" id="qpl">ราคาตั๋ว</label><div class="row"><input id="qprice" inputmode="decimal" autocomplete="off" placeholder="เช่น 220 หรือ 2×180"><button class="kb" data-kb="qprice" aria-expanded="false" aria-label="เครื่องคิดเลข ราคาตั๋ว">🧮</button></div><output for="qprice"></output></div>
+<div class="qm"><label for="qtravel">ค่าเดินทาง</label><div class="row"><input id="qtravel" inputmode="decimal" autocomplete="off" placeholder="เช่น 17+17+45"><button class="kb" data-kb="qtravel" aria-expanded="false" aria-label="เครื่องคิดเลข ค่าเดินทาง">🧮</button></div><output for="qtravel"></output></div>
+<textarea id="qnote" maxlength="500" placeholder="โน้ตสั้นๆ (ไม่ต้องก็ได้)" aria-label="โน้ตสั้นๆ">${esc(last?.[1].note||'')}</textarea>
 <p id="qtip">แตะความรู้สึกเพื่อบันทึก</p>
 <div class="qrow" role="group" aria-label="ความรู้สึก">${FACE.map(x=>`<button class="qf" data-rate="${x[0]}" aria-label="${x[2]} บันทึกเลย" title="${x[2]}">${x[1]}</button>`).join('')}</div></div>`;
 }
@@ -214,19 +258,25 @@ function logSeen(r){
  const{f,at,spots,top}=quick,day=$('qday').value;
  if(spots.length>1&&!at){$('qtip').textContent='เลือกโรงที่ดูก่อน';$('qtip').classList.add('qwarn');return}
  if(!/^\d{4}-\d\d-\d\d$/.test(day)){$('qtip').textContent='เลือกวันที่ดูก่อน';$('qtip').classList.add('qwarn');return}
+ const px=$('qprice').value.trim(),tx=$('qtravel').value.trim(),pr=calc(px),tr=calc(tx),note=$('qnote').value.trim().slice(0,500);
+ if(Number.isNaN(pr)||Number.isNaN(tr)){$('qtip').textContent='ค่าตั๋วหรือค่าเดินทางคิดไม่ได้ ใช้ตัวเลขกับ + − × ÷';$('qtip').classList.add('qwarn');return}
+ const pay=quick.pay||(pr!=null?'cash':'');
  // a film already in the diary gets one more view; its face is the one just tapped
  const D=readLog(),had=lastSeen(f),id=had?had[0]:Date.now().toString(36)+Math.random().toString(36).slice(2,6),before=had?JSON.stringify(had[1]):null;
- const w={day};if(at)w.at=at;
+ const w={day};if(at)w.at=at;if(pay)w.pay=pay;
+ if(pr!=null&&(pr||pay==='cash'))w.price=Math.max(0,pr);if(pr&&isSum(px))w.px=px.slice(0,60);
+ if(tr)w.travel=Math.max(0,tr);if(tr&&isSum(tx))w.tx=tx.slice(0,60);
  const e=had?had[1]:{t:f.t,th:f.th||'',img:f.img||'',year:f.year?String(f.year):'',add:Date.now(),views:[]};
  for(const k of['th','img','year'])if(!e[k])delete e[k];
- e.r=r;if(top)e.top=true;else e.top=!!e.top;e.views.push(w);fin(e);
+ e.r=r;if(top)e.top=true;else e.top=!!e.top;if(note)e.note=note;else delete e.note;e.views.push(w);fin(e);
  D.log[id]=e;
  try{localStorage.setItem('films-diary',JSON.stringify(D))}catch{return toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้')}
  navigator.storage?.persist?.().catch(()=>{});
  $('seenp').hidden=true;$('seen').setAttribute('aria-expanded',false);$('seen').textContent='ดูแล้ว '+FACE[r-1][1];
  // the panel starts afresh for a next viewing
- quick.top=false;if(spots.length>1)quick.at='';for(const x of $('seenp').querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',false);
- toast(`บันทึก ${f.t}${e.views.length>1?` ครั้งที่ ${e.views.length}`:''} ${FACE[r-1][1]}${top?' · Top pick':''}`,'เลิกทำ',()=>{const d=readLog();if(before)d.log[id]=JSON.parse(before);else delete d.log[id];try{localStorage.setItem('films-diary',JSON.stringify(d))}catch{}if($('seen')&&quick.f===f){const l=lastSeen(f);$('seen').textContent=l?'ดูแล้ว '+FACE[l[1].r-1][1]:'ดูแล้ว'}toast('เอาออกแล้ว')});
+ quick.top=false;quick.pay='';if(spots.length>1)quick.at='';for(const x of $('seenp').querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',false);
+ pad(null);for(const i of['qprice','qtravel']){$(i).value='';$(i).closest('.qm').querySelector('output').textContent=''}$('qpl').textContent='ราคาตั๋ว';
+ toast(`บันทึก ${f.t}${e.views.length>1?` ครั้งที่ ${e.views.length}`:''} ${FACE[r-1][1]}${top?' · Top pick':''}${pay==='mpass'?' · M Pass':w.price!=null?' · '+baht(w.price):''}`,'เลิกทำ',()=>{const d=readLog();if(before)d.log[id]=JSON.parse(before);else delete d.log[id];try{localStorage.setItem('films-diary',JSON.stringify(d))}catch{}if($('seen')&&quick.f===f){const l=lastSeen(f);$('seen').textContent=l?'ดูแล้ว '+FACE[l[1].r-1][1]:'ดูแล้ว'}toast('เอาออกแล้ว')});
 }
 let timer,undo=null;
 function toast(text,label,run){
@@ -296,11 +346,15 @@ document.addEventListener('click',e=>{
  else if(b.id==='seen'){const open=$('seenp').hidden;$('seenp').hidden=!open;b.setAttribute('aria-expanded',open);if(open&&$('pick')){$('pick').hidden=true;$('cal').setAttribute('aria-expanded',false)}}
  else if(s.spot){quick.at=s.spot;for(const x of document.querySelectorAll('[data-spot]'))x.setAttribute('aria-pressed',x===b);$('qtip').textContent='แตะความรู้สึกเพื่อบันทึก';$('qtip').classList.remove('qwarn')}
  else if(b.id==='qtop'){quick.top=!quick.top;b.setAttribute('aria-pressed',quick.top)}
+ else if(s.pay){quick.pay=quick.pay===s.pay?'':s.pay;for(const x of document.querySelectorAll('[data-pay]'))x.setAttribute('aria-pressed',x.dataset.pay===quick.pay);$('qpl').textContent=quick.pay==='mpass'?'จ่ายเพิ่มจาก M Pass (ถ้ามี)':'ราคาตั๋ว'}
+ else if(s.kb)pad(s.kb);
+ else if(s.key)key(s.key);
  else if(s.rate)logSeen(+s.rate);
  else if(b.id==='undo'){const f=undo;$('toast').hidePopover();f?.()}
  else if(s.h){const t=F[s.h].t,on=mine[t]!=='want';if(on)mine[t]='want';else delete mine[t];keep();b.setAttribute('aria-pressed',on)}
 });
 $('q').addEventListener('input',draw);
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='qprice'||t.id==='qtravel')t.closest('.qm').querySelector('output').textContent=said(t.value)});
 // a tap beside the sheet closes it
 $('dlg').addEventListener('click',e=>{if(e.target===$('dlg'))$('dlg').close()});
 fetch('info.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{INFO=j}).catch(()=>{});
