@@ -50,8 +50,8 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
 .sep{flex:none;width:1px;margin:8px 2px;background:var(--line)}
 
 /* a month: its numbers, then its posters */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 10px}
-@media(min-width:620px){.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:24px 16px}}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:18px 12px}}
 .month{margin-top:22px}
 .month h2,.yr h2{margin:0;font-size:21px;font-weight:700}
 .month h2 small,h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
@@ -62,16 +62,16 @@ h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
 /* a film is its poster: the face and the shortlist ribbon sit on it, a few words below */
 .card{position:relative}
 .card>button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
-.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--box)}
-.poster b{padding:9px;font-size:14px;line-height:1.25;overflow-wrap:anywhere}
+.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--box)}
+.poster b{padding:6px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card>button:active .poster{opacity:.75}
-.face1{position:absolute;right:6px;bottom:6px;z-index:1;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#0a1430d9;box-shadow:0 0 0 2px currentColor;font-size:21px;line-height:1}
-.rib{position:absolute;left:0;top:10px;z-index:1;padding:3px 10px 3px 8px;border-radius:0 8px 8px 0;background:var(--top);color:#2b2000;font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 2px 6px #0007}
+.face1{position:absolute;right:4px;bottom:4px;z-index:1;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0a1430d9;box-shadow:0 0 0 1.5px currentColor;font-size:16px;line-height:1}
+.rib{position:absolute;left:0;top:7px;z-index:1;padding:2px 7px 2px 5px;border-radius:0 6px 6px 0;background:var(--top);color:#2b2000;font-size:10.5px;font-weight:700;line-height:1.4;box-shadow:0 2px 6px #0007}
 .r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}.r5{color:var(--r5)}
 .rib.hm{background:var(--hm);color:#1b2440}
-.card h3{margin:7px 0 1px;font-size:14.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.card .meta{color:var(--soft);font-size:13px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card h3{margin:5px 0 1px;font-size:12.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .meta{color:var(--soft);font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* the shortlist: one year at a time */
 .yr{margin-top:18px}
@@ -147,8 +147,9 @@ footer a{color:inherit}
 .keep .field{flex:1 1 220px;height:46px;font-size:15px}
 
 /* a film seen more than once: how often, on its poster */
-.cnt{position:absolute;right:6px;top:10px;z-index:1;padding:2px 8px;border-radius:8px;background:#0a1430d9;font-size:12px;font-weight:700;line-height:1.5}
-.rib~.cnt{top:44px} /* under the ribbon, which can be as wide as the poster */
+.cnt{position:absolute;right:4px;top:7px;z-index:1;padding:1px 5px;border-radius:6px;background:#0a1430d9;font-size:10px;font-weight:700;line-height:1.5}
+.rib~.cnt{top:31px} /* under the ribbon, which can be as wide as the poster */
+.cnt{white-space:nowrap}
 /* each time a film was seen, folded to one line once filled in */
 .view{margin-bottom:8px;border-radius:12px;background:#0e1a3a}
 .view>summary{display:flex;gap:10px;align-items:baseline;min-height:48px;padding:12px 14px;color:var(--ink);list-style:none;cursor:pointer}
