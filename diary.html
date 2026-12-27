@@ -436,12 +436,12 @@ month(){
   const year=Y,every=all();
   const of=every.filter(x=>x[1].views.some(w=>w.day.startsWith(year))),l=of.filter(pass);
   if(!of.length)return`<div class="none">ยังไม่ได้ดูหนังในปี ${ce(year)}</div>`;
-  const by=(a,b)=>rank(b[1].r)-rank(a[1].r)||(a[1].day<b[1].day?-1:1),c=l.filter(x=>x[1].top).sort(by),h=l.filter(x=>x[1].hm).sort(by),great=l.filter(x=>!x[1].top&&!x[1].hm&&x[1].r===4);
+  const by=(a,b)=>rank(b[1].r)-rank(a[1].r)||(a[1].day<b[1].day?-1:1),c=l.filter(x=>x[1].top).sort(by),h=l.filter(x=>x[1].hm).sort(by),great=l.filter(x=>!x[1].top&&!x[1].hm&&x[1].r===4&&+x[1].year>=+year-1&&+x[1].year<=+year); // only films of this year or the year before: the old ones are not weighed for the year's list
   const nw=of.filter(x=>x[1].views.some(w=>w.day.startsWith(year)&&age(x[1],w.day)==='new')).length,od=of.filter(x=>x[1].views.some(w=>w.day.startsWith(year)&&age(x[1],w.day)==='old')).length;
   return`<section class="yr"><h2>${SHORT} ปี ${ce(year)}<small>${c.length} เรื่อง</small></h2><p class="dim">เรื่องที่เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี · ปีนี้ดูไป ${of.length} เรื่อง${nw||od?` · หนังใหม่ ${nw} · หนังเก่า ${od}`:''}</p>
 ${c.length?`<div class="grid">${c.map(x=>card(x)).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มี ${SHORT} ในปีนี้<br>เลือก "${SHORT}" ตอนบันทึกหนัง`}</div>`}
 ${h.length?`<h3>${HON}<small class="dim" style="font-weight:400"> ${h.length} เรื่อง</small></h3><p class="dim">ชั้นรองลงมาจาก ${SHORT}</p><div class="grid">${h.map(x=>card(x)).join('')}</div>`:''}
-${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHORT} หรือ ${HON1}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเลือก "${SHORT}" หรือ "${HON1}"</p><div class="grid">${great.map(x=>card(x)).join('')}</div>`:''}</section>`;
+${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHORT} หรือ ${HON1}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">เฉพาะหนังปี ${year-1} และ ${year} ที่ดูในปีนี้ แตะโปสเตอร์แล้วเลือก "${SHORT}" หรือ "${HON1}"</p><div class="grid">${great.map(x=>card(x)).join('')}</div>`:''}</section>`;
  },
  // THE COSTS of a round of M Pass, or of days picked: what the tickets cost each, and the travel apart
  cost(){
