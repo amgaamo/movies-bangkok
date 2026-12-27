@@ -246,7 +246,7 @@ const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.�
 const MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
 const short=s=>{const[,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]};
 const dm=s=>s.slice(8)+'/'+s.slice(5,7); // 12/01, as the person writes a day
-const be=y=>+y+543; // the year as Thai people write it: 2026 is 2569
+const ce=y=>+y; // the year as shown: the Christian era, 2026
 const toD=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const addDay=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return iso(d)};
 const addMonth=s=>{const[y,m,d]=s.split('-').map(Number);return iso(new Date(y,m,Math.min(d,new Date(y,m+1,0).getDate())))};
@@ -343,7 +343,7 @@ function rounds(){
  return out;
 }
 const roundOf=day=>rounds().find(c=>!c.skip&&c.from<=day&&day<=c.to);
-const dmy=s=>dm(s)+'/'+String(be(s.slice(0,4))).slice(2);
+const dmy=s=>dm(s)+'/'+String(ce(s.slice(0,4))).slice(2);
 // the plan that renews: the latest, unless it was stopped
 const live=()=>{const p=MP.plans.at(-1);return p&&!p.end?p:null};
 
@@ -395,7 +395,7 @@ function yearSum(){
  const rate={1:0,2:0,3:0,4:0,5:0},n={},ag={new:0,old:0};
  for(const e of l){rate[e.r]++;const a=age(e,Y+'-01-01');if(a)ag[a]++;for(const w of e.views)if(w.day.startsWith(Y)){const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
  const top=l.filter(e=>e.top).length,hm=l.filter(e=>e.hm).length;
- return`<section class="ysum"><h2>ปี ${be(Y)}<small>สรุปทั้งปี</small></h2><div class="tiles">
+ return`<section class="ysum"><h2>ปี ${ce(Y)}<small>สรุปทั้งปี</small></h2><div class="tiles">
 <div class="tile big"><small>ดูไป</small><b>${l.length} เรื่อง</b><small>${st.ws.length} ครั้ง${ag.new||ag.old?` · หนังใหม่ ${ag.new} · หนังเก่า ${ag.old}`:''}</small></div>
 <div class="tile"><small>ค่าตั๋วรวม</small><b>${baht(st.total)}</b><small>${st.known?`เฉลี่ยใบละ ${baht(st.total/st.known)} จาก ${st.known} ใบ`:'ยังไม่ได้ใส่ค่าตั๋ว'}</small></div>
 <div class="tile"><small>ค่าเดินทาง</small><b>${baht(st.travel)}</b><small>รวมกับค่าตั๋ว ${baht(st.total+st.travel)}</small></div>
@@ -408,26 +408,26 @@ function yearSum(){
 let BK=read('films-backup',{});if(typeof BK!=='object'||!BK)BK={};
 function nag(){
  const t=today();if(!Object.keys(D.log).length||BK.wait>t)return'';
- const days=BK.at?Math.round((toD(t)-toD(BK.at))/864e5):0,why=!BK.at?'ยังไม่เคยเซฟไฟล์สำรอง':BK.at.slice(0,4)<t.slice(0,4)?`ขึ้นปีใหม่แล้ว เซฟไฟล์สำรองเก็บปี ${be(BK.at.slice(0,4))} ไว้`:days>30?`ไม่ได้เซฟไฟล์สำรองมา ${days} วัน`:'';
+ const days=BK.at?Math.round((toD(t)-toD(BK.at))/864e5):0,why=!BK.at?'ยังไม่เคยเซฟไฟล์สำรอง':BK.at.slice(0,4)<t.slice(0,4)?`ขึ้นปีใหม่แล้ว เซฟไฟล์สำรองเก็บปี ${ce(BK.at.slice(0,4))} ไว้`:days>30?`ไม่ได้เซฟไฟล์สำรองมา ${days} วัน`:'';
  return why?`<div class="note" role="status"><p>${why} บันทึกนี้อยู่ในเครื่องนี้เท่านั้น ถ้าล้างข้อมูลเบราว์เซอร์จะหายไป</p><button class="btn main" id="out2">เซฟไฟล์สำรอง</button><button class="btn" id="later">ไว้ทีหลัง</button></div>`:'';
 }
 const VIEW={
 month(){
   if(!Object.keys(D.log).length)return`<div class="none">ยังไม่มีหนังที่บันทึกไว้<br><br><button class="btn main" id="first">บันทึกเรื่องแรก</button></div>`;
   const every=all().filter(x=>x[1].views.some(inYear)),head=nag()+(busy()?'':yearSum());
-  if(!every.length)return head+`<div class="none">ยังไม่ได้ดูหนังในปี ${be(Y)}<br><br><button class="btn main" id="first">บันทึกเรื่องแรกของปี</button></div>`;
+  if(!every.length)return head+`<div class="none">ยังไม่ได้ดูหนังในปี ${ce(Y)}<br><br><button class="btn main" id="first">บันทึกเรื่องแรกของปี</button></div>`;
   const l=every.filter(pass);if(!l.length)return head+'<div class="none">ไม่มีเรื่องที่ตรงกับตัวกรอง</div>';
   // a film is in every month it was seen in, with the days of that month
   const M={};
   for(const x of l)for(const w of x[1].views){if(!inYear(w)||F.at&&w.at!==F.at||F.age&&age(x[1],w.day)!==F.age)continue;const m=M[w.day.slice(0,7)]??=new Map();if(!m.has(x[0]))m.set(x[0],[x,[]]);m.get(x[0])[1].push(w)}
   const ks=Object.keys(M).sort().reverse(),many=F.all&&words();
   // a jump to each month, when there are a few
-  const jump=ks.length>2?`<div class="chips mj" role="group" aria-label="ไปที่เดือน">${ks.map(k=>`<button class="chip" data-jump="${k}">${MO[+k.slice(5)-1]}${many?' '+String(be(k.slice(0,4))).slice(2):''}</button>`).join('')}</div>`:'';
-  return head+(busy()?`<p class="dim" style="margin:14px 0 0">ตรงตัวกรอง ${l.length} จาก ${every.length} เรื่อง${many?' ทุกปี':' ในปี '+be(Y)}</p>`:'')+jump+ks.map(k=>{
+  const jump=ks.length>2?`<div class="chips mj" role="group" aria-label="ไปที่เดือน">${ks.map(k=>`<button class="chip" data-jump="${k}">${MO[+k.slice(5)-1]}${many?' '+String(ce(k.slice(0,4))).slice(2):''}</button>`).join('')}</div>`:'';
+  return head+(busy()?`<p class="dim" style="margin:14px 0 0">ตรงตัวกรอง ${l.length} จาก ${every.length} เรื่อง${many?' ทุกปี':' ในปี '+ce(Y)}</p>`:'')+jump+ks.map(k=>{
    const m=[...M[k].values()].sort((a,b)=>a[1].at(-1).day<b[1].at(-1).day?1:-1),[y,mo]=k.split('-'),n={},rate={1:0,2:0,3:0,4:0,5:0},ag={new:0,old:0};let times=0;
    for(const[[,e],ws]of m){rate[e.r]++;const a=age(e,ws[0].day);if(a)ag[a]++;for(const w of ws){times++;const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
    const top=m.filter(x=>x[0][1].top).length,hm=m.filter(x=>x[0][1].hm).length;
-   return`<section class="month" id="m-${k}"><h2>${MONTH[+mo-1]} ${be(y)}<small>${m.length} เรื่อง${times>m.length?` · ดู ${times} ครั้ง`:''}</small></h2>
+   return`<section class="month" id="m-${k}"><h2>${MONTH[+mo-1]} ${ce(y)}<small>${m.length} เรื่อง${times>m.length?` · ดู ${times} ครั้ง`:''}</small></h2>
 <div class="mix" role="img" aria-label="${DOWN.filter(r=>rate[r]).map(r=>RATE[r][0]+' '+rate[r]).join(', ')}">${DOWN.map(r=>rate[r]?`<i style="width:${rate[r]/m.length*100}%;background:var(--r${r})"></i>`:'').join('')}</div>
 <p class="sum">${Object.entries(n).sort((a,b)=>b[1]-a[1]).map(([p,c])=>esc(p)+' '+c).join(' · ')}${top?` · ${SHORT} ${top}`:''}${hm?` · ${HON1} ${hm}`:''}${ag.new||ag.old?`<br>${[ag.new&&'หนังใหม่ '+ag.new,ag.old&&'หนังเก่า '+ag.old].filter(Boolean).join(' · ')}`:''}</p>
 <div class="grid">${m.map(([x,ws])=>card(x,ws)).join('')}</div></section>`}).join('');
@@ -435,10 +435,10 @@ month(){
  top(){
   const year=Y,every=all();
   const of=every.filter(x=>x[1].views.some(w=>w.day.startsWith(year))),l=of.filter(pass);
-  if(!of.length)return`<div class="none">ยังไม่ได้ดูหนังในปี ${be(year)}</div>`;
+  if(!of.length)return`<div class="none">ยังไม่ได้ดูหนังในปี ${ce(year)}</div>`;
   const by=(a,b)=>rank(b[1].r)-rank(a[1].r)||(a[1].day<b[1].day?-1:1),c=l.filter(x=>x[1].top).sort(by),h=l.filter(x=>x[1].hm).sort(by),great=l.filter(x=>!x[1].top&&!x[1].hm&&x[1].r===4);
   const nw=of.filter(x=>x[1].views.some(w=>w.day.startsWith(year)&&age(x[1],w.day)==='new')).length,od=of.filter(x=>x[1].views.some(w=>w.day.startsWith(year)&&age(x[1],w.day)==='old')).length;
-  return`<section class="yr"><h2>${SHORT} ปี ${be(year)}<small>${c.length} เรื่อง</small></h2><p class="dim">เรื่องที่เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี · ปีนี้ดูไป ${of.length} เรื่อง${nw||od?` · หนังใหม่ ${nw} · หนังเก่า ${od}`:''}</p>
+  return`<section class="yr"><h2>${SHORT} ปี ${ce(year)}<small>${c.length} เรื่อง</small></h2><p class="dim">เรื่องที่เก็บไว้พิจารณาตอนจัดท็อปลิสต์ของปี · ปีนี้ดูไป ${of.length} เรื่อง${nw||od?` · หนังใหม่ ${nw} · หนังเก่า ${od}`:''}</p>
 ${c.length?`<div class="grid">${c.map(x=>card(x)).join('')}</div>`:`<div class="none">${busy()?'ไม่มีเรื่องที่ตรงกับตัวกรอง':`ยังไม่มี ${SHORT} ในปีนี้<br>เลือก "${SHORT}" ตอนบันทึกหนัง`}</div>`}
 ${h.length?`<h3>${HON}<small class="dim" style="font-weight:400"> ${h.length} เรื่อง</small></h3><p class="dim">ชั้นรองลงมาจาก ${SHORT}</p><div class="grid">${h.map(x=>card(x)).join('')}</div>`:''}
 ${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHORT} หรือ ${HON1}<small class="dim" style="font-weight:400"> ${great.length} เรื่อง</small></h3><p class="dim">แตะโปสเตอร์แล้วเลือก "${SHORT}" หรือ "${HON1}"</p><div class="grid">${great.map(x=>card(x)).join('')}</div>`:''}</section>`;
@@ -453,9 +453,9 @@ ${great.length?`<h3>${RATE[4][1]} แต่ยังไม่เป็น ${SHOR
   const parts=[fee&&'M Pass '+baht(fee),extra&&'จ่ายเพิ่ม '+baht(extra),cash.length&&`ตั๋วจ่ายเงิน ${cash.length} ใบ `+baht(paid)].filter(Boolean).join(' + ');
   // the rounds of the year shown, the whole year, or days picked
   const chip=c=>`<button class="chip" data-cy="${c.from}" aria-pressed="${rg.c===c.from}">${dm(c.from)} – ${dm(c.to)}${c.skip?' · ข้าม':''}</button>`;
-  return`<div class="chips" role="group" aria-label="เลือกรอบ" style="margin-top:14px;flex-wrap:wrap">${ry.map(chip).join('')}<button class="chip" data-cy="year" aria-pressed="${!!rg.yr}">ทั้งปี ${be(Y)}</button><button class="chip" data-cy="" aria-pressed="${!rg.c&&!rg.yr}">เลือกวันเอง</button></div>
+  return`<div class="chips" role="group" aria-label="เลือกรอบ" style="margin-top:14px;flex-wrap:wrap">${ry.map(chip).join('')}<button class="chip" data-cy="year" aria-pressed="${!!rg.yr}">ทั้งปี ${ce(Y)}</button><button class="chip" data-cy="" aria-pressed="${!rg.c&&!rg.yr}">เลือกวันเอง</button></div>
 ${rg.c||rg.yr?'':`<div class="keep"><label class="qd">ตั้งแต่<input type="date" id="ra" value="${a}"></label><label class="qd">ถึง<input type="date" id="rb" value="${b}"></label></div>`}
-<section class="yr"><h2>${rg.yr?'ทั้งปี '+be(Y):dm(a)+' – '+dm(b)}<small>${rg.yr?`M Pass ${fees.length} รอบ`:a.slice(0,4)===b.slice(0,4)?be(a.slice(0,4)):be(a.slice(0,4))+'–'+be(b.slice(0,4))}${cy?cy.skip?' · ข้ามรอบนี้ ไม่ได้ซื้อ M Pass':' · รอบ M Pass '+baht(cy.price):''}</small></h2>
+<section class="yr"><h2>${rg.yr?'ทั้งปี '+ce(Y):dm(a)+' – '+dm(b)}<small>${rg.yr?`M Pass ${fees.length} รอบ`:a.slice(0,4)===b.slice(0,4)?ce(a.slice(0,4)):ce(a.slice(0,4))+'–'+ce(b.slice(0,4))}${cy?cy.skip?' · ข้ามรอบนี้ ไม่ได้ซื้อ M Pass':' · รอบ M Pass '+baht(cy.price):''}</small></h2>
 ${cy?`<button class="link" id="skip">${cy.skip?'ซื้อ M Pass รอบนี้':'รอบนี้ไม่ได้ซื้อ M Pass (ข้ามรอบ)'}</button>`:''}
 ${ws.length?`<div class="tiles">
 <div class="tile big"><small>ค่าตั๋วเฉลี่ย</small><b>${known?baht(total/known):'–'}</b><small>ต่อใบ จาก ${known} ใบ</small></div>
@@ -473,8 +473,8 @@ ${lost?`<p class="warn" style="margin:0 0 10px">ใช้ M Pass ${lost} คร�
 };
 function draw(){
  const ys=yearList();if(!ys.includes(Y))Y=ys[0];
- $('yrs').innerHTML=ys.map(y=>`<button class="chip" data-yr="${y}" aria-pressed="${y===Y}">${be(y)}${y===today().slice(0,4)?' · ปีนี้':''}</button>`).join('');
- $('outy').textContent='เซฟเฉพาะปี '+be(Y);
+ $('yrs').innerHTML=ys.map(y=>`<button class="chip" data-yr="${y}" aria-pressed="${y===Y}">${ce(y)}${y===today().slice(0,4)?' · ปีนี้':''}</button>`).join('');
+ $('outy').textContent='เซฟเฉพาะปี '+ce(Y);
  filters();$('view').innerHTML=VIEW[v]();
  for(const b of document.querySelectorAll('nav [data-v]'))b.setAttribute('aria-pressed',b.dataset.v===v);
 }
@@ -663,7 +663,7 @@ function out(y){
  let log=D.log;
  if(y){log={};for(const[id,e]of Object.entries(D.log)){const vs=e.views.filter(w=>w.day.startsWith(y));if(vs.length)log[id]={...e,views:vs}}}
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:2,log,mpass:MP,...(y?{year:y}:{})})],{type:'application/json'}));
- a.download=y?`films-diary-${be(y)}.json`:'films-diary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+ a.download=y?`films-diary-${ce(y)}.json`:'films-diary-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
  if(!y){BK={at:today()};try{localStorage.setItem('films-backup',JSON.stringify(BK))}catch{}draw()}
 }
 // a backup is added to what is here: nothing is taken away. It may be of v:1 (one view per entry) or v:2
