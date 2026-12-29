@@ -376,7 +376,7 @@ function filters(){
 <div class="chips" aria-label="ความรู้สึก">${DOWN.map(r=>c(`data-r="${r}"`,face(r),F.r.has(r),'face')).join('')}${v==='month'?`<span class="sep"></span>${c('data-top="1"',SHORT,F.top,'short')}${c('data-hm="1"',HON1,F.hm,'short hm')}`:''}<span class="sep"></span>${Object.entries(AGE).map(([k,w])=>c(`data-age="${k}"`,w,F.age===k)).join('')}${words()&&v==='month'?`<span class="sep"></span>${c('id="every"','ค้นทุกปี',F.all)}`:''}${busy()?c('id="clear"','ล้างตัวกรอง',false,'clear'):''}</div>`;
 }
 // the money of one view, in words
-const ticket=x=>x.pay==='mpass'?'M Pass'+(x.price?' + '+baht(x.price):''):x.pay==='cash'?baht(x.price||0):'';
+const ticket=x=>x.pay==='mpass'?'M Pass'+(x.price?' + '+baht(x.price):''):x.pay==='cash'?(x.price!=null?baht(x.price):'จ่ายเงิน · ไม่ใส่ราคา'):'';
 let rg=null; // the days the costs page shows: {a, b, c (the round's first day, '' else), yr (the whole year), y (the year it was picked in)}
 // THE MONEY of the days a to b. rc: one round of M Pass; else every round that starts in those days is paid for
 function stats(a,b,rc){
@@ -384,7 +384,8 @@ function stats(a,b,rc){
  for(const[id,e]of Object.entries(D.log))e.views.forEach((w,i)=>{if(a<=w.day&&w.day<=b)ws.push({id,i,e,w})});
  ws.sort((x,y)=>x.w.day<y.w.day?1:x.w.day>y.w.day?-1:0);
  const fees=rs.filter(c=>!c.skip&&(rc?c.from===rc:a<=c.from&&c.from<=b)),fee=fees.reduce((s,c)=>s+c.price,0);
- const mp=ws.filter(x=>x.w.pay==='mpass'),cash=ws.filter(x=>x.w.pay==='cash'),known=mp.length+cash.length;
+ // the average counts M Pass tickets and paid tickets with a price; a paid ticket with no price is left out, as is a view with nothing
+ const mp=ws.filter(x=>x.w.pay==='mpass'),cash=ws.filter(x=>x.w.pay==='cash'&&x.w.price!=null),known=mp.length+cash.length;
  const sum=l=>l.reduce((s,x)=>s+(+x.w.price||0),0),extra=sum(mp),paid=sum(cash);
  return{ws,fees,fee,mp,cash,known,none:ws.length-known,extra,paid,total:fee+extra+paid,travel:ws.reduce((s,x)=>s+(+x.w.travel||0),0)};
 }
@@ -532,7 +533,7 @@ function form(id,pre={}){
  if(!id)joins();
 }
 // the views, drawn again from VS. sync() first keeps what was typed
-const vsum=x=>[DAY.test(x.day)?short(x.day):'',place(x,1),ticket({pay:x.pay||(calc(x.price)?'cash':''),price:calc(x.price)||0}),calc(x.travel)?'เดินทาง '+baht(calc(x.travel)):''].filter(Boolean).join(' · ');
+const vsum=x=>[DAY.test(x.day)?short(x.day):'',place(x,1),ticket({pay:x.pay||(calc(x.price)!=null?'cash':''),price:Number.isNaN(calc(x.price))?null:calc(x.price)}),calc(x.travel)?'เดินทาง '+baht(calc(x.travel)):''].filter(Boolean).join(' · ');
 function views(){
  $('vs').innerHTML=VS.map((x,i)=>`<details class="view" data-k="${x.k}" ${x.open?'open':''}><summary><b>ครั้งที่ ${i+1}</b><span>${esc(vsum(x))}</span></summary><div class="vb">
 <label class="lab" for="d${x.k}">วันที่ดู</label><input class="field" id="d${x.k}" data-f="day" type="date" max="${today()}" value="${esc(x.day)}">
