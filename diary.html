@@ -268,7 +268,7 @@ const age=(e,day)=>e.year?(+e.year>=+day.slice(0,4)-1?'new':'old'):'';
 const AGE={new:'หนังใหม่',old:'หนังเก่า'};
 
 // WHAT IS SAVED. It lives only on this device: keep its form.
-// films-diary: {v:2, log:{id:{t, th, img, year (first shown, from TMDB), tmdb, r (1-5, see RATE), top, hm (Honorable mention; never with top), note, add, views:[VIEW], day, at, other}}}
+// films-diary: {v:2, log:{id:{t, th, img, year (first shown, from TMDB), tmdb, r (1-5, see RATE; none when not given), top, hm (Honorable mention; never with top), note, add, views:[VIEW], day, at, other}}}
 //  One film is one entry, however often it was seen. The feeling and Top pick belong to the film.
 //  VIEW: {day, at (a PLACE key), other (the place, for 'else'), pay ('mpass' or 'cash'), price (baht: the ticket, or what was paid on top of M Pass), px (the sum as typed, e.g. 2×180), travel (baht), tx (the sum as typed)}
 //  day, at and other on the film repeat its latest view, for older copies of the Movies page.
@@ -352,7 +352,7 @@ const place=(e,s)=>e.at==='else'?(e.other||'ที่อื่น'):P[e.at]?.[s?
 // a film's card. vs: the views to show under it (a month's), else its latest
 const card=([id,e],vs)=>{
  vs=vs||[e.views.at(-1)];const n=e.views.length,l=vs.at(-1),days=vs.map(v=>short(v.day)).join(', ');
- return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(e.t)}, ${RATE[e.r][0]}${e.top?', '+SHORT:e.hm?', '+HON:''}${e.year?', หนังปี '+e.year:''}, ดู ${n} ครั้ง ${e.views.map(v=>short(v.day)).join(' ')} ${esc(place(l))}. แตะเพื่อแก้">${poster(e)}${e.top?`<span class="rib" aria-hidden="true">${SHORT}</span>`:e.hm?`<span class="rib hm" aria-hidden="true">${HON1}</span>`:''}${n>1?`<span class="cnt" aria-hidden="true">ดู ${n} ครั้ง</span>`:''}<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span></button>
+ return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(e.t)}, ${e.r?RATE[e.r][0]:'ยังไม่ใส่ความรู้สึก'}${e.top?', '+SHORT:e.hm?', '+HON:''}${e.year?', หนังปี '+e.year:''}, ดู ${n} ครั้ง ${e.views.map(v=>short(v.day)).join(' ')} ${esc(place(l))}. แตะเพื่อแก้">${poster(e)}${e.top?`<span class="rib" aria-hidden="true">${SHORT}</span>`:e.hm?`<span class="rib hm" aria-hidden="true">${HON1}</span>`:''}${n>1?`<span class="cnt" aria-hidden="true">ดู ${n} ครั้ง</span>`:''}${e.r?`<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span>`:''}</button>
 <h3 aria-hidden="true">${esc(e.t)}</h3><span class="meta" aria-hidden="true">${days}${place(l,1)?' · '+esc(place(l,1)):''}${e.year?' · '+esc(e.year):''}</span></div>`};
 const all=()=>Object.entries(D.log).sort((a,b)=>a[1].day<b[1].day?1:a[1].day>b[1].day?-1:b[1].add-a[1].add);
 
@@ -393,7 +393,7 @@ function yearSum(){
  const st=stats(Y+'-01-01',Y+'-12-31'),l=Object.values(D.log).filter(e=>e.views.some(w=>w.day.startsWith(Y)));
  if(!l.length)return'';
  const rate={1:0,2:0,3:0,4:0,5:0},n={},ag={new:0,old:0};
- for(const e of l){rate[e.r]++;const a=age(e,Y+'-01-01');if(a)ag[a]++;for(const w of e.views)if(w.day.startsWith(Y)){const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
+ for(const e of l){if(e.r)rate[e.r]++;const a=age(e,Y+'-01-01');if(a)ag[a]++;for(const w of e.views)if(w.day.startsWith(Y)){const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
  const top=l.filter(e=>e.top).length,hm=l.filter(e=>e.hm).length;
  return`<section class="ysum"><h2>ปี ${ce(Y)}<small>สรุปทั้งปี</small></h2><div class="tiles">
 <div class="tile big"><small>ดูไป</small><b>${l.length} เรื่อง</b><small>${st.ws.length} ครั้ง${ag.new||ag.old?` · หนังใหม่ ${ag.new} · หนังเก่า ${ag.old}`:''}</small></div>
@@ -425,7 +425,7 @@ month(){
   const jump=ks.length>2?`<div class="chips mj" role="group" aria-label="ไปที่เดือน">${ks.map(k=>`<button class="chip" data-jump="${k}">${MO[+k.slice(5)-1]}${many?' '+String(ce(k.slice(0,4))).slice(2):''}</button>`).join('')}</div>`:'';
   return head+(busy()?`<p class="dim" style="margin:14px 0 0">ตรงตัวกรอง ${l.length} จาก ${every.length} เรื่อง${many?' ทุกปี':' ในปี '+ce(Y)}</p>`:'')+jump+ks.map(k=>{
    const m=[...M[k].values()].sort((a,b)=>a[1].at(-1).day<b[1].at(-1).day?1:-1),[y,mo]=k.split('-'),n={},rate={1:0,2:0,3:0,4:0,5:0},ag={new:0,old:0};let times=0;
-   for(const[[,e],ws]of m){rate[e.r]++;const a=age(e,ws[0].day);if(a)ag[a]++;for(const w of ws){times++;const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
+   for(const[[,e],ws]of m){if(e.r)rate[e.r]++;const a=age(e,ws[0].day);if(a)ag[a]++;for(const w of ws){times++;const p=place(w,1);if(p)n[p]=(n[p]||0)+1}}
    const top=m.filter(x=>x[0][1].top).length,hm=m.filter(x=>x[0][1].hm).length;
    return`<section class="month" id="m-${k}"><h2>${MONTH[+mo-1]} ${ce(y)}<small>${m.length} เรื่อง${times>m.length?` · ดู ${times} ครั้ง`:''}</small></h2>
 <div class="mix" role="img" aria-label="${DOWN.filter(r=>rate[r]).map(r=>RATE[r][0]+' '+rate[r]).join(', ')}">${DOWN.map(r=>rate[r]?`<i style="width:${rate[r]/m.length*100}%;background:var(--r${r})"></i>`:'').join('')}</div>
@@ -522,7 +522,7 @@ function form(id,pre={}){
 <fieldset><label class="lab" for="t">ชื่อหนัง</label><input class="field" id="t" name="t" list="names" autocomplete="off" value="${esc(e.t)}" placeholder="พิมพ์ชื่อไทยหรืออังกฤษ" required>
 <datalist id="names">${FILMS.map(x=>`<option value="${esc(x.t)}">${x.th?esc(x.th):''}</option>`).join('')}</datalist><div id="pk"></div><div class="hits" id="hits"></div><p class="look" id="dup" hidden></p></fieldset>
 <fieldset><legend>ดูเมื่อไหร่ ที่ไหน จ่ายเท่าไหร่</legend><div id="vs"></div><button type="button" class="btn more" id="more">+ ดูเรื่องนี้อีกครั้ง</button></fieldset>
-<fieldset><legend>ดูจบแล้วรู้สึกยังไง</legend><div class="opts four">${ORDER.map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}" title="${RATE[r][0]}">${face(r)}</span></label>`).join('')}</div></fieldset>
+<fieldset><legend>ดูจบแล้วรู้สึกยังไง <span class="dim">(ไม่ต้องก็ได้)</span></legend><div class="opts four">${ORDER.map(r=>`<label><input type="radio" name="r" value="${r}" ${e.r===r?'checked':''}><span class="choice r${r}" title="${RATE[r][0]}">${face(r)}</span></label>`).join('')}</div><button type="button" class="link" id="norate">ไม่ใส่ความรู้สึก</button></fieldset>
 <p class="warn" id="warn" hidden></p>
 <fieldset><legend>เก็บไว้จัดท็อปลิสต์ของปี</legend><div class="opts">${[['','ไม่เก็บ',''],['top',SHORT,'pt'],['hm',HON,'ph']].map(([k,w,c])=>`<label><input type="radio" name="pick" value="${k}" ${(k==='top'?e.top:k==='hm'?e.hm:!e.top&&!e.hm)?'checked':''}><span class="choice ${c}">${w}</span></label>`).join('')}</div></fieldset>
 <fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" name="note" maxlength="500">${esc(e.note||'')}</textarea></fieldset>
@@ -594,7 +594,7 @@ function key(k){
 }
 function submit(ev){
  ev.preventDefault();sync();const fm=new FormData($('f')),t=String(fm.get('t')||'').trim(),r=+fm.get('r');
- const miss=[!t&&'ชื่อหนัง',VS.some(x=>!DAY.test(x.day))&&'วันที่ดู',!r&&'ความรู้สึก',VS.some(x=>Number.isNaN(calc(x.price))||Number.isNaN(calc(x.travel)))&&'ตัวเลขค่าตั๋วหรือค่าเดินทางที่คิดได้'].filter(Boolean);
+ const miss=[!t&&'ชื่อหนัง',VS.some(x=>!DAY.test(x.day))&&'วันที่ดู',VS.some(x=>Number.isNaN(calc(x.price))||Number.isNaN(calc(x.travel)))&&'ตัวเลขค่าตั๋วหรือค่าเดินทางที่คิดได้'].filter(Boolean);
  if(miss.length){$('warn').textContent='ยังขาด '+miss.join(', ');$('warn').hidden=false;return}
  const ws=VS.map(x=>{
   const p=calc(x.price),tr=calc(x.travel),pay=x.pay||(p!=null?'cash':''),w={day:x.day};
@@ -605,7 +605,7 @@ function submit(ev){
  });
  const to=editing||into,old=to?D.log[to]:null,id=to||Date.now().toString(36)+Math.random().toString(36).slice(2,6),k=pick&&pick.t===t?pick:old&&!editing?old:{t};
  const e=fin({t:k.t,th:k.th||'',img:https(k.img),year:k.year||'',tmdb:k.tmdb||0,r,top:fm.get('pick')==='top',hm:fm.get('pick')==='hm',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now(),views:editing?ws:[...(old?.views||[]),...ws]});
- for(const x of['th','img','year','tmdb','note','hm'])if(!e[x])delete e[x];
+ for(const x of['th','img','year','tmdb','note','hm','r'])if(!e[x])delete e[x];
  const before=JSON.stringify(D.log);D.log[id]=e;D=norm(D);if(!save())return;
  navigator.storage?.persist?.().catch(()=>{});
  $('dlg').close();if(!e.views.some(w=>w.day.startsWith(Y))){Y=e.day.slice(0,4);rg=null}draw();
@@ -672,14 +672,14 @@ async function load(file){
  try{
   const j=JSON.parse(await file.text());if(!j?.log||typeof j.log!=='object')throw 0;let n=0;
   for(const id in j.log){
-   const e=j.log[id];if(!/^[a-z0-9]{1,20}$/.test(id)||typeof e?.t!=='string'||!ORDER.includes(e.r))continue;
+   const e=j.log[id];if(!/^[a-z0-9]{1,20}$/.test(id)||typeof e?.t!=='string'||e.r&&!ORDER.includes(e.r))continue;
    const vs=(Array.isArray(e.views)?e.views:[e]).filter(w=>DAY.test(w?.day)).slice(0,500).map(w=>{
     const x={day:w.day};if(P[w.at])x.at=w.at;if(typeof w.other==='string'&&w.other)x.other=w.other.slice(0,80);
     if(w.pay==='mpass'||w.pay==='cash')x.pay=w.pay;for(const k of['price','travel'])if(num(w[k])!==null)x[k]=num(w[k]);
     for(const k of['px','tx'])if(typeof w[k]==='string'&&w[k])x[k]=w[k].slice(0,60);return x});
    if(!vs.length)continue;
    // a film already here keeps what it has, and gains the views it lacks: a backup can be loaded twice
-   const had=D.log[id],x=had||(D.log[id]={t:e.t.slice(0,200),r:e.r,top:!!e.top,...(e.hm&&!e.top?{hm:true}:{}),add:+e.add||Date.now(),views:[]});
+   const had=D.log[id],x=had||(D.log[id]={t:e.t.slice(0,200),...(e.r?{r:e.r}:{}),top:!!e.top,...(e.hm&&!e.top?{hm:true}:{}),add:+e.add||Date.now(),views:[]});
    const key=w=>JSON.stringify(w),got=new Set(x.views.map(key));for(const w of vs)if(!got.has(key(w))){x.views.push(w);got.add(key(w))}
    for(const k of['th','note'])if(!x[k]&&typeof e[k]==='string'&&e[k])x[k]=e[k].slice(0,500);
    if(!x.year&&/^\d{4}$/.test(e.year))x.year=e.year;if(!x.tmdb&&Number.isInteger(e.tmdb)&&e.tmdb>0)x.tmdb=e.tmdb;
@@ -722,6 +722,7 @@ document.addEventListener('click',e=>{
  else if(s.key)key(s.key);
  else if(b.id==='more'){sync();const l=VS.at(-1);for(const x of VS)x.open=false;VS.push(draft({at:l?.at},true));views();$('vs').lastElementChild.scrollIntoView({block:'nearest'})}
  else if(s.vdel){sync();VS=VS.filter(x=>x.k!==+s.vdel);if(VS.length===1)VS[0].open=true;views()}
+ else if(b.id==='norate'){for(const i of $('f').querySelectorAll('[name=r]'))i.checked=false}
  else if(b.id==='unpick'){pick=null;$('t').value='';showPick();joins();$('t').focus()}
  else if(b.id==='new'||b.id==='first')form(null);
  else if(b.id==='x')$('dlg').close();
