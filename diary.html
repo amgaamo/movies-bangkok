@@ -317,6 +317,13 @@ function mpNorm(x){
 let MP=mpNorm(read('films-mpass',null));
 function save(){try{localStorage.setItem('films-diary',JSON.stringify(D));localStorage.setItem('films-mpass',JSON.stringify(MP));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้');return false}}
 let KEY=read('films-tmdb-key','');
+// the wish list of the Movies page (films-mine: {title: 'want'}). A film logged as seen here leaves it too
+function unwant(t){
+ const m=read('films-mine',{}),k=String(t).trim().toLowerCase(),gone=Object.keys(m||{}).filter(x=>m[x]==='want'&&x.trim().toLowerCase()===k);
+ if(gone.length){for(const x of gone)delete m[x];try{localStorage.setItem('films-mine',JSON.stringify(m))}catch{}}
+ return gone;
+}
+const rewant=gone=>{if(!gone.length)return;const m=read('films-mine',{})||{};for(const x of gone)m[x]='want';try{localStorage.setItem('films-mine',JSON.stringify(m))}catch{}};
 let FILMS=[]; // films.json, for the names and posters
 let INFO={}; // info.json, which GitHub writes from TMDB: the year of each film in films.json
 const yearOf=f=>String(INFO[f.t]?.year||f.year||'');
@@ -608,9 +615,11 @@ function submit(ev){
  const e=fin({t:k.t,th:k.th||'',img:https(k.img),year:k.year||'',tmdb:k.tmdb||0,r,top:fm.get('pick')==='top',hm:fm.get('pick')==='hm',note:String(fm.get('note')||'').trim().slice(0,500),add:old?.add||Date.now(),views:editing?ws:[...(old?.views||[]),...ws]});
  for(const x of['th','img','year','tmdb','note','hm','r'])if(!e[x])delete e[x];
  const before=JSON.stringify(D.log);D.log[id]=e;D=norm(D);if(!save())return;
+ // a new view (not only a change to one already here) takes the film off the wish list
+ const gone=e.views.length>(old?.views.length||0)?unwant(e.t):[];
  navigator.storage?.persist?.().catch(()=>{});
  $('dlg').close();if(!e.views.some(w=>w.day.startsWith(Y))){Y=e.day.slice(0,4);rg=null}draw();
- toast((editing?'แก้ ':into?`บันทึกครั้งที่ ${e.views.length} `:'บันทึก ')+e.t,'เลิกทำ',()=>{D.log=JSON.parse(before);save();draw()});
+ toast((editing?'แก้ ':into?`บันทึกครั้งที่ ${e.views.length} `:'บันทึก ')+e.t+(gone.length?' · เอาออกจากอยากดูแล้ว':''),'เลิกทำ',()=>{D.log=JSON.parse(before);save();rewant(gone);draw()});
 }
 // A PLAN of M Pass. mode: 'new', 'edit' (the plan that starts on from) or 'price' (a new price from a round on)
 // a price change: a plan that follows the one before it with no day between. It starts with one of that plan's rounds

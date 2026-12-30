@@ -167,6 +167,9 @@ const today=iso(new Date()), https=u=>/^https:\/\//.test(u||'')?u:'';
 // the hearts: {title: 'want'}. An older version also kept 'seen' here: it stays stored, and is not shown
 let mine={};try{mine=JSON.parse(localStorage.getItem('films-mine'))||{}}catch{}
 const keep=()=>{try{localStorage.setItem('films-mine',JSON.stringify(mine))}catch{}};
+// a film logged as seen leaves the wish list. unwant: the titles taken off, so that "เลิกทำ" can put them back
+const same=(a,b)=>String(a).trim().toLowerCase()===String(b).trim().toLowerCase();
+function unwant(t){const gone=Object.keys(mine).filter(k=>mine[k]==='want'&&same(k,t));for(const k of gone)delete mine[k];if(gone.length)keep();return gone}
 let ui={c:'all',w:'on'};
 
 // one shape for all cinemas: at = [{c, days, run (shows from that day on), url}]
@@ -279,11 +282,12 @@ function logSeen(r){
  D.log[id]=e;
  try{localStorage.setItem('films-diary',JSON.stringify(D))}catch{return toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้')}
  navigator.storage?.persist?.().catch(()=>{});
+ const gone=unwant(f.t);if(gone.length)draw();
  $('seenp').hidden=true;$('seen').setAttribute('aria-expanded',false);$('seen').textContent=seenTxt(e.r);
  // the panel starts afresh for a next viewing
  quick.top=quick.hm=false;quick.pay='';if(spots.length>1)quick.at='';for(const x of $('seenp').querySelectorAll('[aria-pressed]'))x.setAttribute('aria-pressed',false);
  pad(null);for(const i of['qprice','qtravel']){$(i).value='';$(i).closest('.qm').querySelector('output').textContent=''}$('qpl').textContent='ราคาตั๋ว';
- toast(`บันทึก ${f.t}${e.views.length>1?` ครั้งที่ ${e.views.length}`:''}${fa(r)?' '+fa(r)[1]:''}${top?' · Top pick':hm?' · Honorable mention':''}${pay==='mpass'?' · M Pass':w.price!=null?' · '+baht(w.price):''}`,'เลิกทำ',()=>{const d=readLog();if(before)d.log[id]=JSON.parse(before);else delete d.log[id];try{localStorage.setItem('films-diary',JSON.stringify(d))}catch{}if($('seen')&&quick.f===f){const l=lastSeen(f);$('seen').textContent=l?seenTxt(l[1].r):'ดูแล้ว'}toast('เอาออกแล้ว')});
+ toast(`บันทึก ${f.t}${e.views.length>1?` ครั้งที่ ${e.views.length}`:''}${fa(r)?' '+fa(r)[1]:''}${top?' · Top pick':hm?' · Honorable mention':''}${pay==='mpass'?' · M Pass':w.price!=null?' · '+baht(w.price):''}${gone.length?' · เอาออกจากอยากดูแล้ว':''}`,'เลิกทำ',()=>{if(gone.length){for(const k of gone)mine[k]='want';keep();draw()}const d=readLog();if(before)d.log[id]=JSON.parse(before);else delete d.log[id];try{localStorage.setItem('films-diary',JSON.stringify(d))}catch{}if($('seen')&&quick.f===f){const l=lastSeen(f);$('seen').textContent=l?seenTxt(l[1].r):'ดูแล้ว'}toast('เอาออกแล้ว')});
 }
 let timer,undo=null;
 function toast(text,label,run){
@@ -369,6 +373,8 @@ fetch('info.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{INFO=j}
 $('now').textContent=long(today);
 fetch('films.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error(r.status);return r.json()}).then(j=>{
  F=j.films;F.forEach(shape);
+ // once: films already in the diary leave the wish list. After that only a new "ดูแล้ว" takes one off, so a film can be wished for again
+ try{if(!localStorage.getItem('films-unwant-done')){for(const e of Object.values(readLog().log))unwant(e.t);localStorage.setItem('films-unwant-done','1')}}catch{}
  $('src').textContent='ตรวจข้อมูลล่าสุด '+Object.keys(CIN).map(k=>CIN[k][0]+' '+short(j.checked[k])).join(', ')+' · ';
  draw();
 }).catch(()=>{$('grid').innerHTML='<p class="none">โหลดรายชื่อหนังไม่ได้ ลองเปิดหน้านี้ใหม่อีกครั้ง</p>'});
