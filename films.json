@@ -73,12 +73,12 @@
 {"t":"Fun Bar Karaoke","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261223175720_83EC0435-E71F-4ABA-B554-188C04CE7DFC.png","house":{"day":"2027-01-01","url":"https://www.housesamyan.com/site/Movie/detail/1772"}},
 {"t":"Kon Jorn","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20260924104355_012014B3-A4D7-41CA-8F14-D5E233507D60.jpg","house":{"day":"2026-12-31","url":"https://www.housesamyan.com/site/Movie/detail/1777"}},
 {"t":"La Gradiva","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261229144540_D0AC6D91-EE9C-43BD-ABD2-0094FD53CFEA.jpeg","house":{"day":"2027-01-21","url":"https://www.housesamyan.com/site/Movie/detail/1825"}},
-{"t":"Play Misty for Me","year":1971,"min":102,"doc":{"days":["2027-01-24","2027-01-28","2027-02-07","2027-02-16"],"url":"https://docclubandfriends.com/films/play-misty-for-me"}},
-{"t":"The Good, the Bad and the Ugly","year":1966,"min":179,"doc":{"days":["2027-01-24","2027-02-02","2027-02-07"],"url":"https://docclubandfriends.com/films/the-good-the-bad-and-the-ugly","full":["2027-01-24","2027-02-07"]}},
-{"t":"The Bridges of Madison County","year":1995,"min":135,"doc":{"days":["2027-02-03","2027-02-05","2027-02-06","2027-02-09","2027-02-14"],"url":"https://docclubandfriends.com/films/the-bridges-of-madison-county"}},
-{"t":"Mystic River","year":2003,"min":138,"doc":{"days":["2027-02-04","2027-02-08","2027-02-10","2027-02-13"],"url":"https://docclubandfriends.com/films/mystic-river"}},
-{"t":"Dirty Harry","year":1971,"min":102,"doc":{"days":["2027-02-06","2027-02-12","2027-02-15"],"url":"https://docclubandfriends.com/films/dirty-harry"}},
-{"t":"Unforgiven","year":1992,"min":130,"doc":{"days":["2027-02-06","2027-02-12","2027-02-15"],"url":"https://docclubandfriends.com/films/unforgiven"}},
-{"t":"Bird","year":1988,"min":161,"doc":{"days":["2027-02-07","2027-02-13","2027-02-16"],"url":"https://docclubandfriends.com/films/bird"}},
-{"t":"The Color of Pomegranates","year":1969,"min":80,"doc":{"days":["2027-01-01"],"url":"https://docclubandfriends.com/films/the-color-of-pomegranates"}}
+{"t":"Play Misty for Me","year":1971,"img":"https://image.tmdb.org/t/p/w500/m1rdcRWJ9QAgS5lFkrZN9B6kaKf.jpg","min":102,"doc":{"days":["2027-01-24","2027-01-28","2027-02-07","2027-02-16"],"url":"https://docclubandfriends.com/films/play-misty-for-me"}},
+{"t":"The Good, the Bad and the Ugly","year":1966,"img":"https://image.tmdb.org/t/p/w500/bX2xnavhMYjWDoZp1VM6VnU1xwe.jpg","min":179,"doc":{"days":["2027-01-24","2027-02-02","2027-02-07"],"url":"https://docclubandfriends.com/films/the-good-the-bad-and-the-ugly","full":["2027-01-24","2027-02-07"]}},
+{"t":"The Bridges of Madison County","year":1995,"img":"https://image.tmdb.org/t/p/w500/aCBrhOQjhG397GLkEZ49zReQEKX.jpg","min":135,"doc":{"days":["2027-02-03","2027-02-05","2027-02-06","2027-02-09","2027-02-14"],"url":"https://docclubandfriends.com/films/the-bridges-of-madison-county"}},
+{"t":"Mystic River","year":2003,"img":"https://image.tmdb.org/t/p/w500/hCHVDbo6XJGj3r2i4hVjKhE0GKF.jpg","min":138,"doc":{"days":["2027-02-04","2027-02-08","2027-02-10","2027-02-13"],"url":"https://docclubandfriends.com/films/mystic-river"}},
+{"t":"Dirty Harry","year":1971,"img":"https://image.tmdb.org/t/p/w500/scl2JDHzYoIEs5xyYy5ITCfyY0G.jpg","min":102,"doc":{"days":["2027-02-06","2027-02-12","2027-02-15"],"url":"https://docclubandfriends.com/films/dirty-harry"}},
+{"t":"Unforgiven","year":1992,"img":"https://image.tmdb.org/t/p/w500/54roTwbX9fltg85zjsmrooXAs12.jpg","min":130,"doc":{"days":["2027-02-06","2027-02-12","2027-02-15"],"url":"https://docclubandfriends.com/films/unforgiven"}},
+{"t":"Bird","year":1988,"img":"https://image.tmdb.org/t/p/w500/rTCp6M98RQAxRl0x0guU9GlH7HS.jpg","min":161,"doc":{"days":["2027-02-07","2027-02-13","2027-02-16"],"url":"https://docclubandfriends.com/films/bird"}},
+{"t":"The Color of Pomegranates","year":1969,"img":"https://image.tmdb.org/t/p/w500/rMUbQf7RgsYgQ47AFf1wpoSt4dX.jpg","min":80,"doc":{"days":["2027-01-01"],"url":"https://docclubandfriends.com/films/the-color-of-pomegranates"}}
 ]}
