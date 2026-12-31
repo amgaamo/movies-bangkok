@@ -188,10 +188,9 @@ const inCin=(f,c=ui.c)=>f.at.filter(a=>c==='all'||a.c===c);
 const VIEW={on:f=>inCin(f).some(isOn),soon:f=>inCin(f).some(next),want:f=>mine[f.t]==='want'&&inCin(f).length>0};
 const when=(a,f)=>a.run?(a.days[0]<=today?'ตั้งแต่ ':'')+short(a.days[0]):a.days.map(d=>(d===today?'วันนี้':short(d))+(f.full.includes(d)?' (เต็ม)':'')).join(', ');
 
-// Google Calendar opens with the title and the place. The person fills in day and time there
-// Major has several branches, so the person picks one
-const PLACE={major:['Paragon Cineplex','One Ultra Screens','Icon Cineconic'],house:['House Samyan'],doc:['Doc Club & Friends']};
-const calendar=(f,where)=>'https://calendar.google.com/calendar/render?'+new URLSearchParams(where?{action:'TEMPLATE',text:f.t,location:where}:{action:'TEMPLATE',text:f.t});
+// Google Calendar opens with the title and the day, as an all-day event, with no place. The person fills in the time there
+// a film with several days lets the person pick one: a run counts from its first day, or from today once it is on
+const calendar=(f,day)=>'https://calendar.google.com/calendar/render?'+new URLSearchParams(day?{action:'TEMPLATE',text:f.t,dates:day.replace(/-/g,'')+'/'+plus(day,1).replace(/-/g,'')}:{action:'TEMPLATE',text:f.t});
 // THE DIARY (diary.html keeps it). "ดูแล้ว" logs the film here: where, the day, Top pick, and a tap on a face saves it.
 // films-diary: {v:2, log:{id:{t, th, img, year, r (1-5, or none), top, hm, add, views:[{day, at, pay, price, travel, ...}], day, at}}}: one entry for each film, however often seen.
 // The places and faces are the same as in diary.html, and so is norm(), which turns the log of v:1 into v:2: change both together
@@ -296,11 +295,13 @@ function toast(text,label,run){
  const home=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==home)home.append(t);
  try{t.hidePopover()}catch{}t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?6000:3000);
 }
-const places=f=>[...new Set(f.at.map(a=>a.c))].flatMap(c=>PLACE[c]);
+// every day the film can be seen from today on, once each; a day is full only if no run covers it
+const calDays=f=>[...new Set(f.at.flatMap(a=>a.run?[a.days[0]>today?a.days[0]:today]:a.days.filter(d=>d>=today)))].sort();
 function calButton(f){
- const p=places(f);
- if(p.length<2)return `<a href="${esc(calendar(f,p[0]))}" target="_blank" rel="noopener">เพิ่มลงปฏิทิน</a>`;
- return `<button id="cal" aria-expanded="false" aria-controls="pick">เพิ่มลงปฏิทิน</button><div class="pick" id="pick" hidden><p>เลือกโรงที่จะไปดู</p>${p.map(w=>`<a href="${esc(calendar(f,w))}" target="_blank" rel="noopener">${esc(w)}</a>`).join('')}</div>`;
+ const d=calDays(f);
+ if(d.length<2)return `<a href="${esc(calendar(f,d[0]))}" target="_blank" rel="noopener">เพิ่มลงปฏิทิน</a>`;
+ const label=x=>(x===today?'วันนี้ ':'')+long(x)+(f.full.includes(x)&&!f.at.some(a=>a.run&&a.days[0]<=x)?' (เต็ม)':'');
+ return `<button id="cal" aria-expanded="false" aria-controls="pick">เพิ่มลงปฏิทิน</button><div class="pick" id="pick" hidden><p>เลือกวันที่จะไปดู</p>${d.map(x=>`<a href="${esc(calendar(f,x))}" target="_blank" rel="noopener">${esc(label(x))}</a>`).join('')}</div>`;
 }
 // new: opened in the last 7 days. The last days are known only for Doc Club, which lists every screening
 function badge(f){
