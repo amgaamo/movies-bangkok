@@ -24,10 +24,16 @@ button,label{cursor:pointer}
 :focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
 .wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
-.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
-.top>*{flex:none}
-.top a{padding-block:4px;color:#6f80b3;font-size:26px;line-height:1.2;font-weight:700;text-decoration:none}
-h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
+/* THE PAGES: the same bar, in the same place, on all four pages (index, series, diary, books): change all four together */
+html{scrollbar-gutter:stable}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:520px;margin:0 auto;padding:4px;border-radius:16px;background:var(--box);box-shadow:inset 0 0 0 1px var(--line)}
+.tabs>a,.tabs>h1{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 4px;border-radius:12px;color:var(--soft);font:600 15px/1 Anuphan,"Noto Sans Thai",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+.tabs svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs>a:hover{background:#1d2d5a;color:var(--ink)}
+.tabs>h1{background:var(--ink);color:var(--bg);font-weight:700}
+@media(max-width:420px){.tabs>a,.tabs>h1{gap:4px;font-size:14px}.tabs svg{width:16px;height:16px}}
+@media(max-width:350px){.tabs svg{display:none}}
+.today{margin:8px 0 0;text-align:center;color:var(--soft);font-size:13px}
 #q{display:block;width:100%;height:46px;margin-top:12px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
 #q::placeholder,.field::placeholder{color:var(--soft)}
 .dim{color:var(--soft);font-size:14px}
@@ -150,7 +156,7 @@ nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var
 </style>
 </head>
 <body>
-<header class="wrap"><div class="top"><a href="./">Movies</a><a href="series.html">Series</a><a href="diary.html">Diary</a><h1>Books</h1></div>
+<header class="wrap"><div class="tabs" role="navigation" aria-label="หน้า"><a href="./"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3 9 5 4.5h14L21 9M9 4.5 7.5 9M14.5 4.5 13 9"/></svg>Movies</a><a href="series.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6.5" width="18" height="12.5" rx="2"/><path d="m8 2.5 4 4 4-4"/></svg>Series</a><a href="diary.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1.5a2.5 2.5 0 0 0 0 5V15a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1.5a2.5 2.5 0 0 0 0-5z"/><path d="M15 5v12" stroke-dasharray="2 2.2"/></svg>Diary</a><h1><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13"/></svg>Books</h1></div>
 <div class="chips" id="yrs" role="group" aria-label="เลือกปี" hidden></div>
 <input id="q" type="search" placeholder="ค้นในบันทึก" aria-label="ค้นชื่อหนังสือหรือผู้เขียนในบันทึก" autocomplete="off"></header>
 <main class="wrap"><div id="view"></div>
