@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1430">
+<meta name="theme-color" content="#0a301d">
 <title>บันทึกการอ่าน</title>
 <meta name="description" content="บันทึกหนังสือที่กำลังอ่าน คิวอ่าน และอ่านจบ แต่ละปีอ่านจบไปกี่เล่ม">
 <link rel="manifest" href="manifest.webmanifest">
@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
 <style>
 /* the look of diary.html */
-:root{color-scheme:dark;--bg:#0a1430;--bar:#101d40;--box:#152348;--line:#2a3b6b;--ink:#f1f5ff;--soft:#aebbdf;
+:root{color-scheme:dark;--bg:#0a301d;--bar:#104028;--box:#15482f;--line:#2a6b4b;--ink:#f1fff8;--soft:#aedfc7;
  --r1:#ff8f7f;--r2:#a3aed0;--r3:#7fb8ff;--r5:#7fe0a8;--r4:#ffd166}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -21,7 +21,7 @@ body{margin:0;padding-bottom:calc(96px + env(safe-area-inset-bottom));background
 button,input,textarea{font:inherit;color:inherit}
 button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button,label{cursor:pointer}
-:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+:focus-visible{outline:3px solid #8fffc7;outline-offset:2px}
 .wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 /* THE PAGES: the same bar, in the same place, on all four pages (index, series, diary, books): change all four together */
@@ -29,7 +29,7 @@ html{scrollbar-gutter:stable}
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:520px;margin:0 auto;padding:4px;border-radius:16px;background:var(--box);box-shadow:inset 0 0 0 1px var(--line)}
 .tabs>a,.tabs>h1{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 4px;border-radius:12px;color:var(--soft);font:600 15px/1 Anuphan,"Noto Sans Thai",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
 .tabs svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.tabs>a:hover{background:#1d2d5a;color:var(--ink)}
+.tabs>a:hover{background:#1d5a3c;color:var(--ink)}
 .tabs>h1{background:var(--ink);color:var(--bg);font-weight:700}
 @media(max-width:420px){.tabs>a,.tabs>h1{gap:4px;font-size:14px}.tabs svg{width:16px;height:16px}}
 @media(max-width:350px){.tabs svg{display:none}}
@@ -38,7 +38,7 @@ html{scrollbar-gutter:stable}
 #q::placeholder,.field::placeholder{color:var(--soft)}
 .dim{color:var(--soft);font-size:14px}
 .none{grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--soft)}
-.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#23356b;font-weight:600}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#236b47;font-weight:600}
 .btn.main{background:var(--ink);color:var(--bg)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-top:12px}
@@ -62,7 +62,7 @@ h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
 .poster b{padding:14%;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card>button:active .poster{opacity:.75}
-.face1{position:absolute;right:0;top:0;z-index:1;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0a1430d9;box-shadow:0 0 0 1.5px currentColor;font-size:16px;line-height:1}
+.face1{position:absolute;right:0;top:0;z-index:1;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0a301dd9;box-shadow:0 0 0 1.5px currentColor;font-size:16px;line-height:1}
 /* the day on the cover: finished, or started */
 .tag{position:absolute;left:50%;bottom:-3px;z-index:1;transform:translateX(-50%);padding:2px 8px;border-radius:10px;background:var(--ink);color:var(--bg);font-size:10.5px;font-weight:700;line-height:1.5;white-space:nowrap;box-shadow:0 2px 6px #0008}
 .tag.rd{background:var(--r5);color:#08301b}
@@ -71,14 +71,14 @@ h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
 .card .meta{color:var(--soft);font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bar{height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--r5)}
-.card .fin{display:block;width:100%;text-align:center;min-height:36px;margin-top:auto;border:0;border-radius:9px;background:#23356b;font-size:13px;font-weight:600}
+.card .fin{display:block;width:100%;text-align:center;min-height:36px;margin-top:auto;border:0;border-radius:9px;background:#236b47;font-size:13px;font-weight:600}
 
 /* the form, in a sheet from below */
 dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
-dialog::backdrop{background:#030817cc}
+dialog::backdrop{background:#03170dcc}
 @media(min-width:620px){dialog{margin:auto;border-radius:20px}}
 #x{position:sticky;top:0;float:right;z-index:2;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
-#x svg{width:34px;height:34px;padding:9px;border-radius:50%;background:#23356b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+#x svg{width:34px;height:34px;padding:9px;border-radius:50%;background:#236b47;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
 form{padding:20px 18px 0}
 form h2{margin:0 0 14px;font-size:22px}
 fieldset{margin:0 0 18px;padding:0;border:0}
@@ -107,14 +107,14 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .picked .poster b{padding:10%;font-size:10px}
 .picked .field{height:44px;margin-bottom:6px}
 .picked .dim{margin:0}
-.link{min-height:40px;padding:0;border:0;background:none;color:#a9c6ff;font-size:14px;text-decoration:underline}
+.link{min-height:40px;padding:0;border:0;background:none;color:#a9ffd4;font-size:14px;text-decoration:underline}
 .dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dates .lab{margin-bottom:4px}
 .dates .link{min-height:32px}
 .opts{display:grid;gap:8px;grid-template-columns:repeat(5,1fr)}
 .opts input{position:absolute;opacity:0;pointer-events:none}
 .choice{display:grid;place-items:center;min-height:60px;border-radius:12px;background:var(--box);font-size:30px;line-height:1;filter:grayscale(.35);opacity:.8}
-.opts input:focus-visible+.choice{outline:3px solid #8fb8ff;outline-offset:2px}
+.opts input:focus-visible+.choice{outline:3px solid #8fffc7;outline-offset:2px}
 .opts input:checked+.choice{filter:none;opacity:1}
 .opts input:checked+.choice.r1{background:var(--r1)}.opts input:checked+.choice.r2{background:var(--r2)}.opts input:checked+.choice.r3{background:var(--r3)}.opts input:checked+.choice.r4{background:var(--r4)}.opts input:checked+.choice.r5{background:var(--r5)}
 .opts.st{grid-template-columns:repeat(3,1fr)}
@@ -139,7 +139,7 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 #toast:popover-open{display:flex}
 #toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));top:auto;z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));margin:0;border:0;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px}
 #toast span{flex:1;padding-block:8px}
-#toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4deff;color:var(--bg);font-weight:700}
+#toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4ffea;color:var(--bg);font-weight:700}
 footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.6}
 footer h2{margin:18px 0 2px;color:var(--ink);font-size:15px}
 footer a{color:inherit}
