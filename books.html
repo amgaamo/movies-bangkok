@@ -175,8 +175,9 @@ const today=()=>iso(new Date());
 const DAY=/^\d{4}-\d\d-\d\d$/;
 const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-// the day on a cover: 20 พ.ย., with the year as 2 digits when it is not this year
-const tagDay=s=>{const[y,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]+(y!==new Date().getFullYear()?'\u00a0'+String(y).slice(2):'')};
+// the day on a cover, in English: 1Jan, with the year as '26 when it is not this year
+const EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const tagDay=s=>{const[y,m,d]=s.split('-').map(Number);return d+EN[m-1]+(y!==new Date().getFullYear()?"'"+String(y).slice(2):'')};
 const short=s=>{const[y,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]+(y!==new Date().getFullYear()?' '+y:'')};
 const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1; // both days counted
 // the faces, as in diary.html: 5 came later, so it sits between 3 and 4
@@ -207,7 +208,7 @@ function card([id,e]){
  const s=state(e),t=today(),p=s==='reading'?pct(e):null;
  const meta=s==='done'?(e.start?`อ่าน ${days(e.start,e.end)} วัน`:(e.au||'')):s==='reading'?(p!=null?`หน้า ${e.at}/${e.pages} · ${p}%`:e.at?`ถึงหน้า ${e.at} · วันที่ ${days(e.start,t)}`:`วันที่ ${days(e.start,t)}`):(e.au||'');
  const say=`${e.t}${e.au?' โดย '+e.au:''}, ${s==='done'?'อ่านจบ '+short(e.end):s==='reading'?'เริ่มอ่าน '+short(e.start)+(p!=null?` อ่านไป ${p}%`:''):'อยากอ่าน'}${e.r?', '+RATE[e.r][0]:''}. แตะเพื่อแก้`;
- return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(say)}">${poster(e)}${e.r?`<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span>`:''}${s==='done'?`<span class="tag" aria-hidden="true">✓ ${tagDay(e.end)}</span>`:s==='reading'?`<span class="tag rd" aria-hidden="true">เริ่ม ${tagDay(e.start)}</span>`:''}</button>
+ return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(say)}">${poster(e)}${e.r?`<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span>`:''}${s==='done'?`<span class="tag" aria-hidden="true">✓ ${tagDay(e.end)}</span>`:s==='reading'?`<span class="tag rd" aria-hidden="true">Start ${tagDay(e.start)}</span>`:''}</button>
 <h3 aria-hidden="true">${esc(e.t)}</h3>${p!=null?`<div class="bar" role="progressbar" aria-label="อ่านไปแล้ว" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`:''}<span class="meta" aria-hidden="true">${esc(meta)}</span>${s==='reading'?`<button class="fin" data-fin="${esc(id)}">อ่านจบแล้ว</button>`:s==='want'?`<button class="fin" data-go="${esc(id)}">เริ่มอ่านวันนี้</button>`:''}</div>`;
 }
 const years=()=>{const n={};for(const[,e]of all())if(e.end){const y=e.end.slice(0,4);n[y]=(n[y]||0)+1}return n};
