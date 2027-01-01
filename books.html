@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1430">
+<title>บันทึกการอ่าน</title>
+<meta name="description" content="บันทึกหนังสือที่กำลังอ่าน อยากอ่าน และอ่านจบ แต่ละปีอ่านจบไปกี่เล่ม">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap">
+<style>
+/* the look of diary.html */
+:root{color-scheme:dark;--bg:#0a1430;--bar:#101d40;--box:#152348;--line:#2a3b6b;--ink:#f1f5ff;--soft:#aebbdf;
+ --r1:#ff8f7f;--r2:#a3aed0;--r3:#7fb8ff;--r5:#7fe0a8;--r4:#ffd166}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;padding-bottom:calc(96px + env(safe-area-inset-bottom));background:var(--bg);color:var(--ink);font:16px/1.4 Anuphan,"Noto Sans Thai",system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button,label{cursor:pointer}
+:focus-visible{outline:3px solid #8fb8ff;outline-offset:2px}
+.wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
+header{padding-top:calc(18px + env(safe-area-inset-top))}
+.top{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px}
+.top>*{flex:none}
+.top a{padding-block:4px;color:#6f80b3;font-size:26px;line-height:1.2;font-weight:700;text-decoration:none}
+h1{margin:0;font-size:26px;line-height:1.2;font-weight:700}
+#q{display:block;width:100%;height:46px;margin-top:12px;padding:0 16px;border:0;border-radius:12px;background:var(--box);font-size:16px}
+#q::placeholder,.field::placeholder{color:var(--soft)}
+.dim{color:var(--soft);font-size:14px}
+.none{grid-column:1/-1;padding:48px 16px;text-align:center;color:var(--soft)}
+.btn{min-height:46px;padding:0 18px;border:0;border-radius:12px;background:#23356b;font-weight:600}
+.btn.main{background:var(--ink);color:var(--bg)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;margin-top:12px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;padding:0 13px;border:0;border-radius:12px;background:var(--box);color:var(--soft);font-size:15px;font-weight:500;white-space:nowrap}
+.chip small{margin-left:5px;font-size:13px;opacity:.8}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:18px 12px}}
+.month{margin-top:22px}
+.month h2,.head h2{margin:0 0 12px;font-size:21px;font-weight:700}
+h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
+.head{margin-top:18px}
+.head h2{margin:0}
+.head p{margin:4px 0 0}
+.card{position:relative}
+.card>button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
+.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--box)}
+.poster b{padding:6px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
+.poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card>button:active .poster{opacity:.75}
+.face1{position:absolute;right:4px;bottom:4px;z-index:1;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0a1430d9;box-shadow:0 0 0 1.5px currentColor;font-size:16px;line-height:1}
+.r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}.r5{color:var(--r5)}
+.card h3{margin:5px 0 1px;font-size:12.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.card .meta{color:var(--soft);font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .fin{display:block;width:100%;min-height:36px;margin-top:5px;border:0;border-radius:9px;background:#23356b;font-size:13px;font-weight:600}
+
+/* the form, in a sheet from below */
+dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#030817cc}
+@media(min-width:620px){dialog{margin:auto;border-radius:20px}}
+#x{position:sticky;top:0;float:right;z-index:2;width:52px;height:52px;border:0;background:none;display:grid;place-items:center}
+#x svg{width:34px;height:34px;padding:9px;border-radius:50%;background:#23356b;fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round}
+form{padding:20px 18px 0}
+form h2{margin:0 0 14px;font-size:22px}
+fieldset{margin:0 0 18px;padding:0;border:0}
+legend,.lab{display:block;margin-bottom:8px;font-weight:700}
+.field{display:block;width:100%;height:48px;padding:0 14px;border:0;border-radius:12px;background:var(--box);font-size:16px}
+textarea.field{height:76px;padding:12px 14px;resize:vertical}
+.row{display:flex;gap:8px}
+.row .field{flex:1}
+.row .btn{flex:none}
+.hits{display:grid;gap:6px;margin-top:8px}
+.hit{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;padding:5px;border:0;border-radius:10px;background:var(--box);text-align:left}
+.hit .poster{border-radius:5px}
+.hit .poster b{padding:2px;font-size:8px}
+.hit span{font-size:14px;line-height:1.3}
+.hit small{display:block;color:var(--soft);font-size:13px}
+.look{margin-top:8px;color:var(--soft);font-size:14px}
+.picked{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start;margin-bottom:18px}
+.picked .poster{border-radius:6px}
+.picked .poster b{padding:4px;font-size:10px}
+.picked .field{height:44px;margin-bottom:6px}
+.picked .dim{margin:0}
+.link{min-height:40px;padding:0;border:0;background:none;color:#a9c6ff;font-size:14px;text-decoration:underline}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dates .lab{margin-bottom:4px}
+.dates .link{min-height:32px}
+.opts{display:grid;gap:8px;grid-template-columns:repeat(5,1fr)}
+.opts input{position:absolute;opacity:0;pointer-events:none}
+.choice{display:grid;place-items:center;min-height:60px;border-radius:12px;background:var(--box);font-size:30px;line-height:1;filter:grayscale(.35);opacity:.8}
+.opts input:focus-visible+.choice{outline:3px solid #8fb8ff;outline-offset:2px}
+.opts input:checked+.choice{filter:none;opacity:1}
+.opts input:checked+.choice.r1{background:var(--r1)}.opts input:checked+.choice.r2{background:var(--r2)}.opts input:checked+.choice.r3{background:var(--r3)}.opts input:checked+.choice.r4{background:var(--r4)}.opts input:checked+.choice.r5{background:var(--r5)}
+.warn{margin:-8px 0 14px;color:var(--r1);font-size:14px}
+.go{position:sticky;bottom:0;display:flex;gap:8px;margin:0 -18px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
+.go .btn{flex:1}
+.go .del{flex:none;background:none;color:var(--r1)}
+
+#toast:popover-open{display:flex}
+#toast{position:fixed;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));top:auto;z-index:9;transform:translateX(-50%);width:min(480px,calc(100% - 24px));margin:0;border:0;align-items:center;gap:8px;padding:6px 6px 6px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px}
+#toast span{flex:1;padding-block:8px}
+#toast button{min-height:44px;padding:0 12px;border:0;border-radius:10px;background:#d4deff;color:var(--bg);font-weight:700}
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.6}
+footer h2{margin:18px 0 2px;color:var(--ink);font-size:15px}
+footer a{color:inherit}
+.keep{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.keep .field{flex:1 1 220px;height:46px;font-size:15px}
+
+nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{height:64px;border:0;background:none;color:var(--soft);font-size:14px;display:grid;justify-items:center;align-content:center;gap:3px}
+nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button[aria-pressed=true]{color:#fff;font-weight:700}
+nav button[aria-pressed=true] svg{stroke-width:2.8}
+nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var(--ink);stroke:var(--bg);stroke-width:3}
+</style>
+</head>
+<body>
+<header class="wrap"><div class="top"><a href="./">Movies</a><a href="series.html">Series</a><a href="diary.html">Diary</a><h1>Books</h1></div>
+<div class="chips" id="yrs" role="group" aria-label="เลือกปี" hidden></div>
+<input id="q" type="search" placeholder="ค้นในบันทึก" aria-label="ค้นชื่อหนังสือหรือผู้เขียนในบันทึก" autocomplete="off"></header>
+<main class="wrap"><div id="view"></div>
+<footer>บันทึกนี้เก็บไว้ในเครื่องนี้เท่านั้น รวมทั้งรูปปกที่อัปโหลดเอง ถ้าล้างข้อมูลเบราว์เซอร์หรือเปลี่ยนเครื่องจะหายไป เซฟไฟล์สำรองไว้เป็นระยะ ไฟล์สำรองนำเข้าซ้ำได้ ข้อมูลที่มีอยู่แล้วจะไม่ซ้ำและไม่หาย
+<div class="keep"><button class="btn" id="out">เซฟไฟล์สำรอง</button><button class="btn" id="in">นำเข้าไฟล์</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<h2>ค้นหนังสือจาก Google Books</h2>
+<div id="key"></div>
+ข้อมูลหนังสือและปกของเล่มที่ค้นมาจาก Google Books</footer>
+</main>
+<nav aria-label="มุมมอง"><div>
+<button data-v="reading"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13"/></svg>กำลังอ่าน</button>
+<button data-v="want"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>อยากอ่าน</button>
+<button class="add" id="new" aria-label="เพิ่มหนังสือ"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
+<button data-v="done"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>อ่านจบ</button>
+</div></nav>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" popover="manual" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>iso(new Date());
+const DAY=/^\d{4}-\d\d-\d\d$/;
+const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
+const short=s=>{const[y,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]+(y!==new Date().getFullYear()?' '+y:'')};
+const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1; // both days counted
+// the faces, as in diary.html: 5 came later, so it sits between 3 and 4
+const RATE={1:['ไม่ค่อยชอบ','🙁'],2:['เฉยๆ','🤷'],3:['ก็โอเค','🙂'],5:['ชอบมาก','😄'],4:['ดีเยี่ยม','🤩']};
+const ORDER=[1,2,3,5,4];
+// the cover: a link to Google Books, or a photo the person took, kept here as data:image/jpeg
+const cover=u=>/^https:\/\//.test(u||'')||/^data:image\/(jpeg|png|webp);base64,/.test(u||'')?u:'';
+
+// WHAT IS SAVED. It lives only on this device: keep its form.
+// books-log: {v:1, log:{id:{t, au (the authors, as one line), isbn, pub, year, img, gid (Google Books id), start, end, r (1-5, as RATE; none when not given), note, add}}}
+//  No start and no end: อยากอ่าน. A start and no end: กำลังอ่าน. An end: อ่านจบ, in the year of the end. The start may be left out for a book read long ago.
+// books-gkey: the person's own Google Books key. It stays on this device and goes only to Google
+const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
+let D=read('books-log',null);if(!D||typeof D.log!=='object')D={v:1,log:{}};
+let KEY=read('books-gkey','');
+function save(){try{localStorage.setItem('books-log',JSON.stringify(D));return true}catch{toast('บันทึกไม่ได้ ที่เก็บข้อมูลเต็มหรือถูกปิดไว้ ลองใช้รูปปกที่เล็กลงหรือลบบางเล่ม');return false}}
+const state=e=>e.end?'done':e.start?'reading':'want';
+const all=()=>Object.entries(D.log);
+
+// THE VIEW: the person's last one is kept; the year shown is for อ่านจบ
+let V=read('books-view','')||'',Y='';
+const words=()=>$('q').value.trim().toLowerCase();
+const hit=e=>!words()||(e.t+' '+(e.au||'')+' '+(e.note||'')).toLowerCase().includes(words());
+const poster=e=>`<div class="poster"><b aria-hidden="true">${esc(e.t)}</b>${cover(e.img)?`<img src="${esc(cover(e.img))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div>`;
+function card([id,e]){
+ const s=state(e),t=today();
+ const meta=s==='done'?`จบ ${short(e.end)}${e.start?` · ${days(e.start,e.end)} วัน`:''}`:s==='reading'?`เริ่ม ${short(e.start)} · วันที่ ${days(e.start,t)}`:(e.au||'');
+ const say=`${e.t}${e.au?' โดย '+e.au:''}, ${s==='done'?'อ่านจบ '+short(e.end):s==='reading'?'เริ่มอ่าน '+short(e.start):'อยากอ่าน'}${e.r?', '+RATE[e.r][0]:''}. แตะเพื่อแก้`;
+ return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(say)}">${poster(e)}${e.r?`<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span>`:''}</button>
+<h3 aria-hidden="true">${esc(e.t)}</h3><span class="meta" aria-hidden="true">${esc(meta)}</span>${s==='reading'?`<button class="fin" data-fin="${esc(id)}">อ่านจบแล้ว</button>`:s==='want'?`<button class="fin" data-go="${esc(id)}">เริ่มอ่านวันนี้</button>`:''}</div>`;
+}
+const years=()=>{const n={};for(const[,e]of all())if(e.end){const y=e.end.slice(0,4);n[y]=(n[y]||0)+1}return n};
+function draw(){
+ const L=all(),n={done:0,reading:0,want:0};for(const[,e]of L)n[state(e)]++;
+ if(!V)V=n.reading?'reading':n.done?'done':n.want?'want':'reading';
+ for(const b of document.querySelectorAll('nav [data-v]')){b.setAttribute('aria-pressed',b.dataset.v===V);b.lastChild.textContent=b.textContent.replace(/ \d+$/,'')+(n[b.dataset.v]?' '+n[b.dataset.v]:'')}
+ const yn=years(),ys=Object.keys(yn).sort().reverse(),t=today().slice(0,4);
+ const shown=[...new Set([t,...ys])].sort().reverse();
+ if(!shown.includes(Y))Y=yn[t]||!ys.length?t:ys[0];
+ $('yrs').hidden=V!=='done'||!ys.length;
+ $('yrs').innerHTML=shown.map(y=>`<button class="chip" data-y="${y}" aria-pressed="${y===Y}">${y}<small>${yn[y]||0} เล่ม</small></button>`).join('');
+ const q=words();let h='';
+ if(V==='done'){
+  // a search runs over every year
+  const list=L.filter(([,e])=>e.end&&(q?hit(e):e.end.startsWith(Y))).sort((a,b)=>b[1].end.localeCompare(a[1].end));
+  h=`<div class="head"><h2>${q?'อ่านจบ ทุกปี':'อ่านจบปี '+Y}<small>${list.length} เล่ม</small></h2>${q?'':`<p class="dim">${ys.length>1?ys.map(y=>`${y}: ${yn[y]} เล่ม`).join(' · '):''}</p>`}</div>`;
+  if(!list.length)h+=`<div class="grid"><p class="none">${q?'ไม่มีเล่มที่ตรงกับคำค้น':'ปีนี้ยังไม่มีเล่มที่อ่านจบ'}</p></div>`;
+  let m='';for(const x of list){const k=x[1].end.slice(0,7);if(k!==m){if(m)h+='</div></section>';m=k;const c=list.filter(y=>y[1].end.startsWith(k)).length;h+=`<section class="month"><h2>${MONTH[+k.slice(5)-1]}${q||k.slice(0,4)!==Y?' '+k.slice(0,4):''}<small>${c} เล่ม</small></h2><div class="grid">`}h+=card(x)}
+  if(m)h+='</div></section>';
+ }else{
+  const list=L.filter(([,e])=>state(e)===V&&hit(e)).sort((a,b)=>V==='reading'?b[1].start.localeCompare(a[1].start):(b[1].add||0)-(a[1].add||0));
+  h=`<div class="head"><h2>${V==='reading'?'กำลังอ่าน':'อยากอ่าน'}<small>${list.length} เล่ม</small></h2></div><div class="grid" style="margin-top:14px">${list.map(card).join('')||`<p class="none">${q?'ไม่มีเล่มที่ตรงกับคำค้น':V==='reading'?'ยังไม่มีเล่มที่กำลังอ่าน กด + เพื่อเพิ่ม':'ยังไม่มีเล่มที่อยากอ่าน กด + เพื่อเพิ่ม'}</p>`}</div>`;
+ }
+ $('view').innerHTML=h;
+ try{localStorage.setItem('books-view',JSON.stringify(V))}catch{}
+}
+
+// GOOGLE BOOKS. country=TH: without it Google sometimes answers 403 "Cannot determine user location"
+async function gb(q){
+ const isbn=q.replace(/[-\s]/g,'');
+ const p=new URLSearchParams({q:/^(\d{9}[\dXx]|\d{13})$/.test(isbn)?'isbn:'+isbn:q,country:'TH',maxResults:20,printType:'books',key:KEY});
+ const r=await fetch('https://www.googleapis.com/books/v1/volumes?'+p);
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw new Error(j.error?.message||'HTTP '+r.status);
+ const seen=new Set();
+ return(j.items||[]).map(x=>{const v=x.volumeInfo||{},id=v.industryIdentifiers||[];
+  return{gid:x.id,t:[v.title,v.subtitle].filter(Boolean).join(': '),au:(v.authors||[]).join(', '),pub:v.publisher||'',year:(v.publishedDate||'').slice(0,4),
+   isbn:(id.find(i=>i.type==='ISBN_13')||id.find(i=>i.type==='ISBN_10')||{}).identifier||'',img:(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','')}})
+  .filter(b=>b.t&&!seen.has(b.t+'|'+b.au)&&seen.add(b.t+'|'+b.au));
+}
+
+// THE FORM. id: the book edited, else a new one. pre: the state a new book starts in
+let cur=null;
+const X='<button type="button" id="x" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>';
+function open(id,pre){
+ const e=id?D.log[id]:{t:'',au:'',start:pre==='reading'?today():'',end:pre==='done'?today():''};
+ cur={id,b:{...e}};
+ $('dlg').innerHTML=X+`<form id="f" novalidate><h2 id="dt">${id?'แก้บันทึก':'เพิ่มหนังสือ'}</h2>
+${id?'':`<fieldset id="find"><label class="lab" for="gq">ค้นหนังสือ</label>${KEY?`<div class="row"><input class="field" id="gq" type="search" placeholder="ชื่อเรื่อง ผู้เขียน หรือ ISBN" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="go">ค้น</button></div><div class="look" id="look">พิมพ์ชื่อเรื่องคู่กับชื่อผู้เขียนจะเจอง่ายขึ้น</div><div class="hits" id="hits"></div>`:`<p class="dim" style="margin:0">ใส่ Google Books key ที่ท้ายหน้าก่อนถึงจะค้นได้ หรือใส่ชื่อเรื่องและรูปปกเองข้างล่าง</p>`}<button type="button" class="link" id="self"${KEY?'':' hidden'}>หาไม่เจอ ใส่เอง</button></fieldset>`}
+<div id="book"${id||!KEY?'':' hidden'}>${bookBox()}</div>
+<fieldset class="dates"><div><label class="lab" for="st">วันที่เริ่มอ่าน</label><input class="field" id="st" type="date" max="${today()}" value="${esc(e.start||'')}"><button type="button" class="link" data-now="st">วันนี้</button></div>
+<div><label class="lab" for="en">วันที่อ่านจบ</label><input class="field" id="en" type="date" max="${today()}" value="${esc(e.end||'')}"><button type="button" class="link" data-now="en">วันนี้</button></div></fieldset>
+<p class="dim" style="margin:-10px 0 18px">ไม่ใส่ทั้งสองวัน = อยากอ่าน · ใส่แค่วันเริ่ม = กำลังอ่าน · ใส่วันจบ = อ่านจบ</p>
+<fieldset><legend>ความรู้สึก <span class="dim">(ไม่ต้องก็ได้ แตะอีกครั้งเพื่อเอาออก)</span></legend><div class="opts">${ORDER.map(r=>`<label><input type="radio" name="r" value="${r}"${e.r===r?' checked':''}><span class="choice r${r}" title="${RATE[r][0]}"><span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span></span></label>`).join('')}</div></fieldset>
+<fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" maxlength="1000">${esc(e.note||'')}</textarea></fieldset>
+<p class="warn" id="warn" hidden></p>
+<div class="go">${id?'<button type="button" class="btn del" id="del">ลบ</button>':''}<button class="btn main">บันทึก</button></div>
+<input type="file" id="pic" accept="image/*" hidden></form>`;
+ $('dlg').showModal();$('dlg').scrollTop=0;
+ if(!id&&KEY)$('gq').focus();
+}
+// the book itself: its cover and names. Each can be changed, and a photo can stand for the cover
+function bookBox(){
+ const b=cur.b;
+ return`<div class="picked"><div>${poster(b)}<button type="button" class="link" id="up">${cover(b.img)?'เปลี่ยนรูปปก':'อัปโหลดรูปปก'}</button></div>
+<div><label class="sr" for="bt">ชื่อเรื่อง</label><input class="field" id="bt" placeholder="ชื่อเรื่อง" value="${esc(b.t)}" maxlength="200">
+<label class="sr" for="ba">ผู้เขียน</label><input class="field" id="ba" placeholder="ผู้เขียน (ไม่ต้องก็ได้)" value="${esc(b.au||'')}" maxlength="200">
+<p class="dim">${esc([b.pub,b.year,b.isbn&&'ISBN '+b.isbn].filter(Boolean).join(' · '))}</p>${cur.id?'':`<button type="button" class="link" id="again"${KEY?'':' hidden'}>ค้นใหม่</button>`}</div></div>`;
+}
+function showBook(){const k=v=>$(v)?.value;if($('bt')){cur.b.t=k('bt');cur.b.au=k('ba')}$('book').innerHTML=bookBox();$('book').hidden=false}
+let hits=[];
+async function find(){
+ const q=$('gq').value.trim();if(!q)return;
+ $('look').textContent='กำลังค้น…';$('hits').innerHTML='';
+ try{hits=await gb(q)}catch(err){$('look').textContent='ค้นไม่ได้: '+err.message;return}
+ $('look').textContent=hits.length?`เจอ ${hits.length} เล่ม แตะเล่มที่ใช่`:'ไม่เจอ ลองคำอื่น หรือกด "หาไม่เจอ ใส่เอง"';
+ $('hits').innerHTML=hits.map((b,i)=>`<button type="button" class="hit" data-hit="${i}">${poster(b)}<span>${esc(b.t)}<small>${esc([b.au,b.pub,b.year].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+}
+// a photo becomes a small JPEG, so that many fit on the device
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{const s=Math.min(1,480/im.height,320/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};
+ im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+function submit(){
+ const w=m=>{$('warn').textContent=m;$('warn').hidden=false;$('warn').scrollIntoView({block:'nearest'})};
+ if($('book').hidden)return w('เลือกหนังสือจากผลค้น หรือกด "หาไม่เจอ ใส่เอง"');
+ const t=$('bt').value.trim(),au=$('ba').value.trim(),st=$('st').value,en=$('en').value,r=+(new FormData($('f')).get('r')||0),note=$('note').value.trim();
+ if(!t)return w('ใส่ชื่อเรื่องก่อน');
+ if(st&&!DAY.test(st)||en&&!DAY.test(en))return w('วันที่ไม่ถูกต้อง');
+ if(st&&en&&en<st)return w('วันที่อ่านจบต้องไม่ก่อนวันที่เริ่มอ่าน');
+ const id=cur.id||(cur.b.gid&&!D.log['g:'+cur.b.gid]?'g:'+cur.b.gid:'b:'+Date.now().toString(36));
+ const e={t,au,isbn:cur.b.isbn||'',pub:cur.b.pub||'',year:cur.b.year||'',img:cover(cur.b.img),gid:cur.b.gid||'',start:st,end:en,r:RATE[r]?r:0,note,add:cur.b.add||Date.now()};
+ for(const k in e)if(!e[k])delete e[k];
+ const before=D.log[id];D.log[id]=e;
+ if(!save()){if(before)D.log[id]=before;else delete D.log[id];return}
+ $('dlg').close();V=state(e);if(e.end)Y=e.end.slice(0,4);draw();
+ toast(`บันทึก ${t} · ${V==='done'?'อ่านจบ':V==='reading'?'กำลังอ่าน':'อยากอ่าน'}`);
+}
+function toast(text,label,run){
+ const t=$('toast');undo=run||null;t.innerHTML=`<span>${esc(text)}</span>${label?`<button id="undo">${esc(label)}</button>`:''}`;
+ const home=$('dlg').open?$('dlg'):document.body;if(t.parentNode!==home)home.append(t);
+ try{t.hidePopover()}catch{}t.showPopover();clearTimeout(timer);timer=setTimeout(()=>{try{t.hidePopover()}catch{}},label?6000:3000);
+}
+let timer,undo=null;
+// a quick change from a card, with a way back
+function quick(id,f){const before={...D.log[id]};f(D.log[id]);if(!save()){D.log[id]=before;return}const s=state(D.log[id]);V=s;if(s==='done')Y=D.log[id].end.slice(0,4);draw();toast(`${D.log[id].t} · ${s==='done'?'อ่านจบวันนี้':'เริ่มอ่านวันนี้'}`,'เลิกทำ',()=>{D.log[id]=before;save();V=state(before);draw()})}
+
+// THE BACKUP: one file of the whole log. Loading one adds what is missing, and keeps what is here
+function out(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,log:D.log})],{type:'application/json'}));a.download='books-log-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function load(file){
+ let j;try{j=JSON.parse(await file.text())}catch{return toast('อ่านไฟล์นี้ไม่ได้')}
+ if(!j||typeof j.log!=='object')return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของบันทึกการอ่าน');
+ const before=JSON.stringify(D.log);let n=0;
+ for(const[id,e]of Object.entries(j.log)){if(!e||typeof e.t!=='string'||!e.t.trim())continue;const x=D.log[id];
+  if(!x){D.log[id]=e;n++;continue}for(const k of['au','isbn','pub','year','img','gid','start','end','r','note'])if(!x[k]&&e[k])x[k]=e[k]}
+ if(!save()){D.log=JSON.parse(before);return}
+ draw();toast(n?`นำเข้า ${n} เล่ม`:'ไม่มีเล่มใหม่ในไฟล์นี้ ข้อมูลที่ขาดถูกเติมแล้ว');
+}
+function keyBox(){
+ $('key').innerHTML=KEY?`<p style="margin:4px 0">ใส่ key แล้ว กด + แล้วค้นชื่อเรื่อง ผู้เขียน หรือ ISBN ได้เลย</p><div class="keep"><button class="btn" id="unkey">ลบ key</button></div>`
+ :`<p style="margin:4px 0">ใส่ API key ของ Google Books ของคุณเอง key จะเก็บไว้ในเครื่องนี้และส่งไปที่ Google เท่านั้น ควรจำกัด key ให้ใช้ได้เฉพาะ Books API และเว็บนี้</p><div class="keep"><input class="field" id="kin" placeholder="API key" autocomplete="off" spellcheck="false"><button class="btn" id="setkey">ใช้ key นี้</button></div>`;
+}
+async function setKey(){
+ const k=$('kin').value.trim();if(!k)return;const old=KEY;KEY=k;
+ try{await gb('isbn:9789740212225');localStorage.setItem('books-gkey',JSON.stringify(k));keyBox();toast('ใช้ key นี้แล้ว')}
+ catch(err){KEY=old;toast('ใช้ key นี้ไม่ได้: '+err.message)}
+}
+
+document.addEventListener('click',async ev=>{
+ const b=ev.target.closest('button');if(!b)return;
+ if(b.dataset.v){V=b.dataset.v;$('q').value='';draw();scrollTo(0,0)}
+ else if(b.dataset.y){Y=b.dataset.y;draw()}
+ else if(b.dataset.id)open(b.dataset.id);
+ else if(b.dataset.fin)quick(b.dataset.fin,e=>{e.end=today();if(e.start>e.end)e.start=e.end});
+ else if(b.dataset.go)quick(b.dataset.go,e=>{e.start=today()});
+ else if(b.id==='new')open(null,V);
+ else if(b.id==='x')$('dlg').close();
+ else if(b.id==='go')find();
+ else if(b.dataset.hit){const h=hits[+b.dataset.hit];cur.b={...cur.b,...h};$('find').hidden=true;$('book').innerHTML='';showBook()}
+ else if(b.id==='self'){const q=$('gq')?.value.trim()||'';cur.b={...cur.b,t:/^[\d\s-]{10,17}$/.test(q)?'':q};$('find').hidden=true;$('book').innerHTML='';showBook();$('bt').focus()}
+ else if(b.id==='again'){cur.b={t:'',au:'',add:cur.b.add};$('book').hidden=true;$('find').hidden=false;$('gq').focus()}
+ else if(b.id==='up')$('pic').click();
+ else if(b.dataset.now){$(b.dataset.now).value=today();if(b.dataset.now==='en'&&!$('st').value)$('st').value=today()}
+ else if(b.id==='del'){const id=cur.id,e=D.log[id];delete D.log[id];save();$('dlg').close();draw();toast('ลบ '+e.t+' แล้ว','เลิกทำ',()=>{D.log[id]=e;save();draw()})}
+ else if(b.id==='undo'){try{$('toast').hidePopover()}catch{}undo?.();undo=null}
+ else if(b.id==='out')out();
+ else if(b.id==='in')$('file').click();
+ else if(b.id==='setkey')setKey();
+ else if(b.id==='unkey'){KEY='';try{localStorage.removeItem('books-gkey')}catch{}keyBox();toast('ลบ key แล้ว')}
+});
+// a face tapped again is taken off
+document.addEventListener('pointerdown',ev=>{const i=ev.target.closest('.opts label')?.querySelector('input');if(i)i.dataset.was=i.checked});
+document.addEventListener('click',ev=>{const i=ev.target.closest('.opts input');if(i&&i.dataset.was==='true'){i.checked=false;i.dataset.was='false'}});
+document.addEventListener('submit',ev=>{ev.preventDefault();submit()});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='gq'){ev.preventDefault();find()}});
+document.addEventListener('change',async ev=>{
+ const t=ev.target;
+ if(t.id==='file'&&t.files[0])load(t.files[0]),t.value='';
+ if(t.id==='pic'&&t.files[0]){try{if($('bt')){cur.b.t=$('bt').value;cur.b.au=$('ba').value}cur.b.img=await shrink(t.files[0]);showBook()}catch{toast('เปิดรูปนี้ไม่ได้')}t.value=''}
+});
+$('q').addEventListener('input',draw);
+$('dlg').addEventListener('close',()=>document.body.append($('toast')));
+keyBox();draw();
+}
+</script>
+</body>
+</html>
