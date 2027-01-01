@@ -50,15 +50,18 @@ h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
 .head p{margin:4px 0 0}
 .card{position:relative}
 .card>button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
-.poster{position:relative;display:flex;align-items:flex-end;aspect-ratio:2/3;border-radius:8px;overflow:hidden;background:var(--box)}
-.poster b{padding:6px;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
+/* a cover is a circle */
+.poster{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--box);text-align:center}
+.poster b{padding:14%;font-size:11.5px;line-height:1.25;overflow-wrap:anywhere}
 .poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .card>button:active .poster{opacity:.75}
 .face1{position:absolute;right:4px;bottom:4px;z-index:1;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:#0a1430d9;box-shadow:0 0 0 1.5px currentColor;font-size:16px;line-height:1}
 .r1{color:var(--r1)}.r2{color:var(--r2)}.r3{color:var(--r3)}.r4{color:var(--r4)}.r5{color:var(--r5)}
 .card h3{margin:5px 0 1px;font-size:12.5px;line-height:1.3;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .card .meta{color:var(--soft);font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card .fin{display:block;width:100%;min-height:36px;margin-top:5px;border:0;border-radius:9px;background:#23356b;font-size:13px;font-weight:600}
+.bar{height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--r5)}
+.card .fin{display:block;width:100%;text-align:center;min-height:36px;margin-top:5px;border:0;border-radius:9px;background:#23356b;font-size:13px;font-weight:600}
 
 /* the form, in a sheet from below */
 dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
@@ -77,7 +80,6 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .row .btn{flex:none}
 .hits{display:grid;gap:6px;margin-top:8px}
 .hit{display:grid;grid-template-columns:40px 1fr;gap:10px;align-items:center;width:100%;padding:5px;border:0;border-radius:10px;background:var(--box);text-align:left}
-.hit .poster{border-radius:5px}
 .hit .poster b{padding:2px;font-size:8px}
 .hit span{font-size:14px;line-height:1.3}
 .hit small{display:block;color:var(--soft);font-size:13px}
@@ -92,8 +94,7 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .cam p{margin:8px 0}
 .cam .row .btn{flex:1}
 .picked{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start;margin-bottom:18px}
-.picked .poster{border-radius:6px}
-.picked .poster b{padding:4px;font-size:10px}
+.picked .poster b{padding:10%;font-size:10px}
 .picked .field{height:44px;margin-bottom:6px}
 .picked .dim{margin:0}
 .link{min-height:40px;padding:0;border:0;background:none;color:#a9c6ff;font-size:14px;text-decoration:underline}
@@ -106,6 +107,20 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .opts input:focus-visible+.choice{outline:3px solid #8fb8ff;outline-offset:2px}
 .opts input:checked+.choice{filter:none;opacity:1}
 .opts input:checked+.choice.r1{background:var(--r1)}.opts input:checked+.choice.r2{background:var(--r2)}.opts input:checked+.choice.r3{background:var(--r3)}.opts input:checked+.choice.r4{background:var(--r4)}.opts input:checked+.choice.r5{background:var(--r5)}
+.opts.st{grid-template-columns:repeat(3,1fr)}
+.st .choice{min-height:48px;font-size:15px;font-weight:500;color:var(--soft);filter:none;opacity:1}
+.st input:checked+.choice{background:var(--ink);color:var(--bg);font-weight:700}
+.pg input[type=range]{width:100%;height:34px;margin:10px 0 0;accent-color:var(--r5)}
+.pg .bar{height:8px;margin-top:4px}
+.pg p{margin:6px 0 0}
+/* the cropper: the photo moved and zoomed behind a round window */
+.crop{position:relative;width:min(280px,100%);aspect-ratio:1;margin:0 auto;border-radius:50%;overflow:hidden;background:#000;touch-action:none;cursor:grab;box-shadow:0 0 0 3px var(--ink)}
+.crop:active{cursor:grabbing}
+.crop img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none;pointer-events:none}
+#cropper{margin-bottom:18px}
+#cropper input[type=range]{width:100%;height:34px;margin-top:12px;accent-color:var(--ink)}
+#cropper .row{margin-top:8px}
+#cropper .row .btn{flex:1}
 .warn{margin:-8px 0 14px;color:var(--r1);font-size:14px}
 .go{position:sticky;bottom:0;display:flex;gap:8px;margin:0 -18px;padding:12px 18px calc(14px + env(safe-area-inset-bottom));background:var(--bar);border-top:1px solid var(--line)}
 .go .btn{flex:1}
@@ -166,7 +181,7 @@ const ORDER=[1,2,3,5,4];
 const cover=u=>/^https:\/\//.test(u||'')||/^data:image\/(jpeg|png|webp);base64,/.test(u||'')?u:'';
 
 // WHAT IS SAVED. It lives only on this device: keep its form.
-// books-log: {v:1, log:{id:{t, au (the authors, as one line), isbn, pub, year, img, gid (Google Books id), start, end, r (1-5, as RATE; none when not given), note, add}}}
+// books-log: {v:1, log:{id:{t, au (the authors, as one line), isbn, pub, year, img, gid (Google Books id), pages (all of them: from Google Books, or as typed), at (the page reached, while reading), start, end, r (1-5, as RATE; none when not given), note, add}}}
 //  No start and no end: อยากอ่าน. A start and no end: กำลังอ่าน. An end: อ่านจบ, in the year of the end. The start may be left out for a book read long ago.
 // books-gkey: the person's own Google Books key. It stays on this device and goes only to Google
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
@@ -181,12 +196,14 @@ let V=read('books-view','')||'',Y='';
 const words=()=>$('q').value.trim().toLowerCase();
 const hit=e=>!words()||(e.t+' '+(e.au||'')+' '+(e.note||'')).toLowerCase().includes(words());
 const poster=e=>`<div class="poster"><b aria-hidden="true">${esc(e.t)}</b>${cover(e.img)?`<img src="${esc(cover(e.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`;
+// how far: the page reached of all the pages, 0-100
+const pct=e=>e.pages&&e.at>=0?Math.min(100,Math.round(e.at/e.pages*100)):null;
 function card([id,e]){
- const s=state(e),t=today();
- const meta=s==='done'?`จบ ${short(e.end)}${e.start?` · ${days(e.start,e.end)} วัน`:''}`:s==='reading'?`เริ่ม ${short(e.start)} · วันที่ ${days(e.start,t)}`:(e.au||'');
- const say=`${e.t}${e.au?' โดย '+e.au:''}, ${s==='done'?'อ่านจบ '+short(e.end):s==='reading'?'เริ่มอ่าน '+short(e.start):'อยากอ่าน'}${e.r?', '+RATE[e.r][0]:''}. แตะเพื่อแก้`;
+ const s=state(e),t=today(),p=s==='reading'?pct(e):null;
+ const meta=s==='done'?`จบ ${short(e.end)}${e.start?` · ${days(e.start,e.end)} วัน`:''}`:s==='reading'?(p!=null?`หน้า ${e.at}/${e.pages} · ${p}%`:e.at?`ถึงหน้า ${e.at}`:`เริ่ม ${short(e.start)} · วันที่ ${days(e.start,t)}`):(e.au||'');
+ const say=`${e.t}${e.au?' โดย '+e.au:''}, ${s==='done'?'อ่านจบ '+short(e.end):s==='reading'?'เริ่มอ่าน '+short(e.start)+(p!=null?` อ่านไป ${p}%`:''):'อยากอ่าน'}${e.r?', '+RATE[e.r][0]:''}. แตะเพื่อแก้`;
  return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(say)}">${poster(e)}${e.r?`<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span>`:''}</button>
-<h3 aria-hidden="true">${esc(e.t)}</h3><span class="meta" aria-hidden="true">${esc(meta)}</span>${s==='reading'?`<button class="fin" data-fin="${esc(id)}">อ่านจบแล้ว</button>`:s==='want'?`<button class="fin" data-go="${esc(id)}">เริ่มอ่านวันนี้</button>`:''}</div>`;
+<h3 aria-hidden="true">${esc(e.t)}</h3>${p!=null?`<div class="bar" role="progressbar" aria-label="อ่านไปแล้ว" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`:''}<span class="meta" aria-hidden="true">${esc(meta)}</span>${s==='reading'?`<button class="fin" data-fin="${esc(id)}">อ่านจบแล้ว</button>`:s==='want'?`<button class="fin" data-go="${esc(id)}">เริ่มอ่านวันนี้</button>`:''}</div>`;
 }
 const years=()=>{const n={};for(const[,e]of all())if(e.end){const y=e.end.slice(0,4);n[y]=(n[y]||0)+1}return n};
 function draw(){
@@ -223,7 +240,7 @@ async function gb(q){
  if(!r.ok)throw new Error(j.error?.message||'HTTP '+r.status);
  const seen=new Set();
  return(j.items||[]).map(x=>{const v=x.volumeInfo||{},id=v.industryIdentifiers||[];
-  return{gid:x.id,t:[v.title,v.subtitle].filter(Boolean).join(': '),au:(v.authors||[]).join(', '),pub:v.publisher||'',year:(v.publishedDate||'').slice(0,4),
+  return{gid:x.id,t:[v.title,v.subtitle].filter(Boolean).join(': '),au:(v.authors||[]).join(', '),pub:v.publisher||'',year:(v.publishedDate||'').slice(0,4),pages:v.pageCount>0?v.pageCount:'',
    isbn:(id.find(i=>i.type==='ISBN_13')||id.find(i=>i.type==='ISBN_10')||{}).identifier||'',img:(v.imageLinks?.thumbnail||v.imageLinks?.smallThumbnail||'').replace(/^http:/,'https:').replace('&edge=curl','')}})
   .filter(b=>b.t&&!seen.has(b.t+'|'+b.au)&&seen.add(b.t+'|'+b.au));
 }
@@ -231,25 +248,49 @@ async function gb(q){
 // THE FORM. id: the book edited, else a new one. pre: the state a new book starts in
 let cur=null;
 const X='<button type="button" id="x" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>';
+const SAY={reading:'กำลังอ่าน',want:'อยากอ่าน',done:'อ่านจบ'};
 function open(id,pre){
- const e=id?D.log[id]:{t:'',au:'',start:pre==='reading'?today():'',end:pre==='done'?today():''};
+ // a new book starts as กำลังอ่าน from today; from the อยากอ่าน view, as อยากอ่าน
+ const e=id?D.log[id]:{t:'',au:'',start:pre==='want'?'':today()};
+ const s0=state(e);
  cur={id,b:{...e}};
  $('dlg').innerHTML=X+`<form id="f" novalidate><h2 id="dt">${id?'แก้บันทึก':'เพิ่มหนังสือ'}</h2>
 ${id?'':`<fieldset id="find"><label class="lab" for="gq">ค้นหนังสือ</label>${KEY?`<div class="row"><input class="field" id="gq" type="search" placeholder="ชื่อเรื่อง ผู้เขียน หรือ ISBN" autocomplete="off" enterkeyhint="search"><button type="button" class="btn scan" id="scan" aria-label="สแกนบาร์โค้ด ISBN หลังปก"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M17 3h2.5A1.5 1.5 0 0 1 21 4.5V7M21 17v2.5a1.5 1.5 0 0 1-1.5 1.5H17M7 21H4.5A1.5 1.5 0 0 1 3 19.5V17M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg></button><button type="button" class="btn" id="go">ค้น</button></div>
 <div class="cam" id="cam" hidden><div class="cambox"><video id="vid" playsinline muted></video></div><p class="dim" id="camt" role="status"></p><div class="row"><button type="button" class="btn" id="camx">ปิดกล้อง</button><button type="button" class="btn" id="snap">ถ่ายรูปบาร์โค้ดแทน</button></div></div>
 <input type="file" id="shot" accept="image/*" capture="environment" hidden>
 <div class="look" id="look">พิมพ์ชื่อเรื่องคู่กับชื่อผู้เขียน หรือกดปุ่มบาร์โค้ดเพื่อสแกน ISBN หลังปก</div><div class="hits" id="hits"></div>`:`<p class="dim" style="margin:0">ใส่ Google Books key ที่ท้ายหน้าก่อนถึงจะค้นได้ หรือใส่ชื่อเรื่องและรูปปกเองข้างล่าง</p>`}<button type="button" class="link" id="self"${KEY?'':' hidden'}>หาไม่เจอ ใส่เอง</button></fieldset>`}
-<div id="book"${id||!KEY?'':' hidden'}>${bookBox()}</div>
-<fieldset class="dates"><div><label class="lab" for="st">วันที่เริ่มอ่าน</label><input class="field" id="st" type="date" max="${today()}" value="${esc(e.start||'')}"><button type="button" class="link" data-now="st">วันนี้</button></div>
-<div><label class="lab" for="en">วันที่อ่านจบ</label><input class="field" id="en" type="date" max="${today()}" value="${esc(e.end||'')}"><button type="button" class="link" data-now="en">วันนี้</button></div></fieldset>
-<p class="dim" style="margin:-10px 0 18px">ไม่ใส่ทั้งสองวัน = อยากอ่าน · ใส่แค่วันเริ่ม = กำลังอ่าน · ใส่วันจบ = อ่านจบ</p>
-<fieldset><legend>ความรู้สึก <span class="dim">(ไม่ต้องก็ได้ แตะอีกครั้งเพื่อเอาออก)</span></legend><div class="opts">${ORDER.map(r=>`<label><input type="radio" name="r" value="${r}"${e.r===r?' checked':''}><span class="choice r${r}" title="${RATE[r][0]}"><span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span></span></label>`).join('')}</div></fieldset>
+<div id="book"${id||!KEY?'':' hidden'}>${bookBox()}</div><div id="cropper" hidden></div>
+<fieldset><legend>สถานะ</legend><div class="opts st">${['reading','want','done'].map(k=>`<label><input type="radio" name="s" value="${k}"${k===s0?' checked':''}><span class="choice">${SAY[k]}</span></label>`).join('')}</div></fieldset>
+<fieldset class="dates" id="dates"><div id="stw"><label class="lab" for="st">วันที่เริ่มอ่าน</label><input class="field" id="st" type="date" max="${today()}" value="${esc(e.start||'')}"><button type="button" class="link" data-now="st">วันนี้</button></div>
+<div id="enw"><label class="lab" for="en">วันที่อ่านจบ</label><input class="field" id="en" type="date" max="${today()}" value="${esc(e.end||'')}"><button type="button" class="link" data-now="en">วันนี้</button></div></fieldset>
+<fieldset class="pg" id="pg"><div class="dates"><div><label class="lab" for="pp">จำนวนหน้าทั้งหมด</label><input class="field" id="pp" type="number" inputmode="numeric" min="1" max="20000" value="${esc(e.pages||'')}"></div>
+<div id="atw"><label class="lab" for="pa">อ่านถึงหน้า</label><input class="field" id="pa" type="number" inputmode="numeric" min="0" value="${esc(e.at??'')}"></div></div>
+<div id="pgs"><input type="range" id="par" min="0" aria-label="เลื่อนเพื่อเลือกหน้าที่อ่านถึง"><div class="bar"><i id="pgb"></i></div></div><p class="dim" id="pgt"></p></fieldset>
+<fieldset><legend>ความรู้สึก <span class="dim">(ไม่ต้องก็ได้ แตะอีกครั้งเพื่อเอาออก)</span></legend><div class="opts face">${ORDER.map(r=>`<label><input type="radio" name="r" value="${r}"${e.r===r?' checked':''}><span class="choice r${r}" title="${RATE[r][0]}"><span aria-hidden="true">${RATE[r][1]}</span><span class="sr">${RATE[r][0]}</span></span></label>`).join('')}</div></fieldset>
 <fieldset><label class="lab" for="note">โน้ตสั้นๆ <span class="dim">(ไม่ต้องก็ได้)</span></label><textarea class="field" id="note" maxlength="1000">${esc(e.note||'')}</textarea></fieldset>
 <p class="warn" id="warn" hidden></p>
 <div class="go">${id?'<button type="button" class="btn del" id="del">ลบ</button>':''}<button class="btn main">บันทึก</button></div>
 <input type="file" id="pic" accept="image/*" hidden></form>`;
  $('dlg').showModal();$('dlg').scrollTop=0;
+ pgNote=e.pages&&e.gid?'จำนวนหน้าจาก Google Books แก้ได้':'';setState();
  if(!id&&KEY)$('gq').focus();
+}
+// the status shows its days: กำลังอ่าน the start, อ่านจบ both, อยากอ่าน none. The page reached is for กำลังอ่าน
+const stNow=()=>new FormData($('f')).get('s')||'reading';
+// fill: the status was just picked, so an empty day becomes today (an old book may keep no start)
+function setState(fill){
+ const s=stNow();
+ $('dates').hidden=s==='want';$('enw').hidden=s!=='done';$('atw').hidden=s!=='reading';
+ if(fill&&s!=='want'&&!$('st').value)$('st').value=today();
+ if(fill&&s==='done'&&!$('en').value)$('en').value=today();
+ pgDraw();
+}
+let pgNote='';
+function pgDraw(){
+ const n=+$('pp').value||0,a=$('pa').value===''?null:+$('pa').value,r=$('par'),s=stNow();
+ $('pgs').hidden=s!=='reading'||!n;
+ if(n){r.max=n;r.value=Math.min(a??0,n);$('pgb').style.width=Math.min(100,Math.round((a??0)/n*100))+'%'}
+ $('pgt').textContent=s==='reading'&&n&&a!=null?`อ่านไป ${Math.min(100,Math.round(a/n*100))}% · ${a>=n?'ถึงหน้าสุดท้ายแล้ว':'เหลือ '+(n-a)+' หน้า'}`+(pgNote?' · '+pgNote:''):n?(pgNote||''):'ไม่มีข้อมูลจำนวนหน้า ใส่เองได้ (ไม่ต้องก็ได้)';
 }
 // the book itself: its cover and names. Each can be changed, and a photo can stand for the cover
 function bookBox(){
@@ -301,29 +342,64 @@ async function shot(file){
   if(c){stop();return got(c)}camt('ไม่เจอบาร์โค้ด ISBN ในรูป ถ่ายให้ใกล้และชัดขึ้น หรือพิมพ์ตัวเลขใต้บาร์โค้ดเอง')}
  catch{camt('อ่านรูปนี้ไม่ได้ หรือพิมพ์ตัวเลขใต้บาร์โค้ดเอง')}
 }
-function pick(i){stop();cur.b={...cur.b,...hits[i]};$('find').hidden=true;$('book').innerHTML='';showBook()}
+function pick(i){stop();cur.b={...cur.b,...hits[i]};$('find').hidden=true;$('book').innerHTML='';showBook();
+ $('pp').value=cur.b.pages||'';pgNote=cur.b.pages?'จำนวนหน้าจาก Google Books แก้ได้':'';pgDraw()}
 let hits=[];
 async function find(){
  const q=$('gq').value.trim();if(!q)return;
  $('look').textContent='กำลังค้น…';$('hits').innerHTML='';
  try{hits=await gb(q)}catch(err){$('look').textContent='ค้นไม่ได้: '+err.message;return}
  $('look').textContent=hits.length?`เจอ ${hits.length} เล่ม แตะเล่มที่ใช่`:'ไม่เจอ ลองคำอื่น หรือกด "หาไม่เจอ ใส่เอง"';
- $('hits').innerHTML=hits.map((b,i)=>`<button type="button" class="hit" data-hit="${i}">${poster(b)}<span>${esc(b.t)}<small>${esc([b.au,b.pub,b.year].filter(Boolean).join(' · '))}</small></span></button>`).join('');
+ $('hits').innerHTML=hits.map((b,i)=>`<button type="button" class="hit" data-hit="${i}">${poster(b)}<span>${esc(b.t)}<small>${esc([b.au,b.pub,b.year,b.pages&&b.pages+' หน้า'].filter(Boolean).join(' · '))}</small></span></button>`).join('');
 }
-// a photo becomes a small JPEG, so that many fit on the device
-function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
- im.onload=()=>{const s=Math.min(1,480/im.height,320/im.width),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.8))};
+// THE CROPPER: the photo behind a round window, moved by a finger or the mouse, zoomed by the slider, two fingers or the wheel.
+// What the window shows becomes a square JPEG of 400 px, so that many fit on the device
+let CR=null;
+function crop(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();
+ im.onload=()=>{URL.revokeObjectURL(u);
+  $('book').hidden=true;const c=$('cropper');c.hidden=false;
+  c.innerHTML=`<p class="lab">จัดรูปปก</p><div class="crop" id="win"></div><input type="range" id="zoom" min="1" max="4" step="0.01" value="1" aria-label="ซูมรูป"><p class="dim" style="margin:2px 0 0;text-align:center">ลากเพื่อเลื่อน ใช้แถบหรือสองนิ้วเพื่อซูม</p><div class="row"><button type="button" class="btn" id="cropx">ยกเลิก</button><button type="button" class="btn main" id="cropok">ใช้รูปนี้</button></div>`;
+  const w=$('win'),W=w.clientWidth;w.append(im);
+  CR={im,W,base:Math.max(W/im.naturalWidth,W/im.naturalHeight),z:1,x:0,y:0,pts:new Map()};
+  CR.x=(W-im.naturalWidth*CR.base)/2;CR.y=(W-im.naturalHeight*CR.base)/2;place();
+  w.addEventListener('pointerdown',down);w.addEventListener('pointermove',move);for(const k of['pointerup','pointercancel','pointerleave'])w.addEventListener(k,up);
+  w.addEventListener('wheel',ev=>{ev.preventDefault();zoomTo(CR.z*(ev.deltaY<0?1.1:1/1.1))},{passive:false});
+  ok()};
  im.onerror=()=>{URL.revokeObjectURL(u);no()};im.src=u})}
+// the photo always covers the window
+function place(){const c=CR,s=c.base*c.z,w=c.im.naturalWidth*s,h=c.im.naturalHeight*s;
+ c.x=Math.min(0,Math.max(c.W-w,c.x));c.y=Math.min(0,Math.max(c.W-h,c.y));
+ c.im.style.width=w+'px';c.im.style.height=h+'px';c.im.style.transform=`translate(${c.x}px,${c.y}px)`;if($('zoom'))$('zoom').value=c.z}
+// zoom about a point of the window, its middle unless given
+function zoomTo(z,px=CR.W/2,py=CR.W/2){const c=CR;z=Math.min(4,Math.max(1,z));const k=z/c.z;c.x=px-(px-c.x)*k;c.y=py-(py-c.y)*k;c.z=z;place()}
+function down(ev){CR.pts.set(ev.pointerId,{x:ev.offsetX,y:ev.offsetY});ev.currentTarget.setPointerCapture(ev.pointerId);CR.d=null}
+function move(ev){const c=CR,p=c.pts.get(ev.pointerId);if(!p)return;const n={x:ev.offsetX,y:ev.offsetY};
+ if(c.pts.size===1){c.x+=n.x-p.x;c.y+=n.y-p.y;c.pts.set(ev.pointerId,n);place();return}
+ c.pts.set(ev.pointerId,n);const [a,b]=[...c.pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
+ if(c.d)zoomTo(c.z*d/c.d,(a.x+b.x)/2,(a.y+b.y)/2);c.d=d}
+function up(ev){CR?.pts.delete(ev.pointerId);if(CR)CR.d=null}
+function cropDone(use){
+ if(use){const c=CR,s=c.base*c.z,k=document.createElement('canvas');k.width=k.height=400;
+  k.getContext('2d').drawImage(c.im,-c.x/s,-c.y/s,c.W/s,c.W/s,0,0,400,400);cur.b.img=k.toDataURL('image/jpeg',.85)}
+ CR=null;$('cropper').hidden=true;$('cropper').innerHTML='';showBook();
+}
 function submit(){
  const w=m=>{$('warn').textContent=m;$('warn').hidden=false;$('warn').scrollIntoView({block:'nearest'})};
+ if(CR)return w('กด "ใช้รูปนี้" หรือ "ยกเลิก" ที่รูปปกก่อน');
  if($('book').hidden)return w('เลือกหนังสือจากผลค้น หรือกด "หาไม่เจอ ใส่เอง"');
- const t=$('bt').value.trim(),au=$('ba').value.trim(),st=$('st').value,en=$('en').value,r=+(new FormData($('f')).get('r')||0),note=$('note').value.trim();
+ const s=stNow(),t=$('bt').value.trim(),au=$('ba').value.trim(),r=+(new FormData($('f')).get('r')||0),note=$('note').value.trim();
+ let st=s==='want'?'':$('st').value||(s==='reading'?today():''),en=s==='done'?$('en').value:'';
+ const pp=$('pp').value.trim(),pa=s==='reading'?$('pa').value.trim():'';
  if(!t)return w('ใส่ชื่อเรื่องก่อน');
+ if(s==='done'&&!en)return w('ใส่วันที่อ่านจบ');
+ if(pp&&!(/^\d+$/.test(pp)&&+pp>0))return w('จำนวนหน้าต้องเป็นตัวเลข');
+ if(pa&&!/^\d+$/.test(pa))return w('หน้าที่อ่านถึงต้องเป็นตัวเลข');
+ if(pp&&pa&&+pa>+pp)return w(`อ่านถึงหน้า ${pa} เกินจำนวนหน้าทั้งหมด (${pp})`);
  if(st&&!DAY.test(st)||en&&!DAY.test(en))return w('วันที่ไม่ถูกต้อง');
  if(st&&en&&en<st)return w('วันที่อ่านจบต้องไม่ก่อนวันที่เริ่มอ่าน');
  const id=cur.id||(cur.b.gid&&!D.log['g:'+cur.b.gid]?'g:'+cur.b.gid:'b:'+Date.now().toString(36));
- const e={t,au,isbn:cur.b.isbn||'',pub:cur.b.pub||'',year:cur.b.year||'',img:cover(cur.b.img),gid:cur.b.gid||'',start:st,end:en,r:RATE[r]?r:0,note,add:cur.b.add||Date.now()};
- for(const k in e)if(!e[k])delete e[k];
+ const e={t,au,isbn:cur.b.isbn||'',pub:cur.b.pub||'',year:cur.b.year||'',img:cover(cur.b.img),gid:cur.b.gid||'',pages:pp?+pp:0,at:pa===''?null:+pa,start:st,end:en,r:RATE[r]?r:0,note,add:cur.b.add||Date.now()};
+ for(const k in e)if(k==='at'?e.at==null:!e[k])delete e[k];
  const before=D.log[id];D.log[id]=e;
  if(!save()){if(before)D.log[id]=before;else delete D.log[id];return}
  $('dlg').close();V=state(e);if(e.end)Y=e.end.slice(0,4);draw();
@@ -345,7 +421,7 @@ async function load(file){
  if(!j||typeof j.log!=='object')return toast('ไฟล์นี้ไม่ใช่ไฟล์สำรองของบันทึกการอ่าน');
  const before=JSON.stringify(D.log);let n=0;
  for(const[id,e]of Object.entries(j.log)){if(!e||typeof e.t!=='string'||!e.t.trim())continue;const x=D.log[id];
-  if(!x){D.log[id]=e;n++;continue}for(const k of['au','isbn','pub','year','img','gid','start','end','r','note'])if(!x[k]&&e[k])x[k]=e[k]}
+  if(!x){D.log[id]=e;n++;continue}for(const k of['au','isbn','pub','year','img','gid','pages','start','end','r','note'])if(!x[k]&&e[k])x[k]=e[k]}
  if(!save()){D.log=JSON.parse(before);return}
  draw();toast(n?`นำเข้า ${n} เล่ม`:'ไม่มีเล่มใหม่ในไฟล์นี้ ข้อมูลที่ขาดถูกเติมแล้ว');
 }
@@ -364,7 +440,7 @@ document.addEventListener('click',async ev=>{
  if(b.dataset.v){V=b.dataset.v;$('q').value='';draw();scrollTo(0,0)}
  else if(b.dataset.y){Y=b.dataset.y;draw()}
  else if(b.dataset.id)open(b.dataset.id);
- else if(b.dataset.fin)quick(b.dataset.fin,e=>{e.end=today();if(e.start>e.end)e.start=e.end});
+ else if(b.dataset.fin)quick(b.dataset.fin,e=>{e.end=today();if(e.start>e.end)e.start=e.end;delete e.at});
  else if(b.dataset.go)quick(b.dataset.go,e=>{e.start=today()});
  else if(b.id==='new')open(null,V);
  else if(b.id==='x')$('dlg').close();
@@ -376,6 +452,8 @@ document.addEventListener('click',async ev=>{
  else if(b.id==='self'){stop();const q=$('gq')?.value.trim()||'';cur.b={...cur.b,t:/^[\d\s-]{10,17}$/.test(q)?'':q};$('find').hidden=true;$('book').innerHTML='';showBook();$('bt').focus()}
  else if(b.id==='again'){cur.b={t:'',au:'',add:cur.b.add};$('book').hidden=true;$('find').hidden=false;$('gq').focus()}
  else if(b.id==='up')$('pic').click();
+ else if(b.id==='cropok')cropDone(true);
+ else if(b.id==='cropx')cropDone(false);
  else if(b.dataset.now){$(b.dataset.now).value=today();if(b.dataset.now==='en'&&!$('st').value)$('st').value=today()}
  else if(b.id==='del'){const id=cur.id,e=D.log[id];delete D.log[id];save();$('dlg').close();draw();toast('ลบ '+e.t+' แล้ว','เลิกทำ',()=>{D.log[id]=e;save();draw()})}
  else if(b.id==='undo'){try{$('toast').hidePopover()}catch{}undo?.();undo=null}
@@ -385,15 +463,21 @@ document.addEventListener('click',async ev=>{
  else if(b.id==='unkey'){KEY='';try{localStorage.removeItem('books-gkey')}catch{}keyBox();toast('ลบ key แล้ว')}
 });
 // a face tapped again is taken off
-document.addEventListener('pointerdown',ev=>{const i=ev.target.closest('.opts label')?.querySelector('input');if(i)i.dataset.was=i.checked});
-document.addEventListener('click',ev=>{const i=ev.target.closest('.opts input');if(i&&i.dataset.was==='true'){i.checked=false;i.dataset.was='false'}});
+document.addEventListener('pointerdown',ev=>{const i=ev.target.closest('.face label')?.querySelector('input');if(i)i.dataset.was=i.checked});
+document.addEventListener('click',ev=>{const i=ev.target.closest('.face input');if(i&&i.dataset.was==='true'){i.checked=false;i.dataset.was='false'}});
 document.addEventListener('submit',ev=>{ev.preventDefault();submit()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='gq'){ev.preventDefault();find()}});
 document.addEventListener('change',async ev=>{
  const t=ev.target;
  if(t.id==='shot'&&t.files[0]){shot(t.files[0]);t.value=''}
  if(t.id==='file'&&t.files[0])load(t.files[0]),t.value='';
- if(t.id==='pic'&&t.files[0]){try{if($('bt')){cur.b.t=$('bt').value;cur.b.au=$('ba').value}cur.b.img=await shrink(t.files[0]);showBook()}catch{toast('เปิดรูปนี้ไม่ได้')}t.value=''}
+ if(t.id==='pic'&&t.files[0]){try{if($('bt')){cur.b.t=$('bt').value;cur.b.au=$('ba').value}await crop(t.files[0])}catch{toast('เปิดรูปนี้ไม่ได้')}t.value=''}
+ if(t.name==='s')setState(true);
+});
+document.addEventListener('input',ev=>{
+ const t=ev.target;
+ if(t.id==='par'){$('pa').value=t.value;pgDraw()}else if(t.id==='pa'||t.id==='pp')pgDraw();
+ else if(t.id==='zoom'&&CR)zoomTo(+t.value);
 });
 $('q').addEventListener('input',draw);
 $('dlg').addEventListener('close',()=>{stop();document.body.append($('toast'))});
