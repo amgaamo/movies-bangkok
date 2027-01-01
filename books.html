@@ -175,9 +175,9 @@ const today=()=>iso(new Date());
 const DAY=/^\d{4}-\d\d-\d\d$/;
 const MO=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
 const MONTH=['มกราคม','กุมภาพันธ์','มีนาคม','เมษายน','พฤษภาคม','มิถุนายน','กรกฎาคม','สิงหาคม','กันยายน','ตุลาคม','พฤศจิกายน','ธันวาคม'];
-// the day on a cover, in English: 1Jan, with the year as '26 when it is not this year
+// the day on a cover, in English: 1 Jan, with the year as '26 when it is not this year. The spaces do not break
 const EN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const tagDay=s=>{const[y,m,d]=s.split('-').map(Number);return d+EN[m-1]+(y!==new Date().getFullYear()?"'"+String(y).slice(2):'')};
+const tagDay=s=>{const[y,m,d]=s.split('-').map(Number);return d+'\u00a0'+EN[m-1]+(y!==new Date().getFullYear()?"\u00a0'"+String(y).slice(2):'')};
 const short=s=>{const[y,m,d]=s.split('-').map(Number);return d+'\u00a0'+MO[m-1]+(y!==new Date().getFullYear()?' '+y:'')};
 const days=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5)+1; // both days counted
 // the faces, as in diary.html: 5 came later, so it sits between 3 and 4
