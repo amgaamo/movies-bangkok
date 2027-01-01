@@ -25,7 +25,7 @@ button,label{cursor:pointer}
 .wrap{max-width:1160px;margin:auto;padding-inline:max(14px,env(safe-area-inset-left))}
 header{padding-top:calc(18px + env(safe-area-inset-top))}
 /* THE PAGES: the same bar, in the same place, on all four pages (index, series, diary, books): change all four together */
-html{scrollbar-gutter:stable}
+html{overflow-y:scroll} /* a scrollbar always: the pages keep one width, and the bottom menu reaches it */
 .tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;max-width:520px;margin:0 auto;padding:4px;border-radius:16px;background:var(--box);box-shadow:inset 0 0 0 1px var(--line)}
 .tabs>a,.tabs>h1{display:flex;align-items:center;justify-content:center;gap:6px;height:44px;margin:0;padding:0 4px;border-radius:12px;color:var(--soft);font:600 15px/1 Anuphan,"Noto Sans Thai",system-ui,sans-serif;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
 .tabs svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -148,14 +148,13 @@ footer a{color:inherit}
 
 nav{position:fixed;inset:auto 0 0;z-index:4;background:var(--bar);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav div{max-width:560px;margin:auto;display:grid;grid-template-columns:repeat(4,1fr)}
-nav button{height:64px;border:0;background:none;color:var(--soft);font-size:14px;display:grid;justify-items:center;align-content:center;gap:3px}
-nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button{height:56px;border:0;background:none;color:var(--soft);font-size:12px;display:grid;justify-items:center;align-content:center;gap:3px}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-pressed=true]{color:#fff;font-weight:700}
 nav button[aria-pressed=true] svg{stroke-width:2.8}
-nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var(--ink);stroke:var(--bg);stroke-width:3}
-/* the labels of the bottom menu stay on one line */
+nav .add svg{width:38px;height:38px;padding:9px;border-radius:50%;background:var(--ink);stroke:var(--bg);stroke-width:3}
+/* the bottom menu: the size of the one on series.html, its labels on one line */
 nav button{white-space:nowrap}
-@media(max-width:360px){nav button{font-size:12.5px;letter-spacing:-.1px}}
 </style>
 </head>
 <body>
