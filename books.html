@@ -82,6 +82,15 @@ textarea.field{height:76px;padding:12px 14px;resize:vertical}
 .hit span{font-size:14px;line-height:1.3}
 .hit small{display:block;color:var(--soft);font-size:13px}
 .look{margin-top:8px;color:var(--soft);font-size:14px}
+/* the barcode scanner: the camera, with a frame to aim the barcode into */
+.scan{display:grid;place-items:center;width:52px;padding:0}
+.scan svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.cam{margin-top:10px}
+.cambox{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.cambox video{display:block;width:100%;height:100%;object-fit:cover}
+.cambox::after{content:"";position:absolute;inset:32% 10%;border:3px solid #fff;border-radius:10px;box-shadow:0 0 0 999px #0007}
+.cam p{margin:8px 0}
+.cam .row .btn{flex:1}
 .picked{display:grid;grid-template-columns:76px 1fr;gap:12px;align-items:start;margin-bottom:18px}
 .picked .poster{border-radius:6px}
 .picked .poster b{padding:4px;font-size:10px}
@@ -171,7 +180,7 @@ const all=()=>Object.entries(D.log);
 let V=read('books-view','')||'',Y='';
 const words=()=>$('q').value.trim().toLowerCase();
 const hit=e=>!words()||(e.t+' '+(e.au||'')+' '+(e.note||'')).toLowerCase().includes(words());
-const poster=e=>`<div class="poster"><b aria-hidden="true">${esc(e.t)}</b>${cover(e.img)?`<img src="${esc(cover(e.img))}" alt="" loading="lazy" referrerpolicy="no-referrer">`:''}</div>`;
+const poster=e=>`<div class="poster"><b aria-hidden="true">${esc(e.t)}</b>${cover(e.img)?`<img src="${esc(cover(e.img))}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">`:''}</div>`;
 function card([id,e]){
  const s=state(e),t=today();
  const meta=s==='done'?`จบ ${short(e.end)}${e.start?` · ${days(e.start,e.end)} วัน`:''}`:s==='reading'?`เริ่ม ${short(e.start)} · วันที่ ${days(e.start,t)}`:(e.au||'');
@@ -226,7 +235,10 @@ function open(id,pre){
  const e=id?D.log[id]:{t:'',au:'',start:pre==='reading'?today():'',end:pre==='done'?today():''};
  cur={id,b:{...e}};
  $('dlg').innerHTML=X+`<form id="f" novalidate><h2 id="dt">${id?'แก้บันทึก':'เพิ่มหนังสือ'}</h2>
-${id?'':`<fieldset id="find"><label class="lab" for="gq">ค้นหนังสือ</label>${KEY?`<div class="row"><input class="field" id="gq" type="search" placeholder="ชื่อเรื่อง ผู้เขียน หรือ ISBN" autocomplete="off" enterkeyhint="search"><button type="button" class="btn" id="go">ค้น</button></div><div class="look" id="look">พิมพ์ชื่อเรื่องคู่กับชื่อผู้เขียนจะเจอง่ายขึ้น</div><div class="hits" id="hits"></div>`:`<p class="dim" style="margin:0">ใส่ Google Books key ที่ท้ายหน้าก่อนถึงจะค้นได้ หรือใส่ชื่อเรื่องและรูปปกเองข้างล่าง</p>`}<button type="button" class="link" id="self"${KEY?'':' hidden'}>หาไม่เจอ ใส่เอง</button></fieldset>`}
+${id?'':`<fieldset id="find"><label class="lab" for="gq">ค้นหนังสือ</label>${KEY?`<div class="row"><input class="field" id="gq" type="search" placeholder="ชื่อเรื่อง ผู้เขียน หรือ ISBN" autocomplete="off" enterkeyhint="search"><button type="button" class="btn scan" id="scan" aria-label="สแกนบาร์โค้ด ISBN หลังปก"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7V4.5A1.5 1.5 0 0 1 4.5 3H7M17 3h2.5A1.5 1.5 0 0 1 21 4.5V7M21 17v2.5a1.5 1.5 0 0 1-1.5 1.5H17M7 21H4.5A1.5 1.5 0 0 1 3 19.5V17M7 8v8M10 8v8M13 8v8M16.5 8v8"/></svg></button><button type="button" class="btn" id="go">ค้น</button></div>
+<div class="cam" id="cam" hidden><div class="cambox"><video id="vid" playsinline muted></video></div><p class="dim" id="camt" role="status"></p><div class="row"><button type="button" class="btn" id="camx">ปิดกล้อง</button><button type="button" class="btn" id="snap">ถ่ายรูปบาร์โค้ดแทน</button></div></div>
+<input type="file" id="shot" accept="image/*" capture="environment" hidden>
+<div class="look" id="look">พิมพ์ชื่อเรื่องคู่กับชื่อผู้เขียน หรือกดปุ่มบาร์โค้ดเพื่อสแกน ISBN หลังปก</div><div class="hits" id="hits"></div>`:`<p class="dim" style="margin:0">ใส่ Google Books key ที่ท้ายหน้าก่อนถึงจะค้นได้ หรือใส่ชื่อเรื่องและรูปปกเองข้างล่าง</p>`}<button type="button" class="link" id="self"${KEY?'':' hidden'}>หาไม่เจอ ใส่เอง</button></fieldset>`}
 <div id="book"${id||!KEY?'':' hidden'}>${bookBox()}</div>
 <fieldset class="dates"><div><label class="lab" for="st">วันที่เริ่มอ่าน</label><input class="field" id="st" type="date" max="${today()}" value="${esc(e.start||'')}"><button type="button" class="link" data-now="st">วันนี้</button></div>
 <div><label class="lab" for="en">วันที่อ่านจบ</label><input class="field" id="en" type="date" max="${today()}" value="${esc(e.end||'')}"><button type="button" class="link" data-now="en">วันนี้</button></div></fieldset>
@@ -248,6 +260,48 @@ function bookBox(){
 <p class="dim">${esc([b.pub,b.year,b.isbn&&'ISBN '+b.isbn].filter(Boolean).join(' · '))}</p>${cur.id?'':`<button type="button" class="link" id="again"${KEY?'':' hidden'}>ค้นใหม่</button>`}</div></div>`;
 }
 function showBook(){const k=v=>$(v)?.value;if($('bt')){cur.b.t=k('bt');cur.b.au=k('ba')}$('book').innerHTML=bookBox();$('book').hidden=false}
+// THE BARCODE: the ISBN of a book is its EAN-13, starting 978 or 979, with a check digit.
+// The browser's own BarcodeDetector where it reads EAN-13 (Chrome on Android); else the same API from barcode-detector (ZXing, fetched from jsDelivr on the first scan)
+const POLY='https://fastly.jsdelivr.net/npm/barcode-detector@3.2.6/dist/es/ponyfill.min.js';
+const isISBN=c=>/^97[89]\d{10}$/.test(c)&&[...c].reduce((s,d,i)=>s+d*(i%2?3:1),0)%10===0;
+let DET=null,stream=null,busy=false;
+async function detector(){
+ if(DET)return DET;
+ let B=window.BarcodeDetector;
+ try{if(B&&!(await B.getSupportedFormats()).includes('ean_13'))B=null}catch{B=null}
+ if(!B)B=(await import(POLY)).BarcodeDetector;
+ return DET=new B({formats:['ean_13']});
+}
+const camt=t=>{if($('camt'))$('camt').textContent=t};
+async function scan(){
+ $('cam').hidden=false;camt('กำลังเปิดกล้อง…');
+ try{await detector()}catch{return camt('โหลดตัวอ่านบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือพิมพ์ ISBN เอง')}
+ if(!navigator.mediaDevices?.getUserMedia)return camt('เบราว์เซอร์นี้เปิดกล้องในหน้าเว็บไม่ได้ กด "ถ่ายรูปบาร์โค้ดแทน"');
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})}
+ catch(e){return camt(e.name==='NotAllowedError'?'ไม่ได้อนุญาตให้ใช้กล้อง อนุญาตในการตั้งค่าเบราว์เซอร์ หรือกด "ถ่ายรูปบาร์โค้ดแทน"':'เปิดกล้องไม่ได้ กด "ถ่ายรูปบาร์โค้ดแทน"')}
+ if(!$('cam')||$('cam').hidden)return stop(); // closed while the camera was opening
+ const v=$('vid');v.srcObject=stream;try{await v.play()}catch{}
+ camt('ส่องบาร์โค้ดหลังปกให้อยู่ในกรอบ');
+ const look=async()=>{
+  if(!stream)return;
+  if(!busy&&v.readyState>=2){busy=true;try{const c=(await DET.detect(v)).map(x=>x.rawValue).find(isISBN);if(c){stop();return got(c)}}catch{}busy=false}
+  setTimeout(look,200);
+ };look();
+}
+function stop(){busy=false;if(stream){for(const t of stream.getTracks())t.stop();stream=null}if($('vid'))$('vid').srcObject=null;if($('cam'))$('cam').hidden=true}
+async function got(c){
+ try{navigator.vibrate?.(60)}catch{}
+ $('gq').value=c;await find();
+ if(hits.length===1)pick(0); // one book for this ISBN: take it
+ else if(!hits.length)$('look').textContent=`ISBN ${c} ไม่มีใน Google Books กด "หาไม่เจอ ใส่เอง" แล้วใส่ชื่อเรื่องกับรูปปก`;
+}
+async function shot(file){
+ $('cam').hidden=false;camt('กำลังอ่านรูป…');
+ try{await detector();const im=await createImageBitmap(file);const c=(await DET.detect(im)).map(x=>x.rawValue).find(isISBN);
+  if(c){stop();return got(c)}camt('ไม่เจอบาร์โค้ด ISBN ในรูป ถ่ายให้ใกล้และชัดขึ้น หรือพิมพ์ตัวเลขใต้บาร์โค้ดเอง')}
+ catch{camt('อ่านรูปนี้ไม่ได้ หรือพิมพ์ตัวเลขใต้บาร์โค้ดเอง')}
+}
+function pick(i){stop();cur.b={...cur.b,...hits[i]};$('find').hidden=true;$('book').innerHTML='';showBook()}
 let hits=[];
 async function find(){
  const q=$('gq').value.trim();if(!q)return;
@@ -315,8 +369,11 @@ document.addEventListener('click',async ev=>{
  else if(b.id==='new')open(null,V);
  else if(b.id==='x')$('dlg').close();
  else if(b.id==='go')find();
- else if(b.dataset.hit){const h=hits[+b.dataset.hit];cur.b={...cur.b,...h};$('find').hidden=true;$('book').innerHTML='';showBook()}
- else if(b.id==='self'){const q=$('gq')?.value.trim()||'';cur.b={...cur.b,t:/^[\d\s-]{10,17}$/.test(q)?'':q};$('find').hidden=true;$('book').innerHTML='';showBook();$('bt').focus()}
+ else if(b.dataset.hit)pick(+b.dataset.hit);
+ else if(b.id==='scan'){stop();scan()}
+ else if(b.id==='camx')stop();
+ else if(b.id==='snap'){stop();$('shot').click()}
+ else if(b.id==='self'){stop();const q=$('gq')?.value.trim()||'';cur.b={...cur.b,t:/^[\d\s-]{10,17}$/.test(q)?'':q};$('find').hidden=true;$('book').innerHTML='';showBook();$('bt').focus()}
  else if(b.id==='again'){cur.b={t:'',au:'',add:cur.b.add};$('book').hidden=true;$('find').hidden=false;$('gq').focus()}
  else if(b.id==='up')$('pic').click();
  else if(b.dataset.now){$(b.dataset.now).value=today();if(b.dataset.now==='en'&&!$('st').value)$('st').value=today()}
@@ -334,11 +391,12 @@ document.addEventListener('submit',ev=>{ev.preventDefault();submit()});
 document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='gq'){ev.preventDefault();find()}});
 document.addEventListener('change',async ev=>{
  const t=ev.target;
+ if(t.id==='shot'&&t.files[0]){shot(t.files[0]);t.value=''}
  if(t.id==='file'&&t.files[0])load(t.files[0]),t.value='';
  if(t.id==='pic'&&t.files[0]){try{if($('bt')){cur.b.t=$('bt').value;cur.b.au=$('ba').value}cur.b.img=await shrink(t.files[0]);showBook()}catch{toast('เปิดรูปนี้ไม่ได้')}t.value=''}
 });
 $('q').addEventListener('input',draw);
-$('dlg').addEventListener('close',()=>document.body.append($('toast')));
+$('dlg').addEventListener('close',()=>{stop();document.body.append($('toast'))});
 keyBox();draw();
 }
 </script>
