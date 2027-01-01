@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a1430">
 <title>บันทึกการอ่าน</title>
-<meta name="description" content="บันทึกหนังสือที่กำลังอ่าน อยากอ่าน และอ่านจบ แต่ละปีอ่านจบไปกี่เล่ม">
+<meta name="description" content="บันทึกหนังสือที่กำลังอ่าน คิวอ่าน และอ่านจบ แต่ละปีอ่านจบไปกี่เล่ม">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -48,7 +48,8 @@ h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
 .head{margin-top:18px}
 .head h2{margin:0}
 .head p{margin:4px 0 0}
-.card{position:relative}
+.card{position:relative;display:flex;flex-direction:column}
+.card .meta{margin-bottom:5px}
 .card>button{position:relative;display:block;width:100%;padding:0;border:0;background:none;text-align:left}
 /* a cover is a circle */
 .poster{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--box);text-align:center}
@@ -64,7 +65,7 @@ h2 small{margin-left:8px;font-size:15px;font-weight:400;color:var(--soft)}
 .card .meta{color:var(--soft);font-size:11px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bar{height:6px;margin-top:6px;border-radius:3px;background:var(--line);overflow:hidden}
 .bar i{display:block;height:100%;border-radius:3px;background:var(--r5)}
-.card .fin{display:block;width:100%;text-align:center;min-height:36px;margin-top:5px;border:0;border-radius:9px;background:#23356b;font-size:13px;font-weight:600}
+.card .fin{display:block;width:100%;text-align:center;min-height:36px;margin-top:auto;border:0;border-radius:9px;background:#23356b;font-size:13px;font-weight:600}
 
 /* the form, in a sheet from below */
 dialog{width:min(560px,100%);max-width:100%;max-height:92dvh;margin:auto auto 0;padding:0;border:0;border-radius:20px 20px 0 0;background:var(--bar);color:var(--ink);overflow-y:auto;overscroll-behavior:contain}
@@ -161,7 +162,7 @@ nav .add svg{width:40px;height:40px;padding:9px;border-radius:50%;background:var
 </main>
 <nav aria-label="มุมมอง"><div>
 <button data-v="reading"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5zM12 6.5v13"/></svg>กำลังอ่าน</button>
-<button data-v="want"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>อยากอ่าน</button>
+<button data-v="want"><svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4-6 4z"/></svg>คิวอ่าน</button>
 <button class="add" id="new" aria-label="เพิ่มหนังสือ"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></button>
 <button data-v="done"><svg viewBox="0 0 24 24"><path d="m4.5 12.5 5 5 10-11"/></svg>อ่านจบ</button>
 </div></nav>
@@ -188,7 +189,7 @@ const cover=u=>/^https:\/\//.test(u||'')||/^data:image\/(jpeg|png|webp);base64,/
 
 // WHAT IS SAVED. It lives only on this device: keep its form.
 // books-log: {v:1, log:{id:{t, au (the authors, as one line), isbn, pub, year, img, gid (Google Books id), pages (all of them: from Google Books, or as typed), at (the page reached, while reading), start, end, r (1-5, as RATE; none when not given), note, add}}}
-//  No start and no end: อยากอ่าน. A start and no end: กำลังอ่าน. An end: อ่านจบ, in the year of the end. The start may be left out for a book read long ago.
+//  No start and no end: คิวอ่าน. A start and no end: กำลังอ่าน. An end: อ่านจบ, in the year of the end. The start may be left out for a book read long ago.
 // books-gkey: the person's own Google Books key. It stays on this device and goes only to Google
 const read=(k,v)=>{try{return JSON.parse(localStorage.getItem(k))??v}catch{return v}};
 let D=read('books-log',null);if(!D||typeof D.log!=='object')D={v:1,log:{}};
@@ -207,7 +208,7 @@ const pct=e=>e.pages&&e.at>=0?Math.min(100,Math.round(e.at/e.pages*100)):null;
 function card([id,e]){
  const s=state(e),t=today(),p=s==='reading'?pct(e):null;
  const meta=s==='done'?(e.start?`อ่าน ${days(e.start,e.end)} วัน`:(e.au||'')):s==='reading'?(p!=null?`หน้า ${e.at}/${e.pages} · ${p}%`:e.at?`ถึงหน้า ${e.at} · วันที่ ${days(e.start,t)}`:`วันที่ ${days(e.start,t)}`):(e.au||'');
- const say=`${e.t}${e.au?' โดย '+e.au:''}, ${s==='done'?'อ่านจบ '+short(e.end):s==='reading'?'เริ่มอ่าน '+short(e.start)+(p!=null?` อ่านไป ${p}%`:''):'อยากอ่าน'}${e.r?', '+RATE[e.r][0]:''}. แตะเพื่อแก้`;
+ const say=`${e.t}${e.au?' โดย '+e.au:''}, ${s==='done'?'อ่านจบ '+short(e.end):s==='reading'?'เริ่มอ่าน '+short(e.start)+(p!=null?` อ่านไป ${p}%`:''):'คิวอ่าน'}${e.r?', '+RATE[e.r][0]:''}. แตะเพื่อแก้`;
  return`<div class="card"><button data-id="${esc(id)}" aria-label="${esc(say)}">${poster(e)}${e.r?`<span class="face1 r${e.r}" aria-hidden="true">${RATE[e.r][1]}</span>`:''}${s==='done'?`<span class="tag" aria-hidden="true">✓ ${tagDay(e.end)}</span>`:s==='reading'?`<span class="tag rd" aria-hidden="true">Start ${tagDay(e.start)}</span>`:''}</button>
 <h3 aria-hidden="true">${esc(e.t)}</h3>${p!=null?`<div class="bar" role="progressbar" aria-label="อ่านไปแล้ว" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100"><i style="width:${p}%"></i></div>`:''}<span class="meta" aria-hidden="true">${esc(meta)}</span>${s==='reading'?`<button class="fin" data-fin="${esc(id)}">อ่านจบแล้ว</button>`:s==='want'?`<button class="fin" data-go="${esc(id)}">เริ่มอ่านวันนี้</button>`:''}</div>`;
 }
@@ -231,7 +232,7 @@ function draw(){
   if(m)h+='</div></section>';
  }else{
   const list=L.filter(([,e])=>state(e)===V&&hit(e)).sort((a,b)=>V==='reading'?b[1].start.localeCompare(a[1].start):(b[1].add||0)-(a[1].add||0));
-  h=`<div class="head"><h2>${V==='reading'?'กำลังอ่าน':'อยากอ่าน'}<small>${list.length} เล่ม</small></h2></div><div class="grid" style="margin-top:14px">${list.map(card).join('')||`<p class="none">${q?'ไม่มีเล่มที่ตรงกับคำค้น':V==='reading'?'ยังไม่มีเล่มที่กำลังอ่าน กด + เพื่อเพิ่ม':'ยังไม่มีเล่มที่อยากอ่าน กด + เพื่อเพิ่ม'}</p>`}</div>`;
+  h=`<div class="head"><h2>${V==='reading'?'กำลังอ่าน':'คิวอ่าน'}<small>${list.length} เล่ม</small></h2></div><div class="grid" style="margin-top:14px">${list.map(card).join('')||`<p class="none">${q?'ไม่มีเล่มที่ตรงกับคำค้น':V==='reading'?'ยังไม่มีเล่มที่กำลังอ่าน กด + เพื่อเพิ่ม':'ยังไม่มีเล่มในคิวอ่าน กด + เพื่อเพิ่ม'}</p>`}</div>`;
  }
  $('view').innerHTML=h;
  try{localStorage.setItem('books-view',JSON.stringify(V))}catch{}
@@ -254,9 +255,9 @@ async function gb(q){
 // THE FORM. id: the book edited, else a new one. pre: the state a new book starts in
 let cur=null;
 const X='<button type="button" id="x" aria-label="ปิด"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4 4 20"/></svg></button>';
-const SAY={reading:'กำลังอ่าน',want:'อยากอ่าน',done:'อ่านจบ'};
+const SAY={reading:'กำลังอ่าน',want:'คิวอ่าน',done:'อ่านจบ'};
 function open(id,pre){
- // a new book starts as กำลังอ่าน from today; from the อยากอ่าน view, as อยากอ่าน
+ // a new book starts as กำลังอ่าน from today; from the คิวอ่าน view, as คิวอ่าน
  const e=id?D.log[id]:{t:'',au:'',start:pre==='want'?'':today()};
  const s0=state(e);
  cur={id,b:{...e}};
@@ -281,7 +282,7 @@ ${id?'':`<fieldset id="find"><label class="lab" for="gq">ค้นหนัง�
  pgNote=e.pages&&e.gid?'จำนวนหน้าจาก Google Books แก้ได้':'';setState();
  if(!id&&KEY)$('gq').focus();
 }
-// the status shows its days: กำลังอ่าน the start, อ่านจบ both, อยากอ่าน none. The page reached is for กำลังอ่าน
+// the status shows its days: กำลังอ่าน the start, อ่านจบ both, คิวอ่าน none. The page reached is for กำลังอ่าน
 const stNow=()=>new FormData($('f')).get('s')||'reading';
 // fill: the status was just picked, so an empty day becomes today (an old book may keep no start)
 function setState(fill){
@@ -409,7 +410,7 @@ function submit(){
  const before=D.log[id];D.log[id]=e;
  if(!save()){if(before)D.log[id]=before;else delete D.log[id];return}
  $('dlg').close();V=state(e);if(e.end)Y=e.end.slice(0,4);draw();
- toast(`บันทึก ${t} · ${V==='done'?'อ่านจบ':V==='reading'?'กำลังอ่าน':'อยากอ่าน'}`);
+ toast(`บันทึก ${t} · ${V==='done'?'อ่านจบ':V==='reading'?'กำลังอ่าน':'คิวอ่าน'}`);
 }
 function toast(text,label,run){
  const t=$('toast');undo=run||null;t.innerHTML=`<span>${esc(text)}</span>${label?`<button id="undo">${esc(label)}</button>`:''}`;
