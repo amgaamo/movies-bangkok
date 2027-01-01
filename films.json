@@ -1,4 +1,4 @@
-{"checked":{"major":"2026-12-31","house":"2026-12-31","doc":"2026-12-31"},
+{"checked":{"major":"2026-12-31","house":"2026-12-31","doc":"2027-01-02"},
 "films":[
 {"t":"Avengers: Doomsday","th":"อเวนเจอร์ส ดูมส์เดย์","img":"https://cdn.majorcineplex.com/uploads/movie/4502/thumb_4502.jpg","major":{"day":"2026-12-17","url":"https://www.majorcineplex.com/movie/avengers-doomsday"},"house":{"day":"2026-12-17","url":"https://www.housesamyan.com/site/Movie/detail/1781"}},
 {"t":"Dune: Part Three","th":"ดูน ภาคสาม","img":"https://cdn.majorcineplex.com/uploads/movie/4811/thumb_4811.jpg","major":{"day":"2026-12-17","url":"https://www.majorcineplex.com/movie/dune-part-3"},"house":{"day":"2026-12-16","url":"https://www.housesamyan.com/site/Movie/detail/1685"}},
@@ -40,10 +40,9 @@
 {"t":"The Odyssey","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261210164455_E58933EF-918D-4C9E-8622-4EEC3FC51915.png","house":{"day":"2026-12-27","url":"https://www.housesamyan.com/site/Movie/detail/1662"}},
 {"t":"All About My Mother","year":1999,"img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261205124006_DE3F34B6-1A7F-49F3-8D3D-70BF54404169.jpg","house":{"day":"2026-12-30","url":"https://www.housesamyan.com/site/Movie/detail/1815"}},
 {"t":"Club Kid","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20260929171239_CF0586CE-3C38-4F2E-B869-DC30F54714D4.jpg","min":126,"house":{"day":"2026-11-26","url":"https://www.housesamyan.com/site/Movie/detail/1783"}},
-{"t":"Dead Poets Society","year":1989,"img":"https://image.tmdb.org/t/p/w500/erzbMlcNHOdx24AXOcn2ZKA7R1q.jpg","min":128,"doc":{"days":["2027-01-01","2027-01-05"],"url":"https://docclubandfriends.com/films/dead-poets-society","full":["2027-01-01"]}},
+{"t":"Dead Poets Society","year":1989,"img":"https://image.tmdb.org/t/p/w500/erzbMlcNHOdx24AXOcn2ZKA7R1q.jpg","min":128,"doc":{"days":["2027-01-05"],"url":"https://docclubandfriends.com/films/dead-poets-society"}},
 {"t":"Tony Takitani","year":2004,"img":"https://image.tmdb.org/t/p/w500/hYpqldOPAeBQbfFntiHeoFdOgt7.jpg","min":75,"doc":{"days":["2027-01-05"],"url":"https://docclubandfriends.com/films/tony-takitani"}},
-{"t":"Sirat","year":2025,"img":"https://image.tmdb.org/t/p/w500/bzBtsLi17rK4G6kDvOXfUZfAhca.jpg","min":115,"doc":{"days":["2027-01-01"],"url":"https://docclubandfriends.com/films/sirat"}},
-{"t":"Happiness","year":1998,"img":"https://image.tmdb.org/t/p/w500/rYfUcEV88Z3gENrfYTE6i8yBkDr.jpg","min":140,"doc":{"days":["2027-01-01","2027-01-05"],"url":"https://docclubandfriends.com/films/happiness"}},
+{"t":"Happiness","year":1998,"img":"https://image.tmdb.org/t/p/w500/rYfUcEV88Z3gENrfYTE6i8yBkDr.jpg","min":140,"doc":{"days":["2027-01-05"],"url":"https://docclubandfriends.com/films/happiness"}},
 {"t":"Woman Is the Future of Man","year":2004,"img":"https://image.tmdb.org/t/p/w500/nxPZsN8qpPKJjmIEy9uGdPnNGdd.jpg","min":88,"doc":{"days":["2027-01-02"],"url":"https://docclubandfriends.com/films/woman-is-the-future-of-man"}},
 {"t":"La Chimera","year":2023,"img":"https://image.tmdb.org/t/p/w500/dV6SYHmmFLXQU7oKRfK4pOFCX6M.jpg","min":131,"doc":{"days":["2027-01-02","2027-01-04"],"url":"https://docclubandfriends.com/films/la-chimera","full":["2027-01-02"]}},
 {"t":"Moving","year":1993,"img":"https://image.tmdb.org/t/p/w500/20yLlHONxoc1shTuLJNjOqACcT4.jpg","min":124,"doc":{"days":["2027-01-02","2027-01-04"],"url":"https://docclubandfriends.com/films/moving"}},
@@ -62,7 +61,6 @@
 {"t":"TAEYEON CONCERT F L Y in CINEMAS","img":"https://cdn.majorcineplex.com/uploads/movie/5398/thumb_5398.jpg","major":{"day":"2027-01-16","url":"https://www.majorcineplex.com/movie/taeyeon-concert-fly-in-cinemas"}},
 {"t":"NCT WISH INTO THE WISH Face Our WISH in Cinemas","img":"https://cdn.majorcineplex.com/uploads/movie/5399/thumb_5399.jpg","major":{"day":"2027-01-16","url":"https://www.majorcineplex.com/movie/nct-wish-2nd-concert-tour"}},
 {"t":"Charlie Harper","img":"https://www.housesamyan.com/assets/uploads/movie/poster_web_path/20261221193722_D932BD5C-D305-4A2D-90AC-8C49D166D0F3.jpg","house":{"day":"2027-01-07","url":"https://www.housesamyan.com/site/Movie/detail/1818"}},
-{"t":"Out 1: Spectre","year":1972,"img":"https://image.tmdb.org/t/p/w500/6bQKGDsrVsU3pNPlM0YQpwsv8my.jpg","min":253,"doc":{"days":["2026-12-31"],"url":"https://docclubandfriends.com/films/out-1-spectre"}},
 {"t":"Lockbox","th":"กล่องสลับวิญญาณ","img":"https://cdn.majorcineplex.com/uploads/movie/5409/thumb_5409.jpg","major":{"day":"2027-01-07","url":"https://www.majorcineplex.com/movie/lockbox"}},
 {"t":"The Mouths","th":"ปากคำซ่อนตาย","major":{"day":"2027-01-21","url":"https://www.majorcineplex.com/movie/the-mouths"}},
 {"t":"River","th":"รีเวอร์","img":"https://cdn.majorcineplex.com/uploads/movie/5294/thumb_5294.jpg","major":{"day":"2027-01-28","url":"https://www.majorcineplex.com/movie/river"}},
@@ -79,6 +77,5 @@
 {"t":"Mystic River","year":2003,"img":"https://image.tmdb.org/t/p/w500/hCHVDbo6XJGj3r2i4hVjKhE0GKF.jpg","min":138,"doc":{"days":["2027-02-04","2027-02-08","2027-02-10","2027-02-13"],"url":"https://docclubandfriends.com/films/mystic-river"}},
 {"t":"Dirty Harry","year":1971,"img":"https://image.tmdb.org/t/p/w500/scl2JDHzYoIEs5xyYy5ITCfyY0G.jpg","min":102,"doc":{"days":["2027-02-06","2027-02-12","2027-02-15"],"url":"https://docclubandfriends.com/films/dirty-harry"}},
 {"t":"Unforgiven","year":1992,"img":"https://image.tmdb.org/t/p/w500/54roTwbX9fltg85zjsmrooXAs12.jpg","min":130,"doc":{"days":["2027-02-06","2027-02-12","2027-02-15"],"url":"https://docclubandfriends.com/films/unforgiven"}},
-{"t":"Bird","year":1988,"img":"https://image.tmdb.org/t/p/w500/rTCp6M98RQAxRl0x0guU9GlH7HS.jpg","min":161,"doc":{"days":["2027-02-07","2027-02-13","2027-02-16"],"url":"https://docclubandfriends.com/films/bird"}},
-{"t":"The Color of Pomegranates","year":1969,"img":"https://image.tmdb.org/t/p/w500/rMUbQf7RgsYgQ47AFf1wpoSt4dX.jpg","min":80,"doc":{"days":["2027-01-01"],"url":"https://docclubandfriends.com/films/the-color-of-pomegranates"}}
+{"t":"Bird","year":1988,"img":"https://image.tmdb.org/t/p/w500/rTCp6M98RQAxRl0x0guU9GlH7HS.jpg","min":161,"doc":{"days":["2027-02-07","2027-02-13","2027-02-16"],"url":"https://docclubandfriends.com/films/bird"}}
 ]}
